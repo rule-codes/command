@@ -1,0 +1,51 @@
+import Command_Test_Support
+import Finite
+
+enum Operation: Argument.Flag.Enumerable, CaseIterable {
+    case add
+    case multiply
+    case divide
+}
+
+extension Operation {
+    static func name(for value: Self) -> Argument.Name.Long {
+        switch value {
+        case .add: return .literal("add")
+        case .multiply: return .literal("multiply")
+        case .divide: return .literal("divide")
+        }
+    }
+
+    static func help(for value: Self) -> Argument.Help {
+        switch value {
+        case .add: return .init(abstract: "Add operands.")
+        case .multiply: return .init(abstract: "Multiply operands.")
+        case .divide: return .init(abstract: "Divide operands.")
+        }
+    }
+}
+
+struct Calculator: Command.`Protocol`, Equatable {
+    var operation: Operation
+
+    init(operation: Operation = .add) {
+        self.operation = operation
+    }
+}
+
+extension Calculator {
+    static var configuration: Command.Configuration {
+        Command.Configuration(name: "calculator", abstract: "Enumerable-flag demo.")
+    }
+
+    static var schema: Command.Schema.Definition<Self> {
+        Command.Schema.Definition<Self> {
+            Command.Flag<Self>.Enumerable<Operation>(
+                \.operation,
+                help: .init(abstract: "Operation:")
+            )
+        }
+    }
+
+    mutating func run() async throws(Command.Error) {}
+}

@@ -1,0 +1,51 @@
+import Testing
+
+@testable import Command_Test_Support
+
+enum `Validate.Parse Tests` {}
+
+extension `Validate.Parse Tests` {
+    @Suite
+    struct `Command.Protocol validate Tests` {
+
+        @Test
+        func `Default validate() is a no-op for conformers that do not shadow`() throws(Command.Error) {
+            let parsed = try Command.parse(
+                ValidateNoOp.self,
+                from: ["hello"],
+                initial: .init()
+            )
+            #expect(parsed == ValidateNoOp(phrase: "hello"))
+        }
+
+        @Test
+        func `Shadowed validate() throws on cross-field violation`() {
+            do throws(Command.Error) {
+                _ = try Command.parse(
+                    ValidateCrossField.self,
+                    from: ["--mode", "local", "--remote"],
+                    initial: .init()
+                )
+                Issue.record("expected validationFailed throw")
+            } catch {
+                switch error {
+                case .validationFailed(let reason):
+                    #expect(reason.contains("--mode=local") || reason.contains("--remote"))
+
+                default:
+                    Issue.record("unexpected error: \(error)")
+                }
+            }
+        }
+
+        @Test
+        func `Shadowed validate() passes when cross-field invariant holds`() throws(Command.Error) {
+            let parsed = try Command.parse(
+                ValidateCrossField.self,
+                from: ["--mode", "remote", "--remote"],
+                initial: .init()
+            )
+            #expect(parsed == ValidateCrossField(mode: "remote", remote: true))
+        }
+    }
+}

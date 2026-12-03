@@ -1,0 +1,11 @@
+description: "Typed command-line commands for Swift: argv parsed into a value you own, with help from the same declaration."
+topics:
+  - compositions
+  - command
+  - cli
+  - command-line
+  - argv
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: compositions
