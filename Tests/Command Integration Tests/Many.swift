@@ -1,15 +1,19 @@
 import Argument_Test_Support
 import Command
 
-struct ManyPositional: Command.`Protocol`, Equatable {
-    var files: [String]
+enum Many {}
 
-    init(files: [String] = []) {
-        self.files = files
+extension Many {
+    struct Positional: Command.`Protocol`, Equatable {
+        var files: [String]
+
+        init(files: [String] = []) {
+            self.files = files
+        }
     }
 }
 
-extension ManyPositional {
+extension Many.Positional {
     static var configuration: Command.Configuration {
         Command.Configuration(
             name: "many-positional",
@@ -30,15 +34,17 @@ extension ManyPositional {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct ManyOption: Command.`Protocol`, Equatable {
-    var tags: [String]
+extension Many {
+    struct Option: Command.`Protocol`, Equatable {
+        var tags: [String]
 
-    init(tags: [String] = []) {
-        self.tags = tags
+        init(tags: [String] = []) {
+            self.tags = tags
+        }
     }
 }
 
-extension ManyOption {
+extension Many.Option {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "many-option", abstract: "Accept repeated tag values.")
     }
@@ -56,17 +62,19 @@ extension ManyOption {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct MixedPositionals: Command.`Protocol`, Equatable {
-    var command: String
-    var arguments: [String]
+extension Many {
+    struct Mixed: Command.`Protocol`, Equatable {
+        var command: String
+        var arguments: [String]
 
-    init(command: String = "", arguments: [String] = []) {
-        self.command = command
-        self.arguments = arguments
+        init(command: String = "", arguments: [String] = []) {
+            self.command = command
+            self.arguments = arguments
+        }
     }
 }
 
-extension MixedPositionals {
+extension Many.Mixed {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "mixed", abstract: "First fixed, rest variadic.")
     }

@@ -10,14 +10,14 @@ extension `OptionGroup.Help Tests` {
 
         @Test
         func `Flat OptionGroup renders --root in OPTIONS section`() {
-            let help = Command.Help<OGFlat>().serialize(OGFlat.schema)
+            let help = Command.Help<Group.Flat>().serialize(Group.Flat.schema)
             #expect(help.contains("--root"))
             #expect(help.contains("Repository root directory."))
         }
 
         @Test
         func `Flat OptionGroup keeps positional in ARGUMENTS section`() {
-            let help = Command.Help<OGFlat>().serialize(OGFlat.schema)
+            let help = Command.Help<Group.Flat>().serialize(Group.Flat.schema)
             #expect(help.contains("ARGUMENTS:"))
             #expect(help.contains("<name>"))
             #expect(help.contains("A name."))
@@ -27,7 +27,7 @@ extension `OptionGroup.Help Tests` {
         func `Subcommand 'build' --help inlines shared --root row`() {
             do throws(Command.Error) {
                 _ = try Command.parse(
-                    OGCLI.self,
+                    Group.CLI.self,
                     from: ["build", "--help"],
                     initial: .build(.init())
                 )
@@ -50,7 +50,7 @@ extension `OptionGroup.Help Tests` {
         func `Subcommand 'test' --help also inlines shared --root row`() {
             do throws(Command.Error) {
                 _ = try Command.parse(
-                    OGCLI.self,
+                    Group.CLI.self,
                     from: ["test", "--help"],
                     initial: .test(.init())
                 )
@@ -73,7 +73,7 @@ extension `OptionGroup.Help Tests` {
         func `Hidden OptionGroup omits its options from help`() {
 
             struct HiddenOG: Command.`Protocol`, Equatable {
-                var options: SharedRootOptions = .init()
+                var options: Group.Shared = .init()
                 var name: String = ""
 
                 static var configuration: Command.Configuration {
@@ -84,7 +84,7 @@ extension `OptionGroup.Help Tests` {
                     Command.Schema.Definition<Self> {
                         Command.Group(
                             \.options,
-                            schema: SharedRootOptions.schema,
+                            schema: Group.Shared.schema,
                             visibility: .hidden
                         )
                         Command.Positional(\.name, name: "name")

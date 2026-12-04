@@ -1,9 +1,13 @@
 import Command
 
-struct DefaultList: Command.`Protocol`, Equatable {
+enum Router {}
+
+extension Router {
+    struct List: Command.`Protocol`, Equatable {
+    }
 }
 
-extension DefaultList {
+extension Router.List {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "list", abstract: "List items.")
     }
@@ -15,15 +19,17 @@ extension DefaultList {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct DefaultClone: Command.`Protocol`, Equatable {
-    var url: String
+extension Router {
+    struct Clone: Command.`Protocol`, Equatable {
+        var url: String
 
-    init(url: String = "") {
-        self.url = url
+        init(url: String = "") {
+            self.url = url
+        }
     }
 }
 
-extension DefaultClone {
+extension Router.Clone {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "clone", abstract: "Clone a repository.")
     }
@@ -37,12 +43,14 @@ extension DefaultClone {
     mutating func run() async throws(Command.Error) {}
 }
 
-enum RouterWithDefault: Command.`Protocol`, Equatable {
-    case list(DefaultList)
-    case clone(DefaultClone)
+extension Router {
+    enum Defaulted: Command.`Protocol`, Equatable {
+        case list(Router.List)
+        case clone(Router.Clone)
+    }
 }
 
-extension RouterWithDefault {
+extension Router.Defaulted {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "router", abstract: "Router with a default.")
     }
@@ -52,12 +60,12 @@ extension RouterWithDefault {
             Command.Subcommand.Group {
                 Command.Subcommand.Case(
                     "list",
-                    initial: { DefaultList() },
+                    initial: { Router.List() },
                     map: Self.list
                 ).default
                 Command.Subcommand.Case(
                     "clone",
-                    initial: { DefaultClone() },
+                    initial: { Router.Clone() },
                     map: Self.clone
                 )
             }
@@ -77,12 +85,14 @@ extension RouterWithDefault {
     }
 }
 
-enum RouterWithoutDefault: Command.`Protocol`, Equatable {
-    case list(DefaultList)
-    case clone(DefaultClone)
+extension Router {
+    enum Plain: Command.`Protocol`, Equatable {
+        case list(Router.List)
+        case clone(Router.Clone)
+    }
 }
 
-extension RouterWithoutDefault {
+extension Router.Plain {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "router-nodefault", abstract: "")
     }
@@ -92,12 +102,12 @@ extension RouterWithoutDefault {
             Command.Subcommand.Group {
                 Command.Subcommand.Case(
                     "list",
-                    initial: { DefaultList() },
+                    initial: { Router.List() },
                     map: Self.list
                 )
                 Command.Subcommand.Case(
                     "clone",
-                    initial: { DefaultClone() },
+                    initial: { Router.Clone() },
                     map: Self.clone
                 )
             }

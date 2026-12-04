@@ -1,12 +1,16 @@
 import Argument_Test_Support
 import Command
 
-struct SharedRootOptions: Sendable, Equatable {
+enum Group {}
 
-    var root: String = "."
+extension Group {
+    struct Shared: Sendable, Equatable {
+
+        var root: String = "."
+    }
 }
 
-extension SharedRootOptions {
+extension Group.Shared {
 
     static let schema: Command.Schema.Definition<Self> = .init {
         Command.Option(
@@ -17,19 +21,21 @@ extension SharedRootOptions {
     }
 }
 
-struct OGBuild: Command.`Protocol`, Equatable {
-    var options: SharedRootOptions = .init()
-    var target: String = ""
+extension Group {
+    struct Build: Command.`Protocol`, Equatable {
+        var options: Group.Shared = .init()
+        var target: String = ""
+    }
 }
 
-extension OGBuild {
+extension Group.Build {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "build", abstract: "Build a target.")
     }
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Group(\.options, schema: SharedRootOptions.schema)
+            Command.Group(\.options, schema: Group.Shared.schema)
             Command.Positional(\.target, name: "target", help: .init(abstract: "Target name."))
         }
     }
@@ -37,19 +43,21 @@ extension OGBuild {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct OGTest: Command.`Protocol`, Equatable {
-    var options: SharedRootOptions = .init()
-    var filter: String = ""
+extension Group {
+    struct Test: Command.`Protocol`, Equatable {
+        var options: Group.Shared = .init()
+        var filter: String = ""
+    }
 }
 
-extension OGTest {
+extension Group.Test {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "test", abstract: "Run tests.")
     }
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Group(\.options, schema: SharedRootOptions.schema)
+            Command.Group(\.options, schema: Group.Shared.schema)
             Command.Positional(\.filter, name: "filter", help: .init(abstract: "Test filter."))
         }
     }
@@ -57,12 +65,14 @@ extension OGTest {
     mutating func run() async throws(Command.Error) {}
 }
 
-enum OGCLI: Command.`Protocol`, Equatable {
-    case build(OGBuild)
-    case test(OGTest)
+extension Group {
+    enum CLI: Command.`Protocol`, Equatable {
+        case build(Group.Build)
+        case test(Group.Test)
+    }
 }
 
-extension OGCLI {
+extension Group.CLI {
     static var configuration: Command.Configuration {
         Command.Configuration(
             name: "og",
@@ -75,12 +85,12 @@ extension OGCLI {
             Command.Subcommand.Group {
                 Command.Subcommand.Case(
                     "build",
-                    initial: { OGBuild() },
+                    initial: { Group.Build() },
                     map: Self.build
                 )
                 Command.Subcommand.Case(
                     "test",
-                    initial: { OGTest() },
+                    initial: { Group.Test() },
                     map: Self.test
                 )
             }
@@ -90,19 +100,21 @@ extension OGCLI {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct OGFlat: Command.`Protocol`, Equatable {
-    var options: SharedRootOptions = .init()
-    var name: String = ""
+extension Group {
+    struct Flat: Command.`Protocol`, Equatable {
+        var options: Group.Shared = .init()
+        var name: String = ""
+    }
 }
 
-extension OGFlat {
+extension Group.Flat {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "ogflat", abstract: "Flat schema with one OptionGroup.")
     }
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Group(\.options, schema: SharedRootOptions.schema)
+            Command.Group(\.options, schema: Group.Shared.schema)
             Command.Positional(\.name, name: "name", help: .init(abstract: "A name."))
         }
     }

@@ -10,9 +10,9 @@ extension `Command Tests` {
         func `Root-level flag combined with Subcommand.Group throws .validationFailed`() {
             do throws(Command.Error) {
                 _ = try Command.parse(
-                    RootFlagWithGroup.self,
+                    Exclusive.Flagged.self,
                     from: ["--verbose", "child"],
-                    initial: RootFlagWithGroup()
+                    initial: Exclusive.Flagged()
                 )
                 Issue.record("Expected .validationFailed, parse succeeded")
             } catch {
@@ -31,9 +31,9 @@ extension `Command Tests` {
 
             do throws(Command.Error) {
                 _ = try Command.parse(
-                    RootFlagWithGroup.self,
+                    Exclusive.Flagged.self,
                     from: ["child"],
-                    initial: RootFlagWithGroup()
+                    initial: Exclusive.Flagged()
                 )
                 Issue.record("Expected .validationFailed, parse succeeded")
             } catch {

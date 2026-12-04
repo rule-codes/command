@@ -4,7 +4,7 @@ import Testing
 
 extension Repeat {
     @Suite
-    struct HelpSnapshot {
+    struct Snapshot {
 
         private static let expected: String = """
             USAGE: repeat [--count <count>] [--counter] <phrase>

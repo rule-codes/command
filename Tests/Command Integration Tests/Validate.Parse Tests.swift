@@ -11,18 +11,18 @@ extension `Validate.Parse Tests` {
         @Test
         func `Default validate() is a no-op for conformers that do not shadow`() throws(Command.Error) {
             let parsed = try Command.parse(
-                ValidateNoOp.self,
+                Validate.Plain.self,
                 from: ["hello"],
                 initial: .init()
             )
-            #expect(parsed == ValidateNoOp(phrase: "hello"))
+            #expect(parsed == Validate.Plain(phrase: "hello"))
         }
 
         @Test
         func `Shadowed validate() throws on cross-field violation`() {
             do throws(Command.Error) {
                 _ = try Command.parse(
-                    ValidateCrossField.self,
+                    Validate.Cross.self,
                     from: ["--mode", "local", "--remote"],
                     initial: .init()
                 )
@@ -41,11 +41,11 @@ extension `Validate.Parse Tests` {
         @Test
         func `Shadowed validate() passes when cross-field invariant holds`() throws(Command.Error) {
             let parsed = try Command.parse(
-                ValidateCrossField.self,
+                Validate.Cross.self,
                 from: ["--mode", "remote", "--remote"],
                 initial: .init()
             )
-            #expect(parsed == ValidateCrossField(mode: "remote", remote: true))
+            #expect(parsed == Validate.Cross(mode: "remote", remote: true))
         }
     }
 }

@@ -1,12 +1,16 @@
 import Argument_Test_Support
 import Command
 
-struct TransformedHost: Sendable, Equatable {
-    let scheme: String
-    let host: String
+enum Transform {}
+
+extension Transform {
+    struct Host: Sendable, Equatable {
+        let scheme: String
+        let host: String
+    }
 }
 
-extension TransformedHost {
+extension Transform.Host {
 
     static func parse(_ string: String) -> Self? {
         var schemeChars: [Character] = []
@@ -44,15 +48,17 @@ extension TransformedHost {
     }
 }
 
-struct TransformedPositional: Command.`Protocol`, Equatable {
-    var endpoint: TransformedHost
+extension Transform {
+    struct Positional: Command.`Protocol`, Equatable {
+        var endpoint: Transform.Host
 
-    init(endpoint: TransformedHost = TransformedHost(scheme: "", host: "")) {
-        self.endpoint = endpoint
+        init(endpoint: Transform.Host = Transform.Host(scheme: "", host: "")) {
+            self.endpoint = endpoint
+        }
     }
 }
 
-extension TransformedPositional {
+extension Transform.Positional {
     static var configuration: Command.Configuration {
         Command.Configuration(
             name: "transformed-positional",
@@ -62,12 +68,12 @@ extension TransformedPositional {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Positional<Self, TransformedHost>(
+            Command.Positional<Self, Transform.Host>(
                 \.endpoint,
                 name: "endpoint",
                 help: .init(abstract: "The endpoint in scheme://host form."),
                 transform: { string throws(Command.Error) in
-                    guard let parsed = TransformedHost.parse(string) else {
+                    guard let parsed = Transform.Host.parse(string) else {
                         throw .invalidValue(
                             name: "endpoint",
                             value: string,
@@ -83,15 +89,17 @@ extension TransformedPositional {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct TransformedOption: Command.`Protocol`, Equatable {
-    var endpoint: TransformedHost
+extension Transform {
+    struct Option: Command.`Protocol`, Equatable {
+        var endpoint: Transform.Host
 
-    init(endpoint: TransformedHost = TransformedHost(scheme: "", host: "")) {
-        self.endpoint = endpoint
+        init(endpoint: Transform.Host = Transform.Host(scheme: "", host: "")) {
+            self.endpoint = endpoint
+        }
     }
 }
 
-extension TransformedOption {
+extension Transform.Option {
     static var configuration: Command.Configuration {
         Command.Configuration(
             name: "transformed-option",
@@ -101,12 +109,12 @@ extension TransformedOption {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Option<Self, TransformedHost>(
+            Command.Option<Self, Transform.Host>(
                 \.endpoint,
                 name: .longLiteral("endpoint"),
                 help: .init(abstract: "The endpoint in scheme://host form."),
                 transform: { string throws(Command.Error) in
-                    guard let parsed = TransformedHost.parse(string) else {
+                    guard let parsed = Transform.Host.parse(string) else {
                         throw .invalidValue(
                             name: "--endpoint",
                             value: string,
@@ -122,15 +130,17 @@ extension TransformedOption {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct TransformedPositionalMany: Command.`Protocol`, Equatable {
-    var endpoints: [TransformedHost]
+extension Transform.Positional {
+    struct Many: Command.`Protocol`, Equatable {
+        var endpoints: [Transform.Host]
 
-    init(endpoints: [TransformedHost] = []) {
-        self.endpoints = endpoints
+        init(endpoints: [Transform.Host] = []) {
+            self.endpoints = endpoints
+        }
     }
 }
 
-extension TransformedPositionalMany {
+extension Transform.Positional.Many {
     static var configuration: Command.Configuration {
         Command.Configuration(
             name: "transformed-positional-many",
@@ -140,12 +150,12 @@ extension TransformedPositionalMany {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Positional<Self, TransformedHost>.Many(
+            Command.Positional<Self, Transform.Host>.Many(
                 \.endpoints,
                 name: "endpoints",
                 help: .init(abstract: "Endpoint values in scheme://host form."),
                 transform: { string throws(Command.Error) in
-                    guard let parsed = TransformedHost.parse(string) else {
+                    guard let parsed = Transform.Host.parse(string) else {
                         throw .invalidValue(
                             name: "endpoints",
                             value: string,
@@ -161,15 +171,17 @@ extension TransformedPositionalMany {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct TransformedOptionMany: Command.`Protocol`, Equatable {
-    var endpoints: [TransformedHost]
+extension Transform.Option {
+    struct Many: Command.`Protocol`, Equatable {
+        var endpoints: [Transform.Host]
 
-    init(endpoints: [TransformedHost] = []) {
-        self.endpoints = endpoints
+        init(endpoints: [Transform.Host] = []) {
+            self.endpoints = endpoints
+        }
     }
 }
 
-extension TransformedOptionMany {
+extension Transform.Option.Many {
     static var configuration: Command.Configuration {
         Command.Configuration(
             name: "transformed-option-many",
@@ -179,12 +191,12 @@ extension TransformedOptionMany {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Option<Self, TransformedHost>.Many(
+            Command.Option<Self, Transform.Host>.Many(
                 \.endpoints,
                 name: .longLiteral("endpoint"),
                 help: .init(abstract: "Endpoint values in scheme://host form."),
                 transform: { string throws(Command.Error) in
-                    guard let parsed = TransformedHost.parse(string) else {
+                    guard let parsed = Transform.Host.parse(string) else {
                         throw .invalidValue(
                             name: "--endpoint",
                             value: string,

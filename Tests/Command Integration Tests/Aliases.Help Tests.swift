@@ -86,17 +86,8 @@ extension `AliasesAndDiscussion.Help Tests` {
             let sections = ["USAGE:", "OVERVIEW:", "ALIASES:", "DISCUSSION:", "ARGUMENTS:"]
             var positions: [String: Int] = [:]
             for section in sections {
-
-                let helpCount = help.count
-                let needleCount = section.count
-                guard helpCount >= needleCount else { continue }
-                for offset in 0...(helpCount - needleCount) {
-                    let startIndex = help.index(help.startIndex, offsetBy: offset)
-                    let endIndex = help.index(startIndex, offsetBy: needleCount)
-                    if String(help[startIndex..<endIndex]) == section {
-                        positions[section] = offset
-                        break
-                    }
+                if let range = help.firstRange(of: section) {
+                    positions[section] = help.distance(from: help.startIndex, to: range.lowerBound)
                 }
             }
 

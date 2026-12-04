@@ -11,9 +11,9 @@ extension `OptionGroup.Parse Tests` {
         @Test
         func `Flat schema parses --root option through OptionGroup`() throws(Command.Error) {
             let parsed = try Command.parse(
-                OGFlat.self,
+                Group.Flat.self,
                 from: ["--root", "/tmp", "myname"],
-                initial: OGFlat()
+                initial: Group.Flat()
             )
             #expect(parsed.options.root == "/tmp")
             #expect(parsed.name == "myname")
@@ -22,9 +22,9 @@ extension `OptionGroup.Parse Tests` {
         @Test
         func `Flat schema retains default when --root is absent`() throws(Command.Error) {
             let parsed = try Command.parse(
-                OGFlat.self,
+                Group.Flat.self,
                 from: ["myname"],
-                initial: OGFlat()
+                initial: Group.Flat()
             )
             #expect(parsed.options.root == ".")
             #expect(parsed.name == "myname")
@@ -33,9 +33,9 @@ extension `OptionGroup.Parse Tests` {
         @Test
         func `Flat schema honors --root=value form via OptionGroup`() throws(Command.Error) {
             let parsed = try Command.parse(
-                OGFlat.self,
+                Group.Flat.self,
                 from: ["--root=/usr/src", "x"],
-                initial: OGFlat()
+                initial: Group.Flat()
             )
             #expect(parsed.options.root == "/usr/src")
         }
@@ -43,7 +43,7 @@ extension `OptionGroup.Parse Tests` {
         @Test
         func `Build subcommand parses shared --root via OptionGroup`() throws(Command.Error) {
             let parsed = try Command.parse(
-                OGCLI.self,
+                Group.CLI.self,
                 from: ["build", "--root", "/tmp/proj", "MyTarget"],
                 initial: .build(.init())
             )
@@ -58,7 +58,7 @@ extension `OptionGroup.Parse Tests` {
         @Test
         func `Test subcommand parses same shared --root via OptionGroup`() throws(Command.Error) {
             let parsed = try Command.parse(
-                OGCLI.self,
+                Group.CLI.self,
                 from: ["test", "--root", "/tmp/proj", "MyFilter"],
                 initial: .test(.init())
             )
@@ -73,7 +73,7 @@ extension `OptionGroup.Parse Tests` {
         @Test
         func `Build subcommand without --root retains shared default`() throws(Command.Error) {
             let parsed = try Command.parse(
-                OGCLI.self,
+                Group.CLI.self,
                 from: ["build", "TargetX"],
                 initial: .build(.init())
             )
@@ -89,9 +89,9 @@ extension `OptionGroup.Parse Tests` {
         func `Unknown option through OptionGroup surfaces .unknownLongOption`() {
             do throws(Command.Error) {
                 _ = try Command.parse(
-                    OGFlat.self,
+                    Group.Flat.self,
                     from: ["--unknown", "x", "myname"],
-                    initial: OGFlat()
+                    initial: Group.Flat()
                 )
                 Issue.record("Expected unknownLongOption, parse succeeded")
             } catch {

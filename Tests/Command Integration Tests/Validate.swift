@@ -1,15 +1,19 @@
 import Argument_Test_Support
 import Command
 
-struct ValidateNoOp: Command.`Protocol`, Equatable {
-    var phrase: String
+enum Validate {}
 
-    init(phrase: String = "") {
-        self.phrase = phrase
+extension Validate {
+    struct Plain: Command.`Protocol`, Equatable {
+        var phrase: String
+
+        init(phrase: String = "") {
+            self.phrase = phrase
+        }
     }
 }
 
-extension ValidateNoOp {
+extension Validate.Plain {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "validate-no-op", abstract: "")
     }
@@ -25,17 +29,19 @@ extension ValidateNoOp {
     }
 }
 
-struct ValidateCrossField: Command.`Protocol`, Equatable {
-    var mode: String
-    var remote: Bool
+extension Validate {
+    struct Cross: Command.`Protocol`, Equatable {
+        var mode: String
+        var remote: Bool
 
-    init(mode: String = "local", remote: Bool = false) {
-        self.mode = mode
-        self.remote = remote
+        init(mode: String = "local", remote: Bool = false) {
+            self.mode = mode
+            self.remote = remote
+        }
     }
 }
 
-extension ValidateCrossField {
+extension Validate.Cross {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "validate-cross", abstract: "")
     }

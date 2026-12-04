@@ -7,16 +7,16 @@ struct `Command.Flag.Inverted Tests` {
 
     @Test
     func `No occurrence → initial value preserved`() throws(Command.Error) {
-        let parsed = try Command.parse(FeatureToggle.self, from: [], initial: FeatureToggle())
+        let parsed = try Command.parse(Toggle.Feature.self, from: [], initial: Toggle.Feature())
         #expect(parsed.feature == false)
     }
 
     @Test
     func `--feature writes true`() throws(Command.Error) {
         let parsed = try Command.parse(
-            FeatureToggle.self,
+            Toggle.Feature.self,
             from: ["--feature"],
-            initial: FeatureToggle()
+            initial: Toggle.Feature()
         )
         #expect(parsed.feature == true)
     }
@@ -24,9 +24,9 @@ struct `Command.Flag.Inverted Tests` {
     @Test
     func `--no-feature writes false`() throws(Command.Error) {
         let parsed = try Command.parse(
-            FeatureToggle.self,
+            Toggle.Feature.self,
             from: ["--no-feature"],
-            initial: FeatureToggle(feature: true)
+            initial: Toggle.Feature(feature: true)
         )
         #expect(parsed.feature == false)
     }
@@ -34,9 +34,9 @@ struct `Command.Flag.Inverted Tests` {
     @Test
     func `Last occurrence wins (--feature then --no-feature)`() throws(Command.Error) {
         let parsed = try Command.parse(
-            FeatureToggle.self,
+            Toggle.Feature.self,
             from: ["--feature", "--no-feature"],
-            initial: FeatureToggle()
+            initial: Toggle.Feature()
         )
         #expect(parsed.feature == false)
     }
@@ -44,9 +44,9 @@ struct `Command.Flag.Inverted Tests` {
     @Test
     func `Last occurrence wins (--no-feature then --feature)`() throws(Command.Error) {
         let parsed = try Command.parse(
-            FeatureToggle.self,
+            Toggle.Feature.self,
             from: ["--no-feature", "--feature"],
-            initial: FeatureToggle()
+            initial: Toggle.Feature()
         )
         #expect(parsed.feature == true)
     }
@@ -54,9 +54,9 @@ struct `Command.Flag.Inverted Tests` {
     @Test
     func `--enable-service writes true`() throws(Command.Error) {
         let parsed = try Command.parse(
-            ServiceToggle.self,
+            Toggle.Service.self,
             from: ["--enable-service"],
-            initial: ServiceToggle()
+            initial: Toggle.Service()
         )
         #expect(parsed.service == true)
     }
@@ -64,9 +64,9 @@ struct `Command.Flag.Inverted Tests` {
     @Test
     func `--disable-service writes false`() throws(Command.Error) {
         let parsed = try Command.parse(
-            ServiceToggle.self,
+            Toggle.Service.self,
             from: ["--disable-service"],
-            initial: ServiceToggle(service: true)
+            initial: Toggle.Service(service: true)
         )
         #expect(parsed.service == false)
     }

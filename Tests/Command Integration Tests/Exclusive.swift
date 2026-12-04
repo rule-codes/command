@@ -1,10 +1,14 @@
 import Argument_Test_Support
 import Command
 
-struct RootLevelGroupChild: Command.`Protocol`, Equatable {
+enum Exclusive {}
+
+extension Exclusive {
+    struct Child: Command.`Protocol`, Equatable {
+    }
 }
 
-extension RootLevelGroupChild {
+extension Exclusive.Child {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "child", abstract: "A trivial child subcommand.")
     }
@@ -16,16 +20,18 @@ extension RootLevelGroupChild {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct RootFlagWithGroup: Command.`Protocol`, Equatable {
-    var verbose: Bool = false
-    var selected: Selected = .child(RootLevelGroupChild())
+extension Exclusive {
+    struct Flagged: Command.`Protocol`, Equatable {
+        var verbose: Bool = false
+        var selected: Selected = .child(Exclusive.Child())
 
-    enum Selected: Equatable {
-        case child(RootLevelGroupChild)
+        enum Selected: Equatable {
+            case child(Exclusive.Child)
+        }
     }
 }
 
-extension RootFlagWithGroup {
+extension Exclusive.Flagged {
     static var configuration: Command.Configuration {
         Command.Configuration(
             name: "rootflagwithgroup",
@@ -43,7 +49,7 @@ extension RootFlagWithGroup {
             Command.Subcommand.Group {
                 Command.Subcommand.Case(
                     "child",
-                    initial: { RootLevelGroupChild() },
+                    initial: { Exclusive.Child() },
                     map: { Self(selected: .child($0)) }
                 )
             }

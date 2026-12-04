@@ -1,7 +1,7 @@
 import Argument_Test_Support
 import Command
 
-struct OptionalSchema: Command.`Protocol`, Equatable {
+struct Unset: Command.`Protocol`, Equatable {
     var label: String?
     var count: Int?
 
@@ -11,7 +11,7 @@ struct OptionalSchema: Command.`Protocol`, Equatable {
     }
 }
 
-extension OptionalSchema {
+extension Unset {
     static var configuration: Command.Configuration {
         Command.Configuration(
             name: "opt",

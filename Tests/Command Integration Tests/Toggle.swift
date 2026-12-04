@@ -1,14 +1,18 @@
 import Command
 
-struct FeatureToggle: Command.`Protocol`, Equatable {
-    var feature: Bool
+enum Toggle {}
 
-    init(feature: Bool = false) {
-        self.feature = feature
+extension Toggle {
+    struct Feature: Command.`Protocol`, Equatable {
+        var feature: Bool
+
+        init(feature: Bool = false) {
+            self.feature = feature
+        }
     }
 }
 
-extension FeatureToggle {
+extension Toggle.Feature {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "feature-toggle", abstract: "Inverted-flag demo.")
     }
@@ -27,15 +31,17 @@ extension FeatureToggle {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct ServiceToggle: Command.`Protocol`, Equatable {
-    var service: Bool
+extension Toggle {
+    struct Service: Command.`Protocol`, Equatable {
+        var service: Bool
 
-    init(service: Bool = false) {
-        self.service = service
+        init(service: Bool = false) {
+            self.service = service
+        }
     }
 }
 
-extension ServiceToggle {
+extension Toggle.Service {
     static var configuration: Command.Configuration {
         Command.Configuration(
             name: "service-toggle",

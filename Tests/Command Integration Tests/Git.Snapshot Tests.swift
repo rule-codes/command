@@ -4,7 +4,7 @@ import Testing
 
 extension Git {
     @Suite
-    struct HelpSnapshot {
+    struct Snapshot {
 
         private static let expectedTopLevel: String = """
             USAGE: git <subcommand>

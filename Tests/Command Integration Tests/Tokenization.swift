@@ -1,15 +1,25 @@
 import Argument_Test_Support
 import Command
 
-struct GluedShortOptionD: Command.`Protocol`, Equatable {
-    var define: String
+enum Tokenization {}
 
-    init(define: String = "") {
-        self.define = define
+extension Tokenization {
+    enum Glued {}
+
+    enum Negative {}
+}
+
+extension Tokenization.Glued {
+    struct D: Command.`Protocol`, Equatable {
+        var define: String
+
+        init(define: String = "") {
+            self.define = define
+        }
     }
 }
 
-extension GluedShortOptionD {
+extension Tokenization.Glued.D {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "glued-d", abstract: "")
     }
@@ -23,15 +33,17 @@ extension GluedShortOptionD {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct GluedShortOptionX: Command.`Protocol`, Equatable {
-    var jvmFlag: String
+extension Tokenization.Glued {
+    struct X: Command.`Protocol`, Equatable {
+        var jvmFlag: String
 
-    init(jvmFlag: String = "") {
-        self.jvmFlag = jvmFlag
+        init(jvmFlag: String = "") {
+            self.jvmFlag = jvmFlag
+        }
     }
 }
 
-extension GluedShortOptionX {
+extension Tokenization.Glued.X {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "glued-x", abstract: "")
     }
@@ -45,15 +57,17 @@ extension GluedShortOptionX {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct GluedShortOptionF: Command.`Protocol`, Equatable {
-    var flag: String
+extension Tokenization.Glued {
+    struct F: Command.`Protocol`, Equatable {
+        var flag: String
 
-    init(flag: String = "") {
-        self.flag = flag
+        init(flag: String = "") {
+            self.flag = flag
+        }
     }
 }
 
-extension GluedShortOptionF {
+extension Tokenization.Glued.F {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "glued-f", abstract: "")
     }
@@ -67,15 +81,17 @@ extension GluedShortOptionF {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct NegativeIntPositional: Command.`Protocol`, Equatable {
-    var value: Int
+extension Tokenization.Negative {
+    struct Integral: Command.`Protocol`, Equatable {
+        var value: Int
 
-    init(value: Int = 0) {
-        self.value = value
+        init(value: Int = 0) {
+            self.value = value
+        }
     }
 }
 
-extension NegativeIntPositional {
+extension Tokenization.Negative.Integral {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "neg-int", abstract: "")
     }
@@ -89,15 +105,17 @@ extension NegativeIntPositional {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct NegativeFloatPositional: Command.`Protocol`, Equatable {
-    var value: Float
+extension Tokenization.Negative {
+    struct Fractional: Command.`Protocol`, Equatable {
+        var value: Float
 
-    init(value: Float = 0) {
-        self.value = value
+        init(value: Float = 0) {
+            self.value = value
+        }
     }
 }
 
-extension NegativeFloatPositional {
+extension Tokenization.Negative.Fractional {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "neg-float", abstract: "")
     }
@@ -111,17 +129,19 @@ extension NegativeFloatPositional {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct NegativeNumberWithFiveFlag: Command.`Protocol`, Equatable {
-    var fiveFlag: Bool
-    var value: Int
+extension Tokenization.Negative {
+    struct Flagged: Command.`Protocol`, Equatable {
+        var fiveFlag: Bool
+        var value: Int
 
-    init(fiveFlag: Bool = false, value: Int = 0) {
-        self.fiveFlag = fiveFlag
-        self.value = value
+        init(fiveFlag: Bool = false, value: Int = 0) {
+            self.fiveFlag = fiveFlag
+            self.value = value
+        }
     }
 }
 
-extension NegativeNumberWithFiveFlag {
+extension Tokenization.Negative.Flagged {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "flag-five", abstract: "")
     }
@@ -136,15 +156,17 @@ extension NegativeNumberWithFiveFlag {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct BuildOptionCommand: Command.`Protocol`, Equatable {
-    var build: Bool
+extension Tokenization {
+    struct Build: Command.`Protocol`, Equatable {
+        var build: Bool
 
-    init(build: Bool = false) {
-        self.build = build
+        init(build: Bool = false) {
+            self.build = build
+        }
     }
 }
 
-extension BuildOptionCommand {
+extension Tokenization.Build {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "buildcmd", abstract: "")
     }
@@ -158,9 +180,11 @@ extension BuildOptionCommand {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct GitSuggestClone: Command.`Protocol`, Equatable {}
+extension Tokenization.Suggest {
+    struct Clone: Command.`Protocol`, Equatable {}
+}
 
-extension GitSuggestClone {
+extension Tokenization.Suggest.Clone {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "clone", abstract: "")
     }
@@ -172,9 +196,11 @@ extension GitSuggestClone {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct GitSuggestCommit: Command.`Protocol`, Equatable {}
+extension Tokenization.Suggest {
+    struct Commit: Command.`Protocol`, Equatable {}
+}
 
-extension GitSuggestCommit {
+extension Tokenization.Suggest.Commit {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "commit", abstract: "")
     }
@@ -186,9 +212,11 @@ extension GitSuggestCommit {
     mutating func run() async throws(Command.Error) {}
 }
 
-struct GitSuggestCheckout: Command.`Protocol`, Equatable {}
+extension Tokenization.Suggest {
+    struct Checkout: Command.`Protocol`, Equatable {}
+}
 
-extension GitSuggestCheckout {
+extension Tokenization.Suggest.Checkout {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "checkout", abstract: "")
     }
@@ -200,13 +228,15 @@ extension GitSuggestCheckout {
     mutating func run() async throws(Command.Error) {}
 }
 
-enum GitSuggest: Command.`Protocol`, Equatable {
-    case clone(GitSuggestClone)
-    case commit(GitSuggestCommit)
-    case checkout(GitSuggestCheckout)
+extension Tokenization {
+    enum Suggest: Command.`Protocol`, Equatable {
+        case clone(Tokenization.Suggest.Clone)
+        case commit(Tokenization.Suggest.Commit)
+        case checkout(Tokenization.Suggest.Checkout)
+    }
 }
 
-extension GitSuggest {
+extension Tokenization.Suggest {
     static var configuration: Command.Configuration {
         Command.Configuration(name: "git", abstract: "")
     }
@@ -216,17 +246,17 @@ extension GitSuggest {
             Command.Subcommand.Group {
                 Command.Subcommand.Case(
                     "clone",
-                    initial: { GitSuggestClone() },
+                    initial: { Tokenization.Suggest.Clone() },
                     map: Self.clone
                 )
                 Command.Subcommand.Case(
                     "commit",
-                    initial: { GitSuggestCommit() },
+                    initial: { Tokenization.Suggest.Commit() },
                     map: Self.commit
                 )
                 Command.Subcommand.Case(
                     "checkout",
-                    initial: { GitSuggestCheckout() },
+                    initial: { Tokenization.Suggest.Checkout() },
                     map: Self.checkout
                 )
             }

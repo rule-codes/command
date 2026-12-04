@@ -4,26 +4,23 @@ extension Command.Subcommand {
 
         @inlinable
         public init(bindings: [any Command.Subcommand.Binding<Root>]) {
-            Self.check(defaults: bindings)
             self.bindings = bindings
+            self.check()
         }
 
         @inlinable
         public init(
             @Builder _ build: () -> [any Command.Subcommand.Binding<Root>]
         ) {
-            let bindings = build()
-            Self.check(defaults: bindings)
-            self.bindings = bindings
+            self.bindings = build()
+            self.check()
         }
     }
 }
 
 extension Command.Subcommand.Group {
     @inlinable
-    package static func check(
-        defaults bindings: [any Command.Subcommand.Binding<Root>]
-    ) {
+    package func check() {
         let defaults = bindings.filter(\.isDefault)
         guard defaults.count <= 1 else {
             let names = defaults.map(\.name).joined(separator: ", ")

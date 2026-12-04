@@ -4,25 +4,25 @@ import Testing
 
 extension `Command Tests` {
     @Suite
-    struct Transform {
+    struct `Transformed Values` {
 
         @Test
         func `Command.Positional + transform: parses non-Codable value`() throws(Command.Error) {
             let parsed = try Command.parse(
-                TransformedPositional.self,
+                Transform.Positional.self,
                 from: ["https://example.com"],
-                initial: TransformedPositional()
+                initial: Transform.Positional()
             )
-            #expect(parsed.endpoint == TransformedHost(scheme: "https", host: "example.com"))
+            #expect(parsed.endpoint == Transform.Host(scheme: "https", host: "example.com"))
         }
 
         @Test
         func `Command.Positional + transform: throws .invalidValue on malformed input`() {
             #expect(throws: Command.Error.self) {
                 _ = try Command.parse(
-                    TransformedPositional.self,
+                    Transform.Positional.self,
                     from: ["malformed-no-separator"],
-                    initial: TransformedPositional()
+                    initial: Transform.Positional()
                 )
             }
         }
@@ -30,20 +30,20 @@ extension `Command Tests` {
         @Test
         func `Command.Option + transform: parses non-Codable value`() throws(Command.Error) {
             let parsed = try Command.parse(
-                TransformedOption.self,
+                Transform.Option.self,
                 from: ["--endpoint", "https://example.com"],
-                initial: TransformedOption()
+                initial: Transform.Option()
             )
-            #expect(parsed.endpoint == TransformedHost(scheme: "https", host: "example.com"))
+            #expect(parsed.endpoint == Transform.Host(scheme: "https", host: "example.com"))
         }
 
         @Test
         func `Command.Option + transform: throws .invalidValue on malformed input`() {
             #expect(throws: Command.Error.self) {
                 _ = try Command.parse(
-                    TransformedOption.self,
+                    Transform.Option.self,
                     from: ["--endpoint", "no-scheme-separator"],
-                    initial: TransformedOption()
+                    initial: Transform.Option()
                 )
             }
         }
@@ -53,15 +53,15 @@ extension `Command Tests` {
             throws(Command.Error)
         {
             let parsed = try Command.parse(
-                TransformedPositionalMany.self,
+                Transform.Positional.Many.self,
                 from: ["https://a.com", "http://b.org", "ftp://c.net"],
-                initial: TransformedPositionalMany()
+                initial: Transform.Positional.Many()
             )
             #expect(
                 parsed.endpoints == [
-                    TransformedHost(scheme: "https", host: "a.com"),
-                    TransformedHost(scheme: "http", host: "b.org"),
-                    TransformedHost(scheme: "ftp", host: "c.net"),
+                    Transform.Host(scheme: "https", host: "a.com"),
+                    Transform.Host(scheme: "http", host: "b.org"),
+                    Transform.Host(scheme: "ftp", host: "c.net"),
                 ]
             )
         }
@@ -69,9 +69,9 @@ extension `Command Tests` {
         @Test
         func `Command.Positional.Many + transform: empty argv → empty array`() throws(Command.Error) {
             let parsed = try Command.parse(
-                TransformedPositionalMany.self,
+                Transform.Positional.Many.self,
                 from: [],
-                initial: TransformedPositionalMany()
+                initial: Transform.Positional.Many()
             )
             #expect(parsed.endpoints == [])
         }
@@ -81,19 +81,19 @@ extension `Command Tests` {
             .Error)
         {
             let parsed = try Command.parse(
-                TransformedOptionMany.self,
+                Transform.Option.Many.self,
                 from: [
                     "--endpoint", "https://a.com",
                     "--endpoint", "http://b.org",
                     "--endpoint", "ftp://c.net",
                 ],
-                initial: TransformedOptionMany()
+                initial: Transform.Option.Many()
             )
             #expect(
                 parsed.endpoints == [
-                    TransformedHost(scheme: "https", host: "a.com"),
-                    TransformedHost(scheme: "http", host: "b.org"),
-                    TransformedHost(scheme: "ftp", host: "c.net"),
+                    Transform.Host(scheme: "https", host: "a.com"),
+                    Transform.Host(scheme: "http", host: "b.org"),
+                    Transform.Host(scheme: "ftp", host: "c.net"),
                 ]
             )
         }
@@ -103,9 +103,9 @@ extension `Command Tests` {
             .Error)
         {
             let parsed = try Command.parse(
-                TransformedOptionMany.self,
+                Transform.Option.Many.self,
                 from: [],
-                initial: TransformedOptionMany()
+                initial: Transform.Option.Many()
             )
             #expect(parsed.endpoints == [])
         }
