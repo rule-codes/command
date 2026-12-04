@@ -24,6 +24,8 @@ extension Command.Help {
 }
 
 extension Command.Help.Visitor {
+    public typealias Root = Subject
+
     public typealias Failure = Never
 
     public mutating func visit<V: Sendable & Equatable>(

@@ -1,14 +1,14 @@
 public import Serializer
 
 extension Command {
-    public struct Help<Root: Command.`Protocol`>: Serializer::Serializing {
+    public struct Help<Subject: Command.`Protocol`>: Serializer::Serializing {
         @inlinable
         public init() {}
     }
 }
 
 extension Command.Help {
-    public typealias Output = Command.Schema.Definition<Root>
+    public typealias Output = Command.Schema.Definition<Subject>
 
     public typealias Buffer = Swift.String
 
@@ -18,22 +18,22 @@ extension Command.Help {
 
     @inlinable
     public borrowing func serialize(
-        _ output: Command.Schema.Definition<Root>,
+        _ output: Command.Schema.Definition<Subject>,
         into buffer: inout Swift.String
     ) {
-        var visitor = Command.Help<Root>.Visitor(configuration: Root.configuration)
+        var visitor = Command.Help<Subject>.Visitor(configuration: Subject.configuration)
         output.accept(&visitor)
         buffer += visitor.render()
     }
 
     @inlinable
     public borrowing func serialize(
-        _ output: Command.Schema.Definition<Root>,
+        _ output: Command.Schema.Definition<Subject>,
         into buffer: inout Swift.String,
-        initial: Root
+        initial: Subject
     ) {
-        var visitor = Command.Help<Root>.Visitor(
-            configuration: Root.configuration,
+        var visitor = Command.Help<Subject>.Visitor(
+            configuration: Subject.configuration,
             initial: initial
         )
         output.accept(&visitor)

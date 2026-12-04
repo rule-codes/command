@@ -7,10 +7,10 @@ extension Command.Help {
 extension Command.Help.Default {
 
     @usableFromInline
-    internal static func inject<Subject, V>(
+    internal static func inject<Owner, V>(
         _ help: Argument.Help,
-        initial: Subject?,
-        keyPath: any WritableKeyPath<Subject, V> & Sendable
+        initial: Owner?,
+        keyPath: any WritableKeyPath<Owner, V> & Sendable
     ) -> Argument.Help {
         if help.defaults != nil { return help }
         guard let initial else { return help }
