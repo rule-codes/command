@@ -1,4 +1,5 @@
-import Command_Test_Support
+import Argument_Test_Support
+import Command
 
 struct SharedRootOptions: Sendable, Equatable {
 
@@ -28,7 +29,7 @@ extension OGBuild {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.OptionGroup(\.options, schema: SharedRootOptions.schema)
+            Command.Group(\.options, schema: SharedRootOptions.schema)
             Command.Positional(\.target, name: "target", help: .init(abstract: "Target name."))
         }
     }
@@ -48,7 +49,7 @@ extension OGTest {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.OptionGroup(\.options, schema: SharedRootOptions.schema)
+            Command.Group(\.options, schema: SharedRootOptions.schema)
             Command.Positional(\.filter, name: "filter", help: .init(abstract: "Test filter."))
         }
     }
@@ -101,7 +102,7 @@ extension OGFlat {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.OptionGroup(\.options, schema: SharedRootOptions.schema)
+            Command.Group(\.options, schema: SharedRootOptions.schema)
             Command.Positional(\.name, name: "name", help: .init(abstract: "A name."))
         }
     }

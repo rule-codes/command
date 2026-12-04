@@ -16,6 +16,14 @@ extension Command.Subcommand {
 
         func parse(subArgv: [String]) throws(Command.Error) -> Root
 
-        func appendHelp(to buffer: inout String, fullCommandName: String)
+        func render(into buffer: inout String, titled name: String)
+    }
+}
+
+extension Command.Subcommand.Binding {
+
+    @available(*, deprecated, renamed: "render(into:titled:)")
+    public func appendHelp(to buffer: inout String, fullCommandName: String) {
+        render(into: &buffer, titled: fullCommandName)
     }
 }

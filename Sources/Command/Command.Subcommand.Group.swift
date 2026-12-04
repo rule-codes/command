@@ -4,7 +4,7 @@ extension Command.Subcommand {
 
         @inlinable
         public init(bindings: [any Command.Subcommand.Binding<Root>]) {
-            Self.checkAtMostOneDefault(bindings)
+            Self.check(defaults: bindings)
             self.bindings = bindings
         }
 
@@ -13,7 +13,7 @@ extension Command.Subcommand {
             @Builder _ build: () -> [any Command.Subcommand.Binding<Root>]
         ) {
             let bindings = build()
-            Self.checkAtMostOneDefault(bindings)
+            Self.check(defaults: bindings)
             self.bindings = bindings
         }
     }
@@ -21,8 +21,8 @@ extension Command.Subcommand {
 
 extension Command.Subcommand.Group {
     @inlinable
-    package static func checkAtMostOneDefault(
-        _ bindings: [any Command.Subcommand.Binding<Root>]
+    package static func check(
+        defaults bindings: [any Command.Subcommand.Binding<Root>]
     ) {
         let defaults = bindings.filter(\.isDefault)
         guard defaults.count <= 1 else {

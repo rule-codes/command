@@ -1,4 +1,4 @@
-import Command_Test_Support
+import Command
 
 struct FeatureToggle: Command.`Protocol`, Equatable {
     var feature: Bool

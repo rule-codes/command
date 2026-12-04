@@ -12,7 +12,7 @@ extension Command {
 
         let tokens = try Command.Tokenizer().tokenize(argv)
 
-        var visitor = Self.Schema.ParseVisitor<C>(
+        var visitor = Self.Schema.Parser<C>(
             tokens: tokens,
             argv: argv,
             rootName: C.configuration.name,
@@ -45,7 +45,7 @@ extension Command {
             argv = raw.isEmpty ? raw : Array(raw.dropFirst())
         }
 
-        do {
+        do throws(Command.Error) {
             var root = try Self.parse(commandType, from: argv, initial: initial)
             do throws(C.Failure) {
                 try await root.run()
@@ -55,7 +55,7 @@ extension Command {
                     if !message.isEmpty {
                         print(message)
                     }
-                    Process.Exit.normal(Self.Diagnostic.exitCode(for: commandError))
+                    Process.Exit.normal(Self.Diagnostic.exit(for: commandError).code)
                 }
                 print("Error: \(Swift.String(describing: error))")
                 Process.Exit.normal(1)
@@ -70,7 +70,7 @@ extension Command {
             } else {
                 print(Self.Diagnostic.message(for: error))
             }
-            Process.Exit.normal(Self.Diagnostic.exitCode(for: error))
+            Process.Exit.normal(Self.Diagnostic.exit(for: error).code)
         }
     }
 }

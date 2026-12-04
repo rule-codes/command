@@ -133,7 +133,7 @@ extension Command.Help.Visitor {
         var help = flagInverted.help
         if help.defaults == nil, let initial {
             let value = initial[keyPath: flagInverted.keyPath]
-            let renderedName = value ? flagInverted.trueName : flagInverted.falseName
+            let renderedName = value ? flagInverted.positive : flagInverted.negative
             help = Argument.Help(
                 abstract: help.abstract,
                 discussion: help.discussion,
@@ -143,8 +143,8 @@ extension Command.Help.Visitor {
         }
         rows.append(
             .flagInverted(
-                trueName: flagInverted.trueName,
-                falseName: flagInverted.falseName,
+                positive: flagInverted.positive,
+                negative: flagInverted.negative,
                 help: help,
                 visibility: flagInverted.visibility
             )
@@ -195,7 +195,7 @@ extension Command.Help.Visitor {
     }
 
     public mutating func visit<G: Sendable & Equatable>(
-        optionGroup: Command.OptionGroup<Root, G>
+        optionGroup: Command.Group<Root, G>
     ) throws(Never) {
         if optionGroup.visibility == .hidden {
             return
@@ -318,8 +318,8 @@ extension Command.Help.Visitor {
                 }
                 output += "  " + pad(left, to: Self.padWidth) + "  " + right + "\n"
 
-            case .flagInverted(let trueName, let falseName, let help, _):
-                let left = "--\(trueName)/--\(falseName)"
+            case .flagInverted(let positive, let negative, let help, _):
+                let left = "--\(positive)/--\(negative)"
                 var right = help.abstract
                 if let def = help.defaults, !def.isEmpty {
                     right += " (default: \(def))"
@@ -385,9 +385,9 @@ extension Command.Help.Visitor {
                 guard visibility == .visible else { continue }
                 parts.append("[\(formatOptionName(name))...]")
 
-            case .flagInverted(let trueName, let falseName, _, let visibility):
+            case .flagInverted(let positive, let negative, _, let visibility):
                 guard visibility == .visible else { continue }
-                parts.append("[--\(trueName)|--\(falseName)]")
+                parts.append("[--\(positive)|--\(negative)]")
 
             case .flagEnumerable(let cases, _, let visibility):
                 guard visibility == .visible, !cases.isEmpty else { continue }

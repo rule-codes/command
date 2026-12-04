@@ -7,9 +7,9 @@ extension Command.Subcommand.Case: Command.Subcommand.Binding {
     }
 
     @inlinable
-    public func appendHelp(to buffer: inout String, fullCommandName: String) {
+    public func render(into buffer: inout String, titled name: String) {
         let configuration = Command.Configuration(
-            name: fullCommandName,
+            name: name,
             abstract: Sub.configuration.abstract,
             discussion: Sub.configuration.discussion,
             version: Sub.configuration.version,

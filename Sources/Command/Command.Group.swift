@@ -1,6 +1,6 @@
 extension Command {
 
-    public struct OptionGroup<Root, G>: Sendable
+    public struct Group<Root, G>: Sendable
     where Root: Sendable, G: Sendable & Equatable {
 
         public let keyPath: any WritableKeyPath<Root, G> & Sendable
@@ -20,4 +20,10 @@ extension Command {
             self.visibility = visibility
         }
     }
+}
+
+extension Command {
+
+    @available(*, deprecated, renamed: "Command.Group")
+    public typealias OptionGroup<Root: Sendable, G: Sendable & Equatable> = Command.Group<Root, G>
 }

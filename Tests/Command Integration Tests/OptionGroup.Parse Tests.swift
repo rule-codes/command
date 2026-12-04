@@ -1,12 +1,12 @@
 import Testing
 
-@testable import Command_Test_Support
+@testable import Command
 
 enum `OptionGroup.Parse Tests` {}
 
 extension `OptionGroup.Parse Tests` {
     @Suite
-    struct `Command.OptionGroup Parse Tests` {
+    struct `Command.Group Parse Tests` {
 
         @Test
         func `Flat schema parses --root option through OptionGroup`() throws(Command.Error) {

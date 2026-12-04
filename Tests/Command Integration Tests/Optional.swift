@@ -1,4 +1,5 @@
-import Command_Test_Support
+import Argument_Test_Support
+import Command
 
 struct OptionalSchema: Command.`Protocol`, Equatable {
     var label: String?

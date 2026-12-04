@@ -1,4 +1,5 @@
-import Command_Test_Support
+import Argument_Test_Support
+import Command
 
 struct Verbosity: Command.`Protocol`, Equatable {
     var level: Int

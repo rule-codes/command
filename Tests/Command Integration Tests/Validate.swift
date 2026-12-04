@@ -1,4 +1,5 @@
-import Command_Test_Support
+import Argument_Test_Support
+import Command
 
 struct ValidateNoOp: Command.`Protocol`, Equatable {
     var phrase: String

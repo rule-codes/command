@@ -1,4 +1,4 @@
-extension Command.OptionGroup: Command.Schema.Node {
+extension Command.Group: Command.Schema.Node {
 
     @inlinable
     public func accept<Visitor: Command.Schema.Visitor>(

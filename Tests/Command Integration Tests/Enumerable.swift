@@ -1,4 +1,4 @@
-import Command_Test_Support
+import Command
 import Finite
 
 enum Operation: Argument.Flag.Enumerable, CaseIterable {

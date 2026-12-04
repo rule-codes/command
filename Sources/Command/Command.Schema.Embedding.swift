@@ -1,43 +1,43 @@
 extension Command.Schema {
     @usableFromInline
-    internal struct OptionGroupForwarder<Root: Sendable, G: Sendable & Equatable>: Command.Schema
+    internal struct Embedding<Root: Sendable, G: Sendable & Equatable>: Command.Schema
             .Visitor
     {
         @usableFromInline
-        internal let outerKeyPath: any WritableKeyPath<Root, G> & Sendable
+        internal let keyPath: any WritableKeyPath<Root, G> & Sendable
 
         @usableFromInline
-        internal var positionals: [Command.Schema.ParseVisitor<Root>.PositionalEntry] = []
+        internal var positionals: [Command.Schema.Parser<Root>.Entry.Positional] = []
 
         @usableFromInline
-        internal var positionalMany: Command.Schema.ParseVisitor<Root>.PositionalManyEntry?
+        internal var positionalMany: Command.Schema.Parser<Root>.Entry.Positional.Many?
 
         @usableFromInline
-        internal var options: [Command.Schema.ParseVisitor<Root>.OptionEntry] = []
+        internal var options: [Command.Schema.Parser<Root>.Entry.Option] = []
 
         @usableFromInline
-        internal var optionManies: [Command.Schema.ParseVisitor<Root>.OptionManyEntry] = []
+        internal var optionManies: [Command.Schema.Parser<Root>.Entry.Option.Many] = []
 
         @usableFromInline
-        internal var flags: [Command.Schema.ParseVisitor<Root>.FlagEntry] = []
+        internal var flags: [Command.Schema.Parser<Root>.Entry.Flag] = []
 
         @usableFromInline
-        internal var flagCounts: [Command.Schema.ParseVisitor<Root>.FlagCountEntry] = []
+        internal var flagCounts: [Command.Schema.Parser<Root>.Entry.Flag.Count] = []
 
         @usableFromInline
-        internal var flagInverteds: [Command.Schema.ParseVisitor<Root>.FlagInvertedEntry] = []
+        internal var flagInverteds: [Command.Schema.Parser<Root>.Entry.Flag.Inverted] = []
 
         @usableFromInline
-        internal var flagEnumerables: [Command.Schema.ParseVisitor<Root>.FlagEnumerableEntry] = []
+        internal var flagEnumerables: [Command.Schema.Parser<Root>.Entry.Flag.Enumerable] = []
 
         @usableFromInline
-        internal init(outerKeyPath: any WritableKeyPath<Root, G> & Sendable) {
-            self.outerKeyPath = outerKeyPath
+        internal init(keyPath: any WritableKeyPath<Root, G> & Sendable) {
+            self.keyPath = keyPath
         }
     }
 }
 
-extension Command.Schema.OptionGroupForwarder {
+extension Command.Schema.Embedding {
     @usableFromInline
     internal typealias Failure = Command.Error
 
@@ -45,11 +45,11 @@ extension Command.Schema.OptionGroupForwarder {
     internal mutating func visit<V: Sendable & Equatable>(
         positional: Command.Positional<G, V>
     ) throws(Command.Error) {
-        let outer = outerKeyPath
+        let outer = keyPath
         let inner = positional.keyPath
         let parse = positional.parse
         positionals.append(
-            Command.Schema.ParseVisitor<Root>.PositionalEntry(
+            Command.Schema.Parser<Root>.Entry.Positional(
                 name: positional.declaration.name,
                 apply: { value, root in
                     guard let parsed = parse(value) else { return false }
@@ -72,10 +72,10 @@ extension Command.Schema.OptionGroupForwarder {
                     + "at most one array-positional is permitted per schema."
             )
         }
-        let outer = outerKeyPath
+        let outer = keyPath
         let inner = positionalMany.keyPath
         let parse = positionalMany.parse
-        self.positionalMany = Command.Schema.ParseVisitor<Root>.PositionalManyEntry(
+        self.positionalMany = Command.Schema.Parser<Root>.Entry.Positional.Many(
             name: positionalMany.declaration.name,
             arity: positionalMany.declaration.arity,
             append: { value, root in
@@ -95,11 +95,11 @@ extension Command.Schema.OptionGroupForwarder {
     internal mutating func visit<V: Sendable & Equatable>(
         option: Command.Option<G, V>
     ) throws(Command.Error) {
-        let outer = outerKeyPath
+        let outer = keyPath
         let inner = option.keyPath
         let parse = option.parse
         options.append(
-            Command.Schema.ParseVisitor<Root>.OptionEntry(
+            Command.Schema.Parser<Root>.Entry.Option(
                 name: option.declaration.name,
                 apply: { value, root in
                     guard let parsed = parse(value) else { return false }
@@ -117,11 +117,11 @@ extension Command.Schema.OptionGroupForwarder {
     internal mutating func visit<V: Sendable & Equatable>(
         optionMany: Command.Option<G, V>.Many
     ) throws(Command.Error) {
-        let outer = outerKeyPath
+        let outer = keyPath
         let inner = optionMany.keyPath
         let parse = optionMany.parse
         optionManies.append(
-            Command.Schema.ParseVisitor<Root>.OptionManyEntry(
+            Command.Schema.Parser<Root>.Entry.Option.Many(
                 name: optionMany.declaration.name,
                 arity: optionMany.declaration.arity,
                 append: { value, root in
@@ -140,10 +140,10 @@ extension Command.Schema.OptionGroupForwarder {
 
     @usableFromInline
     internal mutating func visit(flag: Command.Flag<G>) throws(Command.Error) {
-        let outer = outerKeyPath
+        let outer = keyPath
         let inner = flag.keyPath
         flags.append(
-            Command.Schema.ParseVisitor<Root>.FlagEntry(
+            Command.Schema.Parser<Root>.Entry.Flag(
                 name: flag.declaration.name,
                 apply: { root in
                     var fragment = root[keyPath: outer]
@@ -158,10 +158,10 @@ extension Command.Schema.OptionGroupForwarder {
     internal mutating func visit(
         flagCount: Command.Flag<G>.Count
     ) throws(Command.Error) {
-        let outer = outerKeyPath
+        let outer = keyPath
         let inner = flagCount.keyPath
         flagCounts.append(
-            Command.Schema.ParseVisitor<Root>.FlagCountEntry(
+            Command.Schema.Parser<Root>.Entry.Flag.Count(
                 name: flagCount.declaration.name,
                 increment: { root in
                     var fragment = root[keyPath: outer]
@@ -176,12 +176,12 @@ extension Command.Schema.OptionGroupForwarder {
     internal mutating func visit(
         flagInverted: Command.Flag<G>.Inverted
     ) throws(Command.Error) {
-        let outer = outerKeyPath
+        let outer = keyPath
         let inner = flagInverted.keyPath
         flagInverteds.append(
-            Command.Schema.ParseVisitor<Root>.FlagInvertedEntry(
-                trueName: flagInverted.trueName,
-                falseName: flagInverted.falseName,
+            Command.Schema.Parser<Root>.Entry.Flag.Inverted(
+                positive: flagInverted.positive,
+                negative: flagInverted.negative,
                 apply: { value, root in
                     var fragment = root[keyPath: outer]
                     fragment[keyPath: inner] = value
@@ -195,7 +195,7 @@ extension Command.Schema.OptionGroupForwarder {
     internal mutating func visit<E: Argument.Flag.Enumerable>(
         flagEnumerable: Command.Flag<G>.Enumerable<E>
     ) throws(Command.Error) {
-        let outer = outerKeyPath
+        let outer = keyPath
         let inner = flagEnumerable.keyPath
         var casesByLongName: [String: @Sendable (inout Root) -> Void] = [:]
         for value in E.allCases {
@@ -208,7 +208,7 @@ extension Command.Schema.OptionGroupForwarder {
             }
         }
         flagEnumerables.append(
-            Command.Schema.ParseVisitor<Root>.FlagEnumerableEntry(
+            Command.Schema.Parser<Root>.Entry.Flag.Enumerable(
                 casesByLongName: casesByLongName
             )
         )
@@ -219,24 +219,24 @@ extension Command.Schema.OptionGroupForwarder {
         subcommandGroup: Command.Subcommand.Group<G>
     ) throws(Command.Error) {
         throw .validationFailed(
-            reason: "Command.OptionGroup cannot contain a Command.Subcommand.Group; "
+            reason: "Command.Group cannot contain a Command.Subcommand.Group; "
                 + "declare the subcommand group at the parent command's schema."
         )
     }
 
     @usableFromInline
     internal mutating func visit<H: Sendable & Equatable>(
-        optionGroup nested: Command.OptionGroup<G, H>
+        optionGroup nested: Command.Group<G, H>
     ) throws(Command.Error) {
-        var inner = Command.Schema.OptionGroupForwarder<G, H>(
-            outerKeyPath: nested.keyPath
+        var inner = Command.Schema.Embedding<G, H>(
+            keyPath: nested.keyPath
         )
         try nested.schema.accept(&inner)
-        let outer = outerKeyPath
+        let outer = keyPath
         for entry in inner.positionals {
             let innerApply = entry.apply
             positionals.append(
-                Command.Schema.ParseVisitor<Root>.PositionalEntry(
+                Command.Schema.Parser<Root>.Entry.Positional(
                     name: entry.name,
                     apply: { value, root in
                         var fragment = root[keyPath: outer]
@@ -257,7 +257,7 @@ extension Command.Schema.OptionGroupForwarder {
             }
             let innerAppend = manyEntry.append
             let innerCount = manyEntry.count
-            self.positionalMany = Command.Schema.ParseVisitor<Root>.PositionalManyEntry(
+            self.positionalMany = Command.Schema.Parser<Root>.Entry.Positional.Many(
                 name: manyEntry.name,
                 arity: manyEntry.arity,
                 append: { value, root in
@@ -274,7 +274,7 @@ extension Command.Schema.OptionGroupForwarder {
         for entry in inner.options {
             let innerApply = entry.apply
             options.append(
-                Command.Schema.ParseVisitor<Root>.OptionEntry(
+                Command.Schema.Parser<Root>.Entry.Option(
                     name: entry.name,
                     apply: { value, root in
                         var fragment = root[keyPath: outer]
@@ -290,7 +290,7 @@ extension Command.Schema.OptionGroupForwarder {
             let innerAppend = entry.append
             let innerCount = entry.count
             optionManies.append(
-                Command.Schema.ParseVisitor<Root>.OptionManyEntry(
+                Command.Schema.Parser<Root>.Entry.Option.Many(
                     name: entry.name,
                     arity: entry.arity,
                     append: { value, root in
@@ -308,7 +308,7 @@ extension Command.Schema.OptionGroupForwarder {
         for entry in inner.flags {
             let innerApply = entry.apply
             flags.append(
-                Command.Schema.ParseVisitor<Root>.FlagEntry(
+                Command.Schema.Parser<Root>.Entry.Flag(
                     name: entry.name,
                     apply: { root in
                         var fragment = root[keyPath: outer]
@@ -321,7 +321,7 @@ extension Command.Schema.OptionGroupForwarder {
         for entry in inner.flagCounts {
             let innerIncrement = entry.increment
             flagCounts.append(
-                Command.Schema.ParseVisitor<Root>.FlagCountEntry(
+                Command.Schema.Parser<Root>.Entry.Flag.Count(
                     name: entry.name,
                     increment: { root in
                         var fragment = root[keyPath: outer]
@@ -334,9 +334,9 @@ extension Command.Schema.OptionGroupForwarder {
         for entry in inner.flagInverteds {
             let innerApply = entry.apply
             flagInverteds.append(
-                Command.Schema.ParseVisitor<Root>.FlagInvertedEntry(
-                    trueName: entry.trueName,
-                    falseName: entry.falseName,
+                Command.Schema.Parser<Root>.Entry.Flag.Inverted(
+                    positive: entry.positive,
+                    negative: entry.negative,
                     apply: { value, root in
                         var fragment = root[keyPath: outer]
                         innerApply(value, &fragment)
@@ -356,7 +356,7 @@ extension Command.Schema.OptionGroupForwarder {
                 }
             }
             flagEnumerables.append(
-                Command.Schema.ParseVisitor<Root>.FlagEnumerableEntry(
+                Command.Schema.Parser<Root>.Entry.Flag.Enumerable(
                     casesByLongName: rewrappedCases
                 )
             )

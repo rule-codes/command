@@ -32,7 +32,7 @@ extension Command.Flag {
 extension Command.Flag.Inverted {
 
     @inlinable
-    public var trueName: String {
+    public var positive: String {
         switch inversion {
         case .prefixedNo:
             return base.string
@@ -43,7 +43,7 @@ extension Command.Flag.Inverted {
     }
 
     @inlinable
-    public var falseName: String {
+    public var negative: String {
         switch inversion {
         case .prefixedNo:
             return "no-" + base.string
@@ -52,4 +52,15 @@ extension Command.Flag.Inverted {
             return "disable-" + base.string
         }
     }
+}
+
+extension Command.Flag.Inverted {
+
+    @available(*, deprecated, renamed: "positive")
+    @inlinable
+    public var trueName: String { positive }
+
+    @available(*, deprecated, renamed: "negative")
+    @inlinable
+    public var falseName: String { negative }
 }

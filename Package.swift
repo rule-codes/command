@@ -12,8 +12,7 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Command", targets: ["Command"]),
-        .library(name: "Command Test Support", targets: ["Command Test Support"]),
+        .library(name: "Command", targets: ["Command"])
     ],
     dependencies: [
         .package(
@@ -45,17 +44,6 @@ let package = Package(
                 .product(name: "Process", package: "process"),
             ]
         ),
-        .target(
-            name: "Command Test Support",
-            dependencies: [
-                .target(name: "Command"),
-                .product(name: "Argument Test Support", package: "argument"),
-                .product(name: "IEEE_1003 Test Support", package: "ieee-1003"),
-                .product(name: "Environment", package: "environment"),
-            ],
-            path: "Tests/Support",
-            exclude: ["Runner Helper"]
-        ),
         .executableTarget(
             name: "command-runner-helper",
             dependencies: [.target(name: "Command")],
@@ -63,14 +51,19 @@ let package = Package(
         ),
         .testTarget(
             name: "Command Tests",
-            dependencies: [.target(name: "Command Test Support")]
+            dependencies: [
+                .target(name: "Command"),
+                .product(name: "Argument Test Support", package: "argument"),
+            ]
         ),
         .testTarget(
             name: "Command Integration Tests",
             dependencies: [
-                .target(name: "Command Test Support"),
+                .target(name: "Command"),
+                .product(name: "Argument Test Support", package: "argument"),
                 .target(name: "command-runner-helper"),
                 .product(name: "Process", package: "process"),
+                .product(name: "Environment", package: "environment"),
             ]
         ),
     ],

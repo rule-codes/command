@@ -1,6 +1,6 @@
 import Testing
 
-@testable import Command_Test_Support
+@testable import Command
 
 enum `Validate.Parse Tests` {}
 

@@ -7,11 +7,11 @@ extension Command.Diagnostic.Suggestion {
         to query: String,
         among candidates: S
     ) -> String? where S.Element == String {
-        let threshold = Swift.max(2, query.count / 3)
+        let threshold = Cardinal(UInt(Swift.max(2, query.count / 3)))
         var bestMatch: String?
-        var bestDistance = Int.max
+        var bestDistance = Cardinal.max
         for candidate in candidates {
-            let distance = Self.editDistance(query, candidate)
+            let distance = Self.distance(query, candidate)
             if distance < bestDistance && distance <= threshold {
                 bestDistance = distance
                 bestMatch = candidate
@@ -21,7 +21,18 @@ extension Command.Diagnostic.Suggestion {
     }
 
     @inlinable
+    public static func distance(_ lhs: String, _ rhs: String) -> Cardinal {
+        Cardinal(UInt(Self.levenshtein(lhs, rhs)))
+    }
+
+    @available(*, deprecated, message: "rewrite: Int(clamping: Command.Diagnostic.Suggestion.distance($0, $1))")
+    @inlinable
     public static func editDistance(_ lhs: String, _ rhs: String) -> Int {
+        Int(clamping: Self.distance(lhs, rhs))
+    }
+
+    @usableFromInline
+    internal static func levenshtein(_ lhs: String, _ rhs: String) -> Int {
         let lhsChars = Array(lhs)
         let rhsChars = Array(rhs)
         let m = lhsChars.count

@@ -1,12 +1,12 @@
 internal import Environment
 internal import Index
 internal import Ordinal
-public import Tagged
+internal import Tagged
 internal import Text
 
 extension Command.Schema {
 
-    public struct ParseVisitor<Root: Sendable>: Sendable {
+    public struct Parser<Root: Sendable>: Sendable {
 
         @usableFromInline
         internal let tokens: [Argument.Token]
@@ -14,34 +14,34 @@ extension Command.Schema {
         public var root: Root
 
         @usableFromInline
-        internal var positionals: [PositionalEntry] = []
+        internal var positionals: [Entry.Positional] = []
 
         @usableFromInline
-        internal var positionalMany: PositionalManyEntry?
+        internal var positionalMany: Entry.Positional.Many?
 
         @usableFromInline
-        internal var options: [OptionEntry] = []
+        internal var options: [Entry.Option] = []
 
         @usableFromInline
-        internal var optionManies: [OptionManyEntry] = []
+        internal var optionManies: [Entry.Option.Many] = []
 
         @usableFromInline
         internal var filledOptionIndices: Set<Int> = []
 
         @usableFromInline
-        internal var flags: [FlagEntry] = []
+        internal var flags: [Entry.Flag] = []
 
         @usableFromInline
-        internal var flagCounts: [FlagCountEntry] = []
+        internal var flagCounts: [Entry.Flag.Count] = []
 
         @usableFromInline
-        internal var flagInverteds: [FlagInvertedEntry] = []
+        internal var flagInverteds: [Entry.Flag.Inverted] = []
 
         @usableFromInline
-        internal var flagEnumerables: [FlagEnumerableEntry] = []
+        internal var flagEnumerables: [Entry.Flag.Enumerable] = []
 
         @usableFromInline
-        internal var subcommandGroup: SubcommandGroupEntry?
+        internal var subcommandGroup: Entry.Subcommand?
 
         @usableFromInline
         internal let argv: [String]
@@ -49,6 +49,8 @@ extension Command.Schema {
         @usableFromInline
         internal let rootName: String
 
+        // swift-linter:disable:next raw concept
+        // REASON: Command.Configuration.version, the text --version prints, as the program's author writes it; see Command.Configuration.
         @usableFromInline
         internal let rootVersion: String
 
@@ -66,6 +68,8 @@ extension Command.Schema {
             tokens: [Argument.Token],
             argv: [String],
             rootName: String,
+            // swift-linter:disable:next raw concept
+            // REASON: Command.Configuration.version, the text --version prints, as the program's author writes it; see Command.Configuration.
             rootVersion: String = "",
             root: Root
         ) {
@@ -78,91 +82,7 @@ extension Command.Schema {
     }
 }
 
-extension Command.Schema.ParseVisitor {
-
-    @usableFromInline
-    internal struct PositionalEntry: Sendable {
-
-        @usableFromInline let name: String
-
-        @usableFromInline let apply: @Sendable (String, inout Root) -> Bool
-    }
-
-    @usableFromInline
-    internal struct PositionalManyEntry: Sendable {
-
-        @usableFromInline let name: String
-
-        @usableFromInline let arity: Argument.Arity
-
-        @usableFromInline let append: @Sendable (String, inout Root) -> Bool
-
-        @usableFromInline let count: @Sendable (Root) -> Int
-    }
-
-    @usableFromInline
-    internal struct OptionEntry: Sendable {
-
-        @usableFromInline let name: Argument.Name
-
-        @usableFromInline let apply: @Sendable (String, inout Root) -> Bool
-
-        @usableFromInline let environment: Argument.Environment.Variable.Name?
-    }
-
-    @usableFromInline
-    internal struct OptionManyEntry: Sendable {
-
-        @usableFromInline let name: Argument.Name
-
-        @usableFromInline let arity: Argument.Arity
-
-        @usableFromInline let append: @Sendable (String, inout Root) -> Bool
-
-        @usableFromInline let count: @Sendable (Root) -> Int
-    }
-
-    @usableFromInline
-    internal struct FlagEntry: Sendable {
-
-        @usableFromInline let name: Argument.Name
-
-        @usableFromInline let apply: @Sendable (inout Root) -> Void
-    }
-
-    @usableFromInline
-    internal struct FlagCountEntry: Sendable {
-
-        @usableFromInline let name: Argument.Name
-
-        @usableFromInline let increment: @Sendable (inout Root) -> Void
-    }
-
-    @usableFromInline
-    internal struct FlagInvertedEntry: Sendable {
-
-        @usableFromInline let trueName: String
-
-        @usableFromInline let falseName: String
-
-        @usableFromInline let apply: @Sendable (Bool, inout Root) -> Void
-    }
-
-    @usableFromInline
-    internal struct FlagEnumerableEntry: Sendable {
-
-        @usableFromInline let casesByLongName: [String: @Sendable (inout Root) -> Void]
-    }
-
-    @usableFromInline
-    internal struct SubcommandGroupEntry: Sendable {
-
-        @usableFromInline let bindings: [any Command.Subcommand.Binding<Root>]
-    }
-
-}
-
-extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
+extension Command.Schema.Parser: Command.Schema.Visitor {
 
     public typealias Failure = Command.Error
 
@@ -172,7 +92,7 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
         let keyPath = positional.keyPath
         let parse = positional.parse
         positionals.append(
-            PositionalEntry(
+            Entry.Positional(
                 name: positional.declaration.name,
                 apply: { value, root in
                     guard let parsed = parse(value) else { return false }
@@ -195,7 +115,7 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
         }
         let keyPath = positionalMany.keyPath
         let parse = positionalMany.parse
-        self.positionalMany = PositionalManyEntry(
+        self.positionalMany = Entry.Positional.Many(
             name: positionalMany.declaration.name,
             arity: positionalMany.declaration.arity,
             append: { value, root in
@@ -215,7 +135,7 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
         let keyPath = option.keyPath
         let parse = option.parse
         options.append(
-            OptionEntry(
+            Entry.Option(
                 name: option.declaration.name,
                 apply: { value, root in
                     guard let parsed = parse(value) else { return false }
@@ -233,7 +153,7 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
         let keyPath = optionMany.keyPath
         let parse = optionMany.parse
         optionManies.append(
-            OptionManyEntry(
+            Entry.Option.Many(
                 name: optionMany.declaration.name,
                 arity: optionMany.declaration.arity,
                 append: { value, root in
@@ -251,7 +171,7 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
     public mutating func visit(flag: Command.Flag<Root>) throws(Command.Error) {
         let keyPath = flag.keyPath
         flags.append(
-            FlagEntry(
+            Entry.Flag(
                 name: flag.declaration.name,
                 apply: { root in
                     root[keyPath: keyPath] = true
@@ -265,7 +185,7 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
     ) throws(Command.Error) {
         let keyPath = flagCount.keyPath
         flagCounts.append(
-            FlagCountEntry(
+            Entry.Flag.Count(
                 name: flagCount.declaration.name,
                 increment: { root in
                     root[keyPath: keyPath] += 1
@@ -279,9 +199,9 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
     ) throws(Command.Error) {
         let keyPath = flagInverted.keyPath
         flagInverteds.append(
-            FlagInvertedEntry(
-                trueName: flagInverted.trueName,
-                falseName: flagInverted.falseName,
+            Entry.Flag.Inverted(
+                positive: flagInverted.positive,
+                negative: flagInverted.negative,
                 apply: { value, root in
                     root[keyPath: keyPath] = value
                 }
@@ -302,7 +222,7 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
             }
         }
         flagEnumerables.append(
-            FlagEnumerableEntry(casesByLongName: casesByLongName)
+            Entry.Flag.Enumerable(casesByLongName: casesByLongName)
         )
     }
 
@@ -310,19 +230,19 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
         subcommandGroup group: Command.Subcommand.Group<Root>
     ) throws(Command.Error) {
 
-        self.subcommandGroup = SubcommandGroupEntry(bindings: group.bindings)
+        self.subcommandGroup = Entry.Subcommand(bindings: group.bindings)
     }
 
     public mutating func visit<G: Sendable & Equatable>(
-        optionGroup: Command.OptionGroup<Root, G>
+        optionGroup: Command.Group<Root, G>
     ) throws(Command.Error) {
 
-        var forwarder = Command.Schema.OptionGroupForwarder<Root, G>(
-            outerKeyPath: optionGroup.keyPath
+        var embedding = Command.Schema.Embedding<Root, G>(
+            keyPath: optionGroup.keyPath
         )
-        try optionGroup.schema.accept(&forwarder)
-        positionals.append(contentsOf: forwarder.positionals)
-        if let many = forwarder.positionalMany {
+        try optionGroup.schema.accept(&embedding)
+        positionals.append(contentsOf: embedding.positionals)
+        if let many = embedding.positionalMany {
             guard self.positionalMany == nil else {
                 throw .validationFailed(
                     reason: "Schema declares more than one Command.Positional.Many "
@@ -332,16 +252,16 @@ extension Command.Schema.ParseVisitor: Command.Schema.Visitor {
             }
             self.positionalMany = many
         }
-        options.append(contentsOf: forwarder.options)
-        optionManies.append(contentsOf: forwarder.optionManies)
-        flags.append(contentsOf: forwarder.flags)
-        flagCounts.append(contentsOf: forwarder.flagCounts)
-        flagInverteds.append(contentsOf: forwarder.flagInverteds)
-        flagEnumerables.append(contentsOf: forwarder.flagEnumerables)
+        options.append(contentsOf: embedding.options)
+        optionManies.append(contentsOf: embedding.optionManies)
+        flags.append(contentsOf: embedding.flags)
+        flagCounts.append(contentsOf: embedding.flagCounts)
+        flagInverteds.append(contentsOf: embedding.flagInverteds)
+        flagEnumerables.append(contentsOf: embedding.flagEnumerables)
     }
 }
 
-extension Command.Schema.ParseVisitor {
+extension Command.Schema.Parser {
 
     public mutating func finalize() throws(Command.Error) {
 
@@ -569,36 +489,36 @@ extension Command.Schema.ParseVisitor {
         name: String,
         kind: String
     ) throws(Command.Error) {
-        let observed = UInt(count)
+        let observed = Cardinal(UInt(count))
         switch arity {
         case .exactly(let target):
-            guard observed == target.rawValue else {
+            guard observed == target else {
                 throw .validationFailed(
                     reason:
-                        "Expected exactly \(target.rawValue) value(s) for \(kind) '\(name)', got \(count)."
+                        "Expected exactly \(target) value(s) for \(kind) '\(name)', got \(count)."
                 )
             }
 
         case .atMost(let maximum):
-            guard observed <= maximum.rawValue else {
+            guard observed <= maximum else {
                 throw .validationFailed(
                     reason:
-                        "Expected at most \(maximum.rawValue) value(s) for \(kind) '\(name)', got \(count)."
+                        "Expected at most \(maximum) value(s) for \(kind) '\(name)', got \(count)."
                 )
             }
 
         case .atLeast(let minimum):
-            guard observed >= minimum.rawValue else {
+            guard observed >= minimum else {
                 throw .validationFailed(
                     reason:
-                        "Expected at least \(minimum.rawValue) value(s) for \(kind) '\(name)', got \(count)."
+                        "Expected at least \(minimum) value(s) for \(kind) '\(name)', got \(count)."
                 )
             }
 
         case .range(let range):
-            guard observed >= range.lowerBound.rawValue && observed <= range.upperBound.rawValue else {
+            guard range.contains(observed) else {
                 throw .validationFailed(
-                    reason: "Expected \(range.lowerBound.rawValue)…\(range.upperBound.rawValue) value(s) for \(kind) "
+                    reason: "Expected \(range.lowerBound)…\(range.upperBound) value(s) for \(kind) "
                         + "'\(name)', got \(count)."
                 )
             }
@@ -663,12 +583,12 @@ extension Command.Schema.ParseVisitor {
             return
         }
 
-        if let invertedIndex = flagInverteds.firstIndex(where: { $0.trueName == name }) {
+        if let invertedIndex = flagInverteds.firstIndex(where: { $0.positive == name }) {
             flagInverteds[invertedIndex].apply(true, &root)
             tokenIndex += 1
             return
         }
-        if let invertedIndex = flagInverteds.firstIndex(where: { $0.falseName == name }) {
+        if let invertedIndex = flagInverteds.firstIndex(where: { $0.negative == name }) {
             flagInverteds[invertedIndex].apply(false, &root)
             tokenIndex += 1
             return
@@ -742,14 +662,12 @@ extension Command.Schema.ParseVisitor {
 
         var effectiveCluster = cluster
         var spliceAdvance = 0
-        if cluster.count == 1,
+        if let firstChar = cluster.first,
+            cluster.count == 1,
             tokenIndex + 1 < tokens.count,
             case .value(let continuation) = tokens[tokenIndex + 1].kind,
             tokens[tokenIndex + 1].range == token.range
         {
-            guard let firstChar = cluster.first else {
-                fatalError("unreachable — cluster.count == 1 guarantees a first element")
-            }
             let isValueOption =
                 options.contains { $0.name.short?.character == firstChar }
                 || optionManies.contains { $0.name.short?.character == firstChar }
@@ -759,10 +677,7 @@ extension Command.Schema.ParseVisitor {
             }
         }
 
-        if effectiveCluster.count == 1 {
-            guard let firstChar = effectiveCluster.first else {
-                fatalError("unreachable — effectiveCluster.count == 1 guarantees a first element")
-            }
+        if let firstChar = effectiveCluster.first, effectiveCluster.count == 1 {
 
             if let optionIndex = options.firstIndex(
                 where: { $0.name.short?.character == firstChar }
@@ -899,8 +814,8 @@ extension Command.Schema.ParseVisitor {
         for entry in flags { if let long = entry.name.long { names.append(long.string) } }
         for entry in flagCounts { if let long = entry.name.long { names.append(long.string) } }
         for entry in flagInverteds {
-            names.append(entry.trueName)
-            names.append(entry.falseName)
+            names.append(entry.positive)
+            names.append(entry.negative)
         }
         for entry in flagEnumerables {
             for name in entry.casesByLongName.keys {
@@ -914,7 +829,7 @@ extension Command.Schema.ParseVisitor {
 
     @usableFromInline
     internal mutating func dispatchSubcommand(
-        group: SubcommandGroupEntry
+        group: Entry.Subcommand
     ) throws(Command.Error) {
 
         var argvIndex = 0
@@ -1000,12 +915,12 @@ extension Command.Schema.ParseVisitor {
                     continue
                 }
 
-                if let invertedIndex = flagInverteds.firstIndex(where: { $0.trueName == name }) {
+                if let invertedIndex = flagInverteds.firstIndex(where: { $0.positive == name }) {
                     flagInverteds[invertedIndex].apply(true, &root)
                     argvIndex += 1
                     continue
                 }
-                if let invertedIndex = flagInverteds.firstIndex(where: { $0.falseName == name }) {
+                if let invertedIndex = flagInverteds.firstIndex(where: { $0.negative == name }) {
                     flagInverteds[invertedIndex].apply(false, &root)
                     argvIndex += 1
                     continue
@@ -1038,10 +953,7 @@ extension Command.Schema.ParseVisitor {
 
             if !endOfOptions, element.hasPrefix("-") && element.count >= 2 {
                 let cluster = String(element.dropFirst())
-                if cluster.count == 1 {
-                    guard let firstChar = cluster.first else {
-                        fatalError("unreachable — cluster.count == 1 guarantees a first element")
-                    }
+                if let firstChar = cluster.first, cluster.count == 1 {
                     if let optionIndex = options.firstIndex(
                         where: { $0.name.short?.character == firstChar }
                     ) {
@@ -1181,7 +1093,7 @@ extension Command.Schema.ParseVisitor {
                         if rootName.isEmpty { return binding.name }
                         return "\(rootName) \(binding.name)"
                     }()
-                    binding.appendHelp(to: &rendered, fullCommandName: fullName)
+                    binding.render(into: &rendered, titled: fullName)
                     throw .helpRequestedForSubcommand(
                         name: binding.name,
                         rendered: rendered
@@ -1205,7 +1117,7 @@ extension Command.Schema.ParseVisitor {
                         if rootName.isEmpty { return defaultBinding.name }
                         return "\(rootName) \(defaultBinding.name)"
                     }()
-                    defaultBinding.appendHelp(to: &rendered, fullCommandName: fullName)
+                    defaultBinding.render(into: &rendered, titled: fullName)
                     throw .helpRequestedForSubcommand(
                         name: defaultBinding.name,
                         rendered: rendered
@@ -1245,10 +1157,16 @@ extension Command.Schema.ParseVisitor {
     }
 }
 
-extension Command.Schema.ParseVisitor {
+extension Command.Schema.Parser {
 
     @usableFromInline
     internal static func readEnvironmentVariable(_ name: Swift.String) -> Swift.String? {
         Environment.task.read(name)
     }
+}
+
+extension Command.Schema {
+
+    @available(*, deprecated, renamed: "Command.Schema.Parser")
+    public typealias ParseVisitor<Root: Sendable> = Command.Schema.Parser<Root>
 }

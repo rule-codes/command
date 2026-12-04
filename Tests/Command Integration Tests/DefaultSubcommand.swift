@@ -1,4 +1,4 @@
-import Command_Test_Support
+import Command
 
 struct DefaultList: Command.`Protocol`, Equatable {
 }

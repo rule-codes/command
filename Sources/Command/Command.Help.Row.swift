@@ -33,8 +33,8 @@ extension Command.Help {
         case flagCount(name: Argument.Name, help: Argument.Help, visibility: Argument.Visibility)
 
         case flagInverted(
-            trueName: String,
-            falseName: String,
+            positive: String,
+            negative: String,
             help: Argument.Help,
             visibility: Argument.Visibility
         )

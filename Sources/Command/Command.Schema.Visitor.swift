@@ -35,7 +35,7 @@ extension Command.Schema {
         mutating func visit(subcommandGroup: Command.Subcommand.Group<Root>) throws(Failure)
 
         mutating func visit<G: Sendable & Equatable>(
-            optionGroup: Command.OptionGroup<Root, G>
+            optionGroup: Command.Group<Root, G>
         ) throws(Failure)
     }
 }

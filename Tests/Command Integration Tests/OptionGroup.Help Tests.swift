@@ -1,12 +1,12 @@
 import Testing
 
-@testable import Command_Test_Support
+@testable import Command
 
 enum `OptionGroup.Help Tests` {}
 
 extension `OptionGroup.Help Tests` {
     @Suite
-    struct `Command.OptionGroup Help Tests` {
+    struct `Command.Group Help Tests` {
 
         @Test
         func `Flat OptionGroup renders --root in OPTIONS section`() {
@@ -82,7 +82,7 @@ extension `OptionGroup.Help Tests` {
 
                 static var schema: Command.Schema.Definition<Self> {
                     Command.Schema.Definition<Self> {
-                        Command.OptionGroup(
+                        Command.Group(
                             \.options,
                             schema: SharedRootOptions.schema,
                             visibility: .hidden

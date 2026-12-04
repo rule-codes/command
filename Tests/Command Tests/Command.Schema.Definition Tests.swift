@@ -1,6 +1,7 @@
+import Argument_Test_Support
 import Testing
 
-@testable import Command_Test_Support
+@testable import Command
 
 @Suite
 struct `Command.Schema.Definition Tests` {
@@ -56,7 +57,7 @@ struct `Command.Schema.Definition Tests` {
     func `OptionGroup is a Schema.Node`() {
 
         let definition = Command.Schema.Definition<CompositeRoot> {
-            Command.OptionGroup(\.fragment, schema: Fragment.schema)
+            Command.Group(\.fragment, schema: Fragment.schema)
             Command.Option(\.count, name: .longLiteral("count"))
         }
         #expect(definition.nodes.count == 2)
@@ -64,7 +65,7 @@ struct `Command.Schema.Definition Tests` {
 
     @Test
     func `OptionGroup with default visibility`() {
-        let group = Command.OptionGroup<CompositeRoot, Fragment>(
+        let group = Command.Group<CompositeRoot, Fragment>(
             \.fragment,
             schema: Fragment.schema
         )
@@ -73,7 +74,7 @@ struct `Command.Schema.Definition Tests` {
 
     @Test
     func `OptionGroup with explicit hidden visibility`() {
-        let group = Command.OptionGroup<CompositeRoot, Fragment>(
+        let group = Command.Group<CompositeRoot, Fragment>(
             \.fragment,
             schema: Fragment.schema,
             visibility: .hidden

@@ -1,6 +1,6 @@
 import Testing
 
-@testable import Command_Test_Support
+@testable import Command
 
 enum `Command.Diagnostic Tests` {}
 
@@ -56,24 +56,23 @@ extension `Command.Diagnostic Tests`.Test {
     struct `Exit Code` {
         @Test
         func `Help requests map to exit code 0`() {
-            #expect(Command.Diagnostic.exitCode(for: .helpRequested) == 0)
+            #expect(Command.Diagnostic.exit(for: .helpRequested).code == 0)
             #expect(
-                Command.Diagnostic.exitCode(
-                    for: .helpRequestedForSubcommand(name: "x", rendered: "")
-                ) == 0
+                Command.Diagnostic.exit(for: .helpRequestedForSubcommand(name: "x", rendered: "")).code
+                    == 0
             )
         }
 
         @Test
         func `Version request maps to exit code 0`() {
-            #expect(Command.Diagnostic.exitCode(for: .versionRequested(version: "1.0.0")) == 0)
+            #expect(Command.Diagnostic.exit(for: .versionRequested(version: "1.0.0")).code == 0)
         }
 
         @Test
         func `Exit carries the consumer-supplied code`() {
-            #expect(Command.Diagnostic.exitCode(for: .exit(code: 0, message: nil)) == 0)
-            #expect(Command.Diagnostic.exitCode(for: .exit(code: 1, message: nil)) == 1)
-            #expect(Command.Diagnostic.exitCode(for: .exit(code: 42, message: nil)) == 42)
+            #expect(Command.Diagnostic.exit(for: .exit(code: 0, message: nil)).code == 0)
+            #expect(Command.Diagnostic.exit(for: .exit(code: 1, message: nil)).code == 1)
+            #expect(Command.Diagnostic.exit(for: .exit(code: 42, message: nil)).code == 42)
         }
 
         @Test
@@ -103,7 +102,7 @@ extension `Command.Diagnostic Tests`.Test {
                 .tokenizer(reason: "x", argvIndex: 0),
             ]
             for error in cases {
-                #expect(Command.Diagnostic.exitCode(for: error) == 64, "case \(error) → 64")
+                #expect(Command.Diagnostic.exit(for: error).code == 64, "case \(error) → 64")
             }
         }
 
@@ -114,7 +113,7 @@ extension `Command.Diagnostic Tests`.Test {
                 value: "y",
                 position: .init(argvIndex: 0, byteOffset: 0)
             )
-            #expect(Command.Diagnostic.exitCode(for: .argument(inner)) == 1)
+            #expect(Command.Diagnostic.exit(for: .argument(inner)).code == 1)
         }
     }
 }

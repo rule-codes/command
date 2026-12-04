@@ -1,6 +1,8 @@
+import Argument_Test_Support
+import Environment
 import Testing
 
-@testable import Command_Test_Support
+@testable import Command
 
 enum `Command Tests` {}
 
@@ -10,7 +12,7 @@ extension `Command Tests` {
 
         @Test
         func `Env-var supplies value when option is absent from argv`() throws(Command.Error) {
-            let parsed = try Argument.Environment.overlay(["ENVCOUNTED_COUNT_TEST": "7"]) {
+            let parsed = try Environment.overlay(["ENVCOUNTED_COUNT_TEST": "7"]) {
                 () throws(Command.Error) -> EnvCounted in
                 try Command.parse(EnvCounted.self, from: ["hello"], initial: EnvCounted())
             }
@@ -20,7 +22,7 @@ extension `Command Tests` {
 
         @Test
         func `argv value takes precedence over env-var value`() throws(Command.Error) {
-            let parsed = try Argument.Environment.overlay(["ENVCOUNTED_COUNT_TEST": "7"]) {
+            let parsed = try Environment.overlay(["ENVCOUNTED_COUNT_TEST": "7"]) {
                 () throws(Command.Error) -> EnvCounted in
                 try Command.parse(
                     EnvCounted.self,
@@ -45,7 +47,7 @@ extension `Command Tests` {
         @Test
         func `Env-var value that fails Argument.Codable throws .invalidEnvironmentValue`() {
             do throws(Command.Error) {
-                _ = try Argument.Environment.overlay(["ENVCOUNTED_COUNT_TEST": "not-an-int"]) {
+                _ = try Environment.overlay(["ENVCOUNTED_COUNT_TEST": "not-an-int"]) {
                     () throws(Command.Error) -> EnvCounted in
                     try Command.parse(EnvCounted.self, from: ["hello"], initial: EnvCounted())
                 }
@@ -65,7 +67,7 @@ extension `Command Tests` {
 
         @Test
         func `Env-var fallback works for options inside an OptionGroup`() throws(Command.Error) {
-            let parsed = try Argument.Environment.overlay([
+            let parsed = try Environment.overlay([
                 "ENVGROUP_OUTPUT_TEST": "/tmp/result"
             ]) {
                 () throws(Command.Error) -> EnvGrouped in
@@ -134,7 +136,7 @@ extension EnvGrouped {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.OptionGroup(\.options, schema: EnvGroupFragment.schema)
+            Command.Group(\.options, schema: EnvGroupFragment.schema)
             Command.Positional(\.target, name: "target", help: .init(abstract: "Target."))
         }
     }

@@ -130,7 +130,7 @@ extension Command.Help.Collector {
         var help = flagInverted.help
         if help.defaults == nil, let initial {
             let value = initial[keyPath: flagInverted.keyPath]
-            let renderedName = value ? flagInverted.trueName : flagInverted.falseName
+            let renderedName = value ? flagInverted.positive : flagInverted.negative
             help = Argument.Help(
                 abstract: help.abstract,
                 discussion: help.discussion,
@@ -140,8 +140,8 @@ extension Command.Help.Collector {
         }
         rows.append(
             .flagInverted(
-                trueName: flagInverted.trueName,
-                falseName: flagInverted.falseName,
+                positive: flagInverted.positive,
+                negative: flagInverted.negative,
                 help: help,
                 visibility: flagInverted.visibility
             )
@@ -186,7 +186,7 @@ extension Command.Help.Collector {
 
     @usableFromInline
     internal mutating func visit<H: Sendable & Equatable>(
-        optionGroup nested: Command.OptionGroup<G, H>
+        optionGroup nested: Command.Group<G, H>
     ) throws(Never) {
         if nested.visibility == .hidden {
             return

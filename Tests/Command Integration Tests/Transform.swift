@@ -1,4 +1,5 @@
-import Command_Test_Support
+import Argument_Test_Support
+import Command
 
 struct TransformedHost: Sendable, Equatable {
     let scheme: String

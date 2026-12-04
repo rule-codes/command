@@ -1,6 +1,6 @@
 import Testing
 
-@testable import Command_Test_Support
+@testable import Command
 
 private struct DocumentedCommand: Command.`Protocol`, Equatable {
     var input: String = ""

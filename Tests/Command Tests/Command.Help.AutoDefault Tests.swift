@@ -1,6 +1,7 @@
+import Argument_Test_Support
 import Testing
 
-@testable import Command_Test_Support
+@testable import Command
 
 private struct AutoDefaultFixture: Command.`Protocol`, Equatable {
     var phrase: String

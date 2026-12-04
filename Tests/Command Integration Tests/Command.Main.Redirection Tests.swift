@@ -1,7 +1,7 @@
 import Process
 import Testing
 
-@testable import Command_Test_Support
+@testable import Command
 
 #if canImport(Darwin)
     import Darwin

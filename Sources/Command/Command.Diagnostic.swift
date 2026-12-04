@@ -71,13 +71,18 @@ extension Command.Diagnostic {
         }
     }
 
+    @available(*, deprecated, message: "rewrite: Command.Diagnostic.exit(for: $0).code")
     public static func exitCode(for error: Command.Error) -> Int32 {
+        Self.exit(for: error).code
+    }
+
+    public static func exit(for error: Command.Error) -> Command.Exit {
         switch error {
         case .helpRequested, .helpRequestedForSubcommand, .versionRequested:
-            return 0
+            return .success
 
         case .exit(let code, _):
-            return code
+            return Command.Exit(code: code)
 
         case .tokenizer,
             .unknownLongOption,
@@ -91,10 +96,10 @@ extension Command.Diagnostic {
             .unexpectedPositional,
             .validationFailed:
 
-            return 64
+            return Command.Exit(code: 64)
 
         case .argument:
-            return 1
+            return .failure
         }
     }
 }
