@@ -1,16 +1,16 @@
-extension Command {
+extension Command.Help {
 
     @usableFromInline
-    internal enum HelpDefault {}
+    internal enum Default {}
 }
 
-extension Command.HelpDefault {
+extension Command.Help.Default {
 
     @usableFromInline
-    internal static func inject<Root, V>(
+    internal static func inject<Subject, V>(
         _ help: Argument.Help,
-        initial: Root?,
-        keyPath: any WritableKeyPath<Root, V> & Sendable
+        initial: Subject?,
+        keyPath: any WritableKeyPath<Subject, V> & Sendable
     ) -> Argument.Help {
         if help.defaults != nil { return help }
         guard let initial else { return help }

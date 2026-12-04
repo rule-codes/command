@@ -1,7 +1,7 @@
-extension Command.Subcommand.Help {
+extension Command.Help {
 
     @usableFromInline
-    internal struct EnumerableCase: Sendable {
+    internal struct Case: Sendable {
 
         @usableFromInline let name: String
 

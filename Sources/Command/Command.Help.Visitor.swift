@@ -7,7 +7,7 @@ extension Command.Help {
         internal let initial: Root?
 
         @usableFromInline
-        internal var rows: [Command.HelpRow] = []
+        internal var rows: [Command.Help<Root>.Row] = []
 
         @inlinable
         public init(configuration: Command.Configuration) {
@@ -29,7 +29,7 @@ extension Command.Help.Visitor {
     public mutating func visit<V: Sendable & Equatable>(
         positional: Command.Positional<Root, V>
     ) throws(Never) {
-        let help = Command.HelpDefault.inject(
+        let help = Command.Help<Root>.Default.inject(
             positional.declaration.help,
             initial: initial,
             keyPath: positional.keyPath
@@ -47,7 +47,7 @@ extension Command.Help.Visitor {
     public mutating func visit<V: Sendable & Equatable>(
         positionalMany: Command.Positional<Root, V>.Many
     ) throws(Never) {
-        let help = Command.HelpDefault.inject(
+        let help = Command.Help<Root>.Default.inject(
             positionalMany.declaration.help,
             initial: initial,
             keyPath: positionalMany.keyPath
@@ -65,7 +65,7 @@ extension Command.Help.Visitor {
     public mutating func visit<V: Sendable & Equatable>(
         option: Command.Option<Root, V>
     ) throws(Never) {
-        let help = Command.HelpDefault.inject(
+        let help = Command.Help<Root>.Default.inject(
             option.declaration.help,
             initial: initial,
             keyPath: option.keyPath
@@ -83,7 +83,7 @@ extension Command.Help.Visitor {
     public mutating func visit<V: Sendable & Equatable>(
         optionMany: Command.Option<Root, V>.Many
     ) throws(Never) {
-        let help = Command.HelpDefault.inject(
+        let help = Command.Help<Root>.Default.inject(
             optionMany.declaration.help,
             initial: initial,
             keyPath: optionMany.keyPath
@@ -111,7 +111,7 @@ extension Command.Help.Visitor {
     public mutating func visit(
         flagCount: Command.Flag<Root>.Count
     ) throws(Never) {
-        let help = Command.HelpDefault.inject(
+        let help = Command.Help<Root>.Default.inject(
             flagCount.declaration.help,
             initial: initial,
             keyPath: flagCount.keyPath
@@ -163,8 +163,8 @@ extension Command.Help.Visitor {
                 defaults: "--" + renderedName
             )
         }
-        let cases: [Command.HelpEnumerableCase] = E.allCases.map { value in
-            Command.HelpEnumerableCase(
+        let cases: [Command.Help<Root>.Case] = E.allCases.map { value in
+            Command.Help<Root>.Case(
                 name: E.name(for: value).string,
                 help: E.help(for: value)
             )
@@ -200,7 +200,7 @@ extension Command.Help.Visitor {
         }
 
         let innerInitial: G? = initial.map { $0[keyPath: optionGroup.keyPath] }
-        var fragment = Command.HelpOptionGroupRowCollector<G>(initial: innerInitial)
+        var fragment = Command.Help<Root>.Collector<G>(initial: innerInitial)
         optionGroup.schema.accept(&fragment)
         rows.append(contentsOf: fragment.rows)
     }
@@ -242,7 +242,7 @@ extension Command.Help.Visitor {
             }
         }
 
-        let positionalRows: [Command.HelpRow] = visibleRows.compactMap { row in
+        let positionalRows: [Command.Help<Root>.Row] = visibleRows.compactMap { row in
             switch row {
             case .positional, .positionalMany:
                 return row
@@ -342,7 +342,7 @@ extension Command.Help.Visitor {
         }
         output += "  " + pad("-h, --help", to: Self.padWidth) + "  Show help information.\n"
 
-        let subcommandRows: [Command.HelpRow] = visibleRows.compactMap { row in
+        let subcommandRows: [Command.Help<Root>.Row] = visibleRows.compactMap { row in
             if case .subcommand = row { return row }
             return nil
         }

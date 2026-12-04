@@ -6,7 +6,7 @@ extension Command {
 
     public static func parse<C: `Protocol`>(
         _ type: C.Type,
-        from argv: [String],
+        from argv: [Swift.String],
         initial: C
     ) throws(Error) -> C {
 

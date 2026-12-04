@@ -1,7 +1,7 @@
-extension Command {
+extension Command.Help {
 
     @usableFromInline
-    internal enum HelpRow: Sendable {
+    internal enum Row: Sendable {
         case positional(
             name: String,
             placeholder: String,
@@ -40,7 +40,7 @@ extension Command {
         )
 
         case flagEnumerable(
-            cases: [Command.HelpEnumerableCase],
+            cases: [Case],
             help: Argument.Help,
             visibility: Argument.Visibility
         )

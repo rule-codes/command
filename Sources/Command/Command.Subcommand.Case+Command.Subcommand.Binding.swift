@@ -15,7 +15,7 @@ extension Command.Subcommand.Case: Command.Subcommand.Binding {
             version: Sub.configuration.version,
             aliases: Sub.configuration.aliases
         )
-        var visitor = Command.Subcommand.Help.Visitor<Sub>(configuration: configuration)
+        var visitor = Command.Help<Sub>.Visitor(configuration: configuration)
         Sub.schema.accept(&visitor)
         buffer += visitor.render()
     }

@@ -32,7 +32,7 @@ extension HelperProcess {
     static let helperOverride = "COMMAND_RUNNER_HELPER"
 
     static func string(fromNulTerminated buffer: [CChar]) -> Swift.String {
-        unsafe buffer.withUnsafeBufferPointer { pointer in
+        buffer.withUnsafeBufferPointer { pointer in
             guard let baseAddress = pointer.baseAddress else { return "" }
             return unsafe Swift.String(cString: baseAddress)
         }
@@ -54,8 +54,9 @@ extension HelperProcess {
             guard let name = unsafe info.dli_fname else { return nil }
             return unsafe Swift.String(cString: name)
         #elseif canImport(Glibc)
-            var buffer = [CChar](repeating: 0, count: 4096)
-            let written = unsafe readlink("/proc/self/exe", &buffer, buffer.count - 1)
+            let capacity = 4096
+            var buffer = [CChar](repeating: 0, count: capacity + 1)
+            let written = unsafe readlink("/proc/self/exe", &buffer, capacity)
             guard written > 0 else { return nil }
             buffer[written] = 0
             return Self.string(fromNulTerminated: buffer)
@@ -78,7 +79,7 @@ extension HelperProcess {
                 return attributes & DWORD(FILE_ATTRIBUTE_DIRECTORY) == 0
             }
         #else
-            return unsafe path.withCString { unsafe access($0, X_OK) == 0 }
+            return path.withCString { unsafe access($0, X_OK) == 0 }
         #endif
     }
 
