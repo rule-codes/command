@@ -15,7 +15,7 @@ extension Group.Shared {
     static let schema: Command.Schema.Definition<Self> = .init {
         Command.Option(
             \.root,
-            name: .longLiteral("root"),
+            name: .literal(long: "root"),
             help: .init(abstract: "Repository root directory.")
         )
     }

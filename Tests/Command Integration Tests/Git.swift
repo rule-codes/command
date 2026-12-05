@@ -52,7 +52,7 @@ extension Status {
         Command.Schema.Definition<Self> {
             Command.Flag(
                 \.short,
-                name: .longLiteral("short"),
+                name: .literal(long: "short"),
                 help: .init(abstract: "Short format.")
             )
         }

@@ -23,8 +23,8 @@ extension AutoDefaultFixture {
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
             Command.Positional(\.phrase, name: "phrase")
-            Command.Option(\.count, name: .longLiteral("count"))
-            Command.Flag(\.counter, name: .longLiteral("counter"))
+            Command.Option(\.count, name: .literal(long: "count"))
+            Command.Flag(\.counter, name: .literal(long: "counter"))
         }
     }
 
@@ -46,7 +46,7 @@ extension OptionalIntFixture {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Option(\.port, name: .longLiteral("port"))
+            Command.Option(\.port, name: .literal(long: "port"))
         }
     }
 

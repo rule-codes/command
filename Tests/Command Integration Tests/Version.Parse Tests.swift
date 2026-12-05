@@ -62,7 +62,7 @@ extension VersionedParent.Child {
     }
     fileprivate static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Flag(\.flag, name: .longLiteral("flag"), help: .init(abstract: "A flag."))
+            Command.Flag(\.flag, name: .literal(long: "flag"), help: .init(abstract: "A flag."))
         }
     }
     mutating func run() async throws(Command.Error) {}

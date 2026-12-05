@@ -53,7 +53,7 @@ extension Many.Option {
         Command.Schema.Definition<Self> {
             Command.Option<Self, String>.Many(
                 \.tags,
-                name: .longLiteral("tag"),
+                name: .literal(long: "tag"),
                 help: .init(abstract: "A tag (repeatable).")
             )
         }

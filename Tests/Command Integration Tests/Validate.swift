@@ -48,8 +48,8 @@ extension Validate.Cross {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Option(\.mode, name: .longLiteral("mode"))
-            Command.Flag(\.remote, name: .longLiteral("remote"))
+            Command.Option(\.mode, name: .literal(long: "mode"))
+            Command.Flag(\.remote, name: .literal(long: "remote"))
         }
     }
 

@@ -30,12 +30,12 @@ extension Repeat {
             )
             Command.Option(
                 \.count,
-                name: .longLiteral("count"),
+                name: .literal(long: "count"),
                 help: .init(abstract: "The number of times to repeat 'phrase'.")
             )
             Command.Flag(
                 \.counter,
-                name: .longLiteral("counter"),
+                name: .literal(long: "counter"),
                 help: .init(abstract: "Include a counter with each repetition.")
             )
         }

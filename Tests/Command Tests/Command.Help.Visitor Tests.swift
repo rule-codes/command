@@ -16,7 +16,7 @@ extension MinimalCommand {
         Command.Schema.Definition<Self> {
             Command.Flag(
                 \.verbose,
-                name: .longLiteral("verbose"),
+                name: .literal(long: "verbose"),
                 help: .init(abstract: "Be verbose.")
             )
         }
@@ -43,7 +43,7 @@ struct `Command.Help.Visitor Tests` {
                 Command.Schema.Definition<Self> {
                     Command.Flag(
                         \.verbose,
-                        name: .longLiteral("internal"),
+                        name: .literal(long: "internal"),
                         visibility: .hidden,
                         help: .init(abstract: "Internal flag.")
                     )

@@ -18,7 +18,7 @@ extension Verbosity {
         Command.Schema.Definition<Self> {
             Command.Flag<Self>.Count(
                 \.level,
-                name: .bothLiteral(short: "v", long: "verbose"),
+                name: .literal(short: "v", long: "verbose"),
                 help: .init(abstract: "Increase verbosity (repeatable).")
             )
         }

@@ -18,11 +18,11 @@ struct `Command.Schema.Definition Tests` {
             Command.Positional(\.phrase, name: "phrase")
             Command.Option(
                 \.count,
-                name: .longLiteral("count")
+                name: .literal(long: "count")
             )
             Command.Flag(
                 \.verbose,
-                name: .longLiteral("verbose")
+                name: .literal(long: "verbose")
             )
         }
         #expect(definition.nodes.count == 3)
@@ -38,7 +38,7 @@ struct `Command.Schema.Definition Tests` {
     func `Direct-array initializer takes ordered nodes`() {
         let nodes: [any Command.Schema.Node<TestRoot>] = [
             Command.Positional(\.phrase, name: "p"),
-            Command.Flag(\.verbose, name: .longLiteral("v")),
+            Command.Flag(\.verbose, name: .literal(long: "v")),
         ]
         let definition = Command.Schema.Definition<TestRoot>(nodes: nodes)
         #expect(definition.nodes.count == 2)
@@ -58,7 +58,7 @@ struct `Command.Schema.Definition Tests` {
 
         let definition = Command.Schema.Definition<CompositeRoot> {
             Command.Group(\.fragment, schema: Fragment.schema)
-            Command.Option(\.count, name: .longLiteral("count"))
+            Command.Option(\.count, name: .literal(long: "count"))
         }
         #expect(definition.nodes.count == 2)
     }
@@ -85,6 +85,6 @@ struct `Command.Schema.Definition Tests` {
 
 extension `Command.Schema.Definition Tests`.Fragment {
     static let schema: Command.Schema.Definition<Self> = .init {
-        Command.Option(\.name, name: .longLiteral("name"))
+        Command.Option(\.name, name: .literal(long: "name"))
     }
 }

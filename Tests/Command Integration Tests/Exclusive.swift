@@ -43,7 +43,7 @@ extension Exclusive.Flagged {
         Command.Schema.Definition<Self> {
             Command.Flag(
                 \.verbose,
-                name: .longLiteral("verbose"),
+                name: .literal(long: "verbose"),
                 help: .init(abstract: "Verbose.")
             )
             Command.Subcommand.Group {

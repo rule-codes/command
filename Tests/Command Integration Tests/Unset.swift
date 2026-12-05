@@ -23,12 +23,12 @@ extension Unset {
         Command.Schema.Definition<Self> {
             Command.Option(
                 \.label,
-                name: .longLiteral("label"),
+                name: .literal(long: "label"),
                 help: .init(abstract: "An optional label.")
             )
             Command.Option(
                 \.count,
-                name: .longLiteral("count"),
+                name: .literal(long: "count"),
                 help: .init(abstract: "An optional count.")
             )
         }

@@ -101,7 +101,7 @@ extension Variable.Counted {
             Command.Positional(\.phrase, name: "phrase", help: .init(abstract: "A phrase."))
             Command.Option(
                 \.count,
-                name: .longLiteral("count"),
+                name: .literal(long: "count"),
                 help: .init(abstract: "Repeat count."),
                 environment: "ENVCOUNTED_COUNT_TEST"
             )
@@ -120,10 +120,10 @@ extension Variable {
 
 extension Variable.Fragment {
     static let schema: Command.Schema.Definition<Self> = .init {
-        Command.Flag(\.verbose, name: .longLiteral("verbose"), help: .init(abstract: "Verbose."))
+        Command.Flag(\.verbose, name: .literal(long: "verbose"), help: .init(abstract: "Verbose."))
         Command.Option(
             \.output,
-            name: .longLiteral("output"),
+            name: .literal(long: "output"),
             help: .init(abstract: "Output path."),
             environment: "ENVGROUP_OUTPUT_TEST"
         )

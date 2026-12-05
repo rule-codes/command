@@ -26,7 +26,7 @@ extension Tokenization.Glued.D {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Option(\.define, name: .shortLiteral("D"))
+            Command.Option(\.define, name: .literal(short: "D"))
         }
     }
 
@@ -50,7 +50,7 @@ extension Tokenization.Glued.X {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Option(\.jvmFlag, name: .shortLiteral("X"))
+            Command.Option(\.jvmFlag, name: .literal(short: "X"))
         }
     }
 
@@ -74,7 +74,7 @@ extension Tokenization.Glued.F {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Option(\.flag, name: .shortLiteral("f"))
+            Command.Option(\.flag, name: .literal(short: "f"))
         }
     }
 
@@ -148,7 +148,7 @@ extension Tokenization.Negative.Flagged {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Flag(\.fiveFlag, name: .shortLiteral("5"))
+            Command.Flag(\.fiveFlag, name: .literal(short: "5"))
             Command.Positional(\.value, name: "value")
         }
     }
@@ -173,7 +173,7 @@ extension Tokenization.Build {
 
     static var schema: Command.Schema.Definition<Self> {
         Command.Schema.Definition<Self> {
-            Command.Flag(\.build, name: .longLiteral("build"))
+            Command.Flag(\.build, name: .literal(long: "build"))
         }
     }
 

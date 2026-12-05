@@ -111,7 +111,7 @@ extension Transform.Option {
         Command.Schema.Definition<Self> {
             Command.Option<Self, Transform.Host>(
                 \.endpoint,
-                name: .longLiteral("endpoint"),
+                name: .literal(long: "endpoint"),
                 help: .init(abstract: "The endpoint in scheme://host form."),
                 transform: { string throws(Command.Error) in
                     guard let parsed = Transform.Host.parse(string) else {
@@ -193,7 +193,7 @@ extension Transform.Option.Many {
         Command.Schema.Definition<Self> {
             Command.Option<Self, Transform.Host>.Many(
                 \.endpoints,
-                name: .longLiteral("endpoint"),
+                name: .literal(long: "endpoint"),
                 help: .init(abstract: "Endpoint values in scheme://host form."),
                 transform: { string throws(Command.Error) in
                     guard let parsed = Transform.Host.parse(string) else {
