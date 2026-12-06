@@ -47,9 +47,9 @@ extension Command.Diagnostic.Suggestion {
         var previous = Array(0...shortCount)
         var current = Array(repeating: 0, count: shortCount + 1)
 
-        (1...longCount).forEach { i in
+        for i in (1...longCount) {
             current[0] = i
-            (1...shortCount).forEach { j in
+            for j in (1...shortCount) {
                 let cost = longChars[i - 1] == shortChars[j - 1] ? 0 : 1
                 let deletion = previous[j] + 1
                 let insertion = current[j - 1] + 1
