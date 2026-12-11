@@ -1,4 +1,4 @@
 extension Command {
 
-    public enum Subcommand {}
+    @frozen public enum Subcommand {}
 }

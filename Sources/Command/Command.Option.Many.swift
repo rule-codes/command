@@ -1,6 +1,6 @@
 extension Command.Option {
 
-    public struct Many: Sendable
+    @frozen public struct Many: Sendable
     where Root: Sendable, V: Sendable & Equatable {
 
         public let keyPath: any WritableKeyPath<Root, [V]> & Sendable

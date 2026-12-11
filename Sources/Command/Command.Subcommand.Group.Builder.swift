@@ -1,7 +1,7 @@
 extension Command.Subcommand.Group {
 
     @resultBuilder
-    public enum Builder {
+    @frozen public enum Builder {
 
         public static func buildBlock(
             _ bindings: any Command.Subcommand.Binding<Root>...

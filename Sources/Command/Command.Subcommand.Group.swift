@@ -1,5 +1,5 @@
 extension Command.Subcommand {
-    public struct Group<Root: Sendable>: Sendable {
+    @frozen public struct Group<Root: Sendable>: Sendable {
         public let bindings: [any Command.Subcommand.Binding<Root>]
 
         @inlinable

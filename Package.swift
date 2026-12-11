@@ -28,6 +28,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/serializer", branch: "main"),
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
+        .package(url: "https://github.com/rule-codes/finite", branch: "main"),
     ],
     targets: [
         .target(
@@ -64,6 +65,7 @@ let package = Package(
                 .target(name: "command-runner-helper"),
                 .product(name: "Process", package: "process"),
                 .product(name: "Environment", package: "environment"),
+                .product(name: "Finite", package: "finite"),
             ]
         ),
     ],

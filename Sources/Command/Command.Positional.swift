@@ -1,6 +1,6 @@
 extension Command {
 
-    public struct Positional<Root, V>: Sendable
+    @frozen public struct Positional<Root, V>: Sendable
     where Root: Sendable, V: Sendable & Equatable {
 
         public let keyPath: any WritableKeyPath<Root, V> & Sendable

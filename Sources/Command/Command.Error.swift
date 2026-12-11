@@ -2,7 +2,7 @@ public import Argument
 
 extension Command {
 
-    public enum Error: Swift.Error, Sendable, Hashable, Equatable {
+    @frozen public enum Error: Swift.Error, Sendable, Hashable, Equatable {
 
         case argument(Argument.Error)
 

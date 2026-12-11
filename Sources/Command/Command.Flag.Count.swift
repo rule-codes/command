@@ -1,6 +1,6 @@
 extension Command.Flag {
 
-    public struct Count: Sendable where Root: Sendable {
+    @frozen public struct Count: Sendable where Root: Sendable {
 
         public let keyPath: any WritableKeyPath<Root, Int> & Sendable
 

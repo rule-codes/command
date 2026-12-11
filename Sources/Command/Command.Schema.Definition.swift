@@ -1,5 +1,5 @@
 extension Command.Schema {
-    public struct Definition<Root: Sendable>: Sendable {
+    @frozen public struct Definition<Root: Sendable>: Sendable {
         public let nodes: [any Command.Schema.Node<Root>]
 
         @inlinable

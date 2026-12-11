@@ -1,6 +1,6 @@
 import Process
 
-public enum Command {}
+@frozen public enum Command {}
 
 extension Command {
 

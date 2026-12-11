@@ -1,5 +1,5 @@
 extension Command.Help {
-    public struct Visitor: Command.Schema.Visitor {
+    @frozen public struct Visitor: Command.Schema.Visitor {
         @usableFromInline
         internal let configuration: Command.Configuration
 

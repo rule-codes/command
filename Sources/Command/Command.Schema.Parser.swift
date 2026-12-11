@@ -6,7 +6,7 @@ internal import Text
 
 extension Command.Schema {
 
-    public struct Parser<Root: Sendable>: Sendable {
+    @frozen public struct Parser<Root: Sendable>: Sendable {
 
         @usableFromInline
         internal let tokens: [Argument.Token]

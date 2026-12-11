@@ -1,7 +1,7 @@
 public import Serializer
 
 extension Command {
-    public struct Help<Subject: Command.`Protocol`>: Serializer::Serializing {
+    @frozen public struct Help<Subject: Command.`Protocol`>: Serializer::Serializing {
         @inlinable
         public init() {}
     }

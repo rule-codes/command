@@ -1,6 +1,6 @@
 extension Command.Flag {
 
-    public struct Inverted: Sendable where Root: Sendable {
+    @frozen public struct Inverted: Sendable where Root: Sendable {
 
         public let keyPath: any WritableKeyPath<Root, Bool> & Sendable
 

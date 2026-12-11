@@ -1,6 +1,6 @@
 extension Command.Flag {
 
-    public struct Enumerable<E: Argument.Flag.Enumerable>: Sendable
+    @frozen public struct Enumerable<E: Argument.Flag.Enumerable>: Sendable
     where Root: Sendable {
 
         public let keyPath: any WritableKeyPath<Root, E> & Sendable

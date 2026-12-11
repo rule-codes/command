@@ -1,5 +1,5 @@
 extension Command.Diagnostic {
-    public enum Suggestion: Sendable {}
+    @frozen public enum Suggestion: Sendable {}
 }
 
 extension Command.Diagnostic.Suggestion {

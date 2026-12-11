@@ -1,6 +1,6 @@
 extension Command.Subcommand {
 
-    public struct Case<Root, Sub>: Sendable
+    @frozen public struct Case<Root, Sub>: Sendable
     where Root: Sendable, Sub: Command.`Protocol` {
 
         public let name: String

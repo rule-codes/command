@@ -1,6 +1,6 @@
 extension Command {
 
-    public struct Configuration: Sendable, Hashable, Equatable {
+    @frozen public struct Configuration: Sendable, Hashable, Equatable {
 
         public let name: String
 
