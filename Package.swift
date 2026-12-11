@@ -12,7 +12,14 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Command", targets: ["Command"])
+        .library(name: "Command", targets: ["Command"]),
+        .library(name: "Command Interface", targets: ["Command Interface"]),
+    ],
+    traits: [
+        .trait(
+            name: "Interface",
+            description: "Command Interface: the subcommands of a command from an interface of interface and an implementation of it"
+        )
     ],
     dependencies: [
         .package(
@@ -29,6 +36,9 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/environment", branch: "main"),
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/finite", branch: "main"),
+        .package(url: "https://github.com/rule-codes/json", branch: "main"),
+        .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/operation", branch: "main"),
     ],
     targets: [
         .target(
@@ -42,6 +52,17 @@ let package = Package(
                 .product(name: "IEEE_1003", package: "ieee-1003"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Environment", package: "environment"),
+                .product(name: "Process", package: "process"),
+            ]
+        ),
+        .target(
+            name: "Command Interface",
+            dependencies: [
+                .target(name: "Command"),
+                .product(name: "Argument", package: "argument"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "Interface", package: "interface"),
+                .product(name: "Operation", package: "operation"),
                 .product(name: "Process", package: "process"),
             ]
         ),
@@ -66,6 +87,16 @@ let package = Package(
                 .product(name: "Process", package: "process"),
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Finite", package: "finite"),
+            ]
+        ),
+        .testTarget(
+            name: "Command Interface Tests",
+            dependencies: [
+                .target(name: "Command"),
+                .target(name: "Command Interface"),
+                .product(name: "JSON", package: "json"),
+                .product(name: "JSON Macros", package: "json"),
+                .product(name: "Interface", package: "interface"),
             ]
         ),
     ],
