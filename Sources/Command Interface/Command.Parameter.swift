@@ -3,7 +3,8 @@
     public import JSON
 
     extension Command {
-        @frozen public enum Parameter: Sendable, Equatable {
+        // UNFROZEN: a list of kinds of parameter that grows.
+        public enum Parameter: Sendable, Equatable {
             case flag
             case list(JSON.Shape)
             case option

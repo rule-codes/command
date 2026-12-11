@@ -3,7 +3,8 @@
     public import Interface
 
     extension Command {
-        @frozen public struct Description: Sendable {
+        // UNFROZEN: a record of help text still being designed.
+        public struct Description: Sendable {
             public var subcommand: ObjectIdentifier
             public var names: [String]?
             public var text: String

@@ -1,6 +1,7 @@
 extension Command {
 
-    @frozen public struct Configuration: Sendable, Hashable, Equatable {
+    // UNFROZEN: a record of a command's description that gains fields.
+    public struct Configuration: Sendable, Hashable, Equatable {
 
         public let name: String
 

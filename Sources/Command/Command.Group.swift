@@ -1,6 +1,7 @@
 extension Command {
 
-    @frozen public struct Group<Root, G>: Sendable
+    // UNFROZEN: a declaration of an option group that gains settings.
+    public struct Group<Root, G>: Sendable
     where Root: Sendable, G: Sendable & Equatable {
 
         public let keyPath: any WritableKeyPath<Root, G> & Sendable

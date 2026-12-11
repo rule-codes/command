@@ -1,7 +1,8 @@
 public import Serializer
 
 extension Command {
-    @frozen public struct Help<Subject: Command.`Protocol`>: Serializer::Serializing {
+    // UNFROZEN: a help renderer that may gain settings, such as a width.
+    public struct Help<Subject: Command.`Protocol`>: Serializer::Serializing {
         @inlinable
         public init() {}
     }

@@ -1,4 +1,4 @@
 extension Command {
 
-    @frozen public enum Schema {}
+    public enum Schema {}
 }

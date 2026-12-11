@@ -1,6 +1,7 @@
 extension Command.Flag {
 
-    @frozen public struct Count: Sendable where Root: Sendable {
+    // UNFROZEN: a declaration of an argument that gains settings.
+    public struct Count: Sendable where Root: Sendable {
 
         public let keyPath: any WritableKeyPath<Root, Int> & Sendable
 

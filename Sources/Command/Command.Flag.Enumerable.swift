@@ -1,6 +1,7 @@
 extension Command.Flag {
 
-    @frozen public struct Enumerable<E: Argument.Flag.Enumerable>: Sendable
+    // UNFROZEN: a declaration of an argument that gains settings.
+    public struct Enumerable<E: Argument.Flag.Enumerable>: Sendable
     where Root: Sendable {
 
         public let keyPath: any WritableKeyPath<Root, E> & Sendable

@@ -6,7 +6,8 @@ internal import Text
 
 extension Command {
 
-    @frozen public struct Tokenizer: Sendable {
+    // UNFROZEN: a tokenizer that may gain settings.
+    public struct Tokenizer: Sendable {
 
         @inlinable
         public init() {}

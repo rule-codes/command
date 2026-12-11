@@ -1,6 +1,7 @@
 extension Command {
 
-    @frozen public struct Flag<Root>: Sendable where Root: Sendable {
+    // UNFROZEN: a declaration of an argument that gains settings.
+    public struct Flag<Root>: Sendable where Root: Sendable {
 
         public let keyPath: any WritableKeyPath<Root, Bool> & Sendable
 

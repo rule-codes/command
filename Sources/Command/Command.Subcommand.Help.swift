@@ -1,6 +1,6 @@
 extension Command.Subcommand {
 
-    @frozen public enum Help {}
+    public enum Help {}
 }
 
 extension Command.Subcommand.Help {

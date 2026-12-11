@@ -1,7 +1,7 @@
 extension Command {
 
     @resultBuilder
-    @frozen public enum Builder<Root: Sendable> {
+    public enum Builder<Root: Sendable> {
 
         public static func buildBlock(
             _ nodes: any Command.Schema.Node<Root>...

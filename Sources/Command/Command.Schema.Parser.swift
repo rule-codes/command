@@ -6,7 +6,8 @@ internal import Text
 
 extension Command.Schema {
 
-    @frozen public struct Parser<Root: Sendable>: Sendable {
+    // UNFROZEN: parser state that gains fields as the schema gains kinds of argument.
+    public struct Parser<Root: Sendable>: Sendable {
 
         @usableFromInline
         internal let tokens: [Argument.Token]

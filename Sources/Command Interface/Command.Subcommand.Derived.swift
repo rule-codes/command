@@ -3,7 +3,8 @@
     public import Command
 
     extension Command.Subcommand {
-        @frozen public struct Derived<Root: Sendable>: Sendable {
+        // UNFROZEN: a declaration of a subcommand that gains settings.
+        public struct Derived<Root: Sendable>: Sendable {
             public let name: String
             public let help: Argument.Help
             public let parsing: @Sendable ([String]) throws(Command.Error) -> Root

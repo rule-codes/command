@@ -4,7 +4,8 @@
     public import JSON
 
     extension Command {
-        @frozen public struct Values: Sendable, Equatable {
+        // UNFROZEN: one table per kind of parameter, which grows with them.
+        public struct Values: Sendable, Equatable {
             public var options: [String: JSON]
             public var lists: [String: [JSON]]
             public var flags: [String: Bool]

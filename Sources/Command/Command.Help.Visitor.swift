@@ -1,5 +1,6 @@
 extension Command.Help {
-    @frozen public struct Visitor: Command.Schema.Visitor {
+    // UNFROZEN: help renderer state that gains fields.
+    public struct Visitor: Command.Schema.Visitor {
         @usableFromInline
         internal let configuration: Command.Configuration
 

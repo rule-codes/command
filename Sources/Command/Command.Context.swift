@@ -1,6 +1,7 @@
 extension Command {
 
-    @frozen public struct Context: Sendable, Hashable, Equatable {
+    // UNFROZEN: a record of the run that may gain fields.
+    public struct Context: Sendable, Hashable, Equatable {
 
         public let executableName: String
 

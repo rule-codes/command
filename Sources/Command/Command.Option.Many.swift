@@ -1,6 +1,7 @@
 extension Command.Option {
 
-    @frozen public struct Many: Sendable
+    // UNFROZEN: a declaration of an argument that gains settings.
+    public struct Many: Sendable
     where Root: Sendable, V: Sendable & Equatable {
 
         public let keyPath: any WritableKeyPath<Root, [V]> & Sendable

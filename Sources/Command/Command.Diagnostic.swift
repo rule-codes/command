@@ -2,7 +2,7 @@ internal import Tagged
 
 extension Command {
 
-    @frozen public enum Diagnostic: Sendable {}
+    public enum Diagnostic: Sendable {}
 }
 
 extension Command.Diagnostic {

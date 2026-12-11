@@ -2,7 +2,8 @@ public import Argument
 
 extension Command {
 
-    @frozen public enum Error: Swift.Error, Sendable, Hashable, Equatable {
+    // UNFROZEN: a list of kinds of failure that grows.
+    public enum Error: Swift.Error, Sendable, Hashable, Equatable {
 
         case argument(Argument.Error)
 

@@ -1,6 +1,7 @@
 extension Command.Subcommand {
 
-    @frozen public struct Case<Root, Sub>: Sendable
+    // UNFROZEN: a declaration of a subcommand that gains settings.
+    public struct Case<Root, Sub>: Sendable
     where Root: Sendable, Sub: Command.`Protocol` {
 
         public let name: String
