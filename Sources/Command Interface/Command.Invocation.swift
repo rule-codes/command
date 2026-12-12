@@ -22,9 +22,7 @@
         ) throws(Command.Error) -> Self
         where
             Root.Structure.Operations: Command.Operations,
-            Root.Structure.Operations.Owner == Root,
-            Root.Structure.Members: Command.Members,
-            Root.Structure.Members.Parent == Root
+            Root.Structure.Members: Command.Members
         {
             try dispatch(argv, name: name, among: subcommands(of: implementation, descriptions: descriptions))
         }
@@ -35,9 +33,7 @@
         ) -> [Command.Subcommand.Derived<Self>]
         where
             Root.Structure.Operations: Command.Operations,
-            Root.Structure.Operations.Owner == Root,
-            Root.Structure.Members: Command.Members,
-            Root.Structure.Members.Parent == Root
+            Root.Structure.Members: Command.Members
         {
             Root.Structure.Operations.subcommands(of: implementation, at: .root, descriptions: descriptions)
                 + Root.Structure.Members.subcommands(of: implementation, below: .root, descriptions: descriptions)

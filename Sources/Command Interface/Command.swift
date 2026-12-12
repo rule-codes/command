@@ -12,9 +12,7 @@
         ) async -> Never
         where
             Root.Structure.Operations: Command.Operations,
-            Root.Structure.Operations.Owner == Root,
-            Root.Structure.Members: Command.Members,
-            Root.Structure.Members.Parent == Root
+            Root.Structure.Members: Command.Members
         {
             let argv = arguments ?? Array(Swift.CommandLine.arguments.dropFirst())
             let subcommands = Command.Invocation.subcommands(of: implementation, descriptions: descriptions)

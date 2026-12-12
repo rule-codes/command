@@ -61,6 +61,7 @@ let package = Package(
                 .target(name: "Command"),
                 .product(name: "Argument", package: "argument"),
                 .product(name: "JSON", package: "json"),
+                .product(name: "JSON Operation", package: "json"),
                 .product(name: "Interface", package: "interface"),
                 .product(name: "Operation", package: "operation"),
                 .product(name: "Process", package: "process"),

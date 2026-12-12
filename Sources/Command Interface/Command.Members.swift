@@ -4,9 +4,7 @@
     public import Interface
 
     extension Command {
-        public protocol Members {
-            associatedtype Parent: Interface::Interface.Structured
-
+        public protocol Members: Interface::Interface.List.Members {
             static func subcommands<Root: Interface::Interface.Structured & Sendable>(
                 of root: Root,
                 below path: Interface::Interface.Path<Root, Parent>,
@@ -30,9 +28,7 @@
     where
         Head: Interface::Interface.Member,
         Head.Value.Structure.Operations: Command.Operations,
-        Head.Value.Structure.Operations.Owner == Head.Value,
         Head.Value.Structure.Members: Command.Members,
-        Head.Value.Structure.Members.Parent == Head.Value,
         Tail: Command.Members,
         Tail.Parent == Head.Owner
     {

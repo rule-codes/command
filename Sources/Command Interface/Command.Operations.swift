@@ -3,12 +3,11 @@
     public import Command
     public import Interface
     public import JSON
+    public import JSON_Operation
     public import Operation
 
     extension Command {
-        public protocol Operations {
-            associatedtype Owner: Interface::Interface.Structured
-
+        public protocol Operations: Interface::Interface.List.Operations {
             static func subcommands<Root: Interface::Interface.Structured & Sendable>(
                 of root: Root,
                 at path: Interface::Interface.Path<Root, Owner>,
@@ -32,7 +31,7 @@
     where
         Head: Interface::Interface.Operation.Declared,
         Head.Input: JSON.Coded,
-        Head.Returned: Command.Returning,
+        Head.Returned: JSON.Service.Returning,
         Head.Returned.Output == Head.Output,
         Tail: Command.Operations,
         Tail.Owner == Head.Owner
@@ -64,16 +63,15 @@
                 parsing: { argv throws(Command.Error) in
                     let arguments = try Command.Values.parse(argv, members: members).json(members)
                     return Command.Invocation { () async throws(Command.Error) -> String in
-                        let input: Head.Input
-                        do throws(JSON.Error) {
-                            input = try Head.Input.deserialize(arguments)
-                        } catch {
+                        switch await Head.serve(arguments, on: path.child(of: root)) {
+                        case .invalid(let error):
                             throw .validationFailed(reason: "\(error)")
-                        }
-                        do throws(Head.Failure) {
-                            return Head.Returned.text(of: try await Head.run(path.child(of: root), input))
-                        } catch {
+
+                        case .failed(let error):
                             throw .exit(code: 1, message: "Error: \(error)")
+
+                        case .returned(let value):
+                            return value?.serialize() ?? ""
                         }
                     }
                 },
