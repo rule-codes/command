@@ -30,18 +30,18 @@ struct `Command.Schema.Definition Tests` {
 
     @Test
     func `Definition supports empty schemas`() {
-        let definition = Command.Schema.Definition<TestRoot>(nodes: [])
+        let definition = Command.Schema.Definition<TestRoot> {}
         #expect(definition.nodes.isEmpty)
     }
 
     @Test
-    func `Direct-array initializer takes ordered nodes`() {
-        let nodes: [any Command.Schema.Node<TestRoot>] = [
-            Command.Positional(\.phrase, name: "p"),
-            Command.Flag(\.verbose, name: .literal(long: "v")),
-        ]
-        let definition = Command.Schema.Definition<TestRoot>(nodes: nodes)
+    func `Builder keeps the order of its nodes`() {
+        let definition = Command.Schema.Definition<TestRoot> {
+            Command.Positional(\.phrase, name: "p")
+            Command.Flag(\.verbose, name: .literal(long: "v"))
+        }
         #expect(definition.nodes.count == 2)
+        #expect(definition.nodes.first is Command.Positional<TestRoot, String>)
     }
 
     fileprivate struct Fragment: Sendable, Equatable {

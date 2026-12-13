@@ -50,8 +50,12 @@
                 rootName: name,
                 root: Self { "" }
             )
-            let group = Command.Subcommand.Group<Self>(bindings: subcommands.map { $0 })
-            try Command.Schema.Definition<Self>(nodes: [group]).accept(&parser)
+            let group = Command.Subcommand.Group<Self> {
+                for subcommand in subcommands {
+                    subcommand
+                }
+            }
+            try Command.Schema.Definition<Self> { group }.accept(&parser)
             try parser.finalize()
             return parser.root
         }

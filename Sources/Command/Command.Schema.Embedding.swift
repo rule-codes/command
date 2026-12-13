@@ -29,11 +29,6 @@ extension Command.Schema {
 
         @usableFromInline
         internal var flagEnumerables: [Command.Schema.Parser<Root>.Entry.Flag.Enumerable] = []
-
-        @usableFromInline
-        internal init(keyPath: any WritableKeyPath<Root, G> & Sendable) {
-            self.keyPath = keyPath
-        }
     }
 }
 

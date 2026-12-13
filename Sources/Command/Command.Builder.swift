@@ -4,39 +4,39 @@ extension Command {
     public enum Builder<Root: Sendable> {
 
         public static func buildBlock(
-            _ nodes: any Command.Schema.Node<Root>...
-        ) -> [any Command.Schema.Node<Root>] {
-            nodes
+            _ parts: Command.Schema.Definition<Root>...
+        ) -> Command.Schema.Definition<Root> {
+            .init(joining: parts)
         }
 
-        public static func buildExpression<N: Command.Schema.Node>(
-            _ node: N
-        ) -> any Command.Schema.Node<Root> where N.Root == Root {
-            node
+        public static func buildExpression<Node: Command.Schema.Node>(
+            _ node: Node
+        ) -> Command.Schema.Definition<Root> where Node.Root == Root {
+            .init(node)
         }
 
         public static func buildEither(
-            first: [any Command.Schema.Node<Root>]
-        ) -> [any Command.Schema.Node<Root>] {
+            first: Command.Schema.Definition<Root>
+        ) -> Command.Schema.Definition<Root> {
             first
         }
 
         public static func buildEither(
-            second: [any Command.Schema.Node<Root>]
-        ) -> [any Command.Schema.Node<Root>] {
+            second: Command.Schema.Definition<Root>
+        ) -> Command.Schema.Definition<Root> {
             second
         }
 
         public static func buildOptional(
-            _ component: [any Command.Schema.Node<Root>]?
-        ) -> [any Command.Schema.Node<Root>] {
-            component ?? []
+            _ part: Command.Schema.Definition<Root>?
+        ) -> Command.Schema.Definition<Root> {
+            part ?? .init(joining: [])
         }
 
         public static func buildArray(
-            _ components: [[any Command.Schema.Node<Root>]]
-        ) -> [any Command.Schema.Node<Root>] {
-            components.flatMap(\.self)
+            _ parts: [Command.Schema.Definition<Root>]
+        ) -> Command.Schema.Definition<Root> {
+            .init(joining: parts)
         }
     }
 }

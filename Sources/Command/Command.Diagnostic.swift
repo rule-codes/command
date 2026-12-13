@@ -71,11 +71,6 @@ extension Command.Diagnostic {
         }
     }
 
-    @available(*, deprecated, message: "rewrite: Command.Diagnostic.exit(for: $0).code")
-    public static func exitCode(for error: Command.Error) -> Int32 {
-        Self.exit(for: error).code
-    }
-
     public static func exit(for error: Command.Error) -> Command.Exit {
         switch error {
         case .helpRequested, .helpRequestedForSubcommand, .versionRequested:

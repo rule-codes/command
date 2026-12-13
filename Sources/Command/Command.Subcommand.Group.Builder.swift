@@ -4,39 +4,39 @@ extension Command.Subcommand.Group {
     public enum Builder {
 
         public static func buildBlock(
-            _ bindings: any Command.Subcommand.Binding<Root>...
-        ) -> [any Command.Subcommand.Binding<Root>] {
-            bindings
+            _ parts: Command.Subcommand.Group<Root>...
+        ) -> Command.Subcommand.Group<Root> {
+            .init(joining: parts)
         }
 
-        public static func buildExpression<B: Command.Subcommand.Binding>(
-            _ binding: B
-        ) -> any Command.Subcommand.Binding<Root> where B.Root == Root {
-            binding
+        public static func buildExpression<Binding: Command.Subcommand.Binding>(
+            _ binding: Binding
+        ) -> Command.Subcommand.Group<Root> where Binding.Root == Root {
+            .init(binding)
         }
 
         public static func buildEither(
-            first: [any Command.Subcommand.Binding<Root>]
-        ) -> [any Command.Subcommand.Binding<Root>] {
+            first: Command.Subcommand.Group<Root>
+        ) -> Command.Subcommand.Group<Root> {
             first
         }
 
         public static func buildEither(
-            second: [any Command.Subcommand.Binding<Root>]
-        ) -> [any Command.Subcommand.Binding<Root>] {
+            second: Command.Subcommand.Group<Root>
+        ) -> Command.Subcommand.Group<Root> {
             second
         }
 
         public static func buildOptional(
-            _ component: [any Command.Subcommand.Binding<Root>]?
-        ) -> [any Command.Subcommand.Binding<Root>] {
-            component ?? []
+            _ part: Command.Subcommand.Group<Root>?
+        ) -> Command.Subcommand.Group<Root> {
+            part ?? .init(joining: [])
         }
 
         public static func buildArray(
-            _ components: [[any Command.Subcommand.Binding<Root>]]
-        ) -> [any Command.Subcommand.Binding<Root>] {
-            components.flatMap(\.self)
+            _ parts: [Command.Subcommand.Group<Root>]
+        ) -> Command.Subcommand.Group<Root> {
+            .init(joining: parts)
         }
     }
 }

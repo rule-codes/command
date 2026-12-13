@@ -3,14 +3,19 @@ extension Command.Schema {
         public let nodes: [any Command.Schema.Node<Root>]
 
         @inlinable
-        public init(nodes: [any Command.Schema.Node<Root>]) {
-            self.nodes = nodes
+        public init(@Command.Builder<Root> _ build: () -> Self) {
+            self = build()
         }
+    }
+}
 
-        @inlinable
-        public init(@Command.Builder<Root> _ build: () -> [any Command.Schema.Node<Root>]) {
-            self.nodes = build()
-        }
+extension Command.Schema.Definition {
+    internal init<Node: Command.Schema.Node>(_ node: Node) where Node.Root == Root {
+        self.nodes = [node]
+    }
+
+    internal init(joining parts: [Self]) {
+        self.nodes = parts.flatMap(\.nodes)
     }
 }
 

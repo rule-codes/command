@@ -44,7 +44,12 @@
                 rootName: "",
                 root: Self()
             )
-            try Command.Schema.Definition<Self>(nodes: members.map(node)).accept(&parser)
+            let definition = Command.Schema.Definition<Self> {
+                for member in members {
+                    node(member)
+                }
+            }
+            try definition.accept(&parser)
             try parser.finalize()
             return parser.root
         }

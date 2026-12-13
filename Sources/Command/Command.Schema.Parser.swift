@@ -1165,9 +1165,3 @@ extension Command.Schema.Parser {
         Environment.task.read(name)
     }
 }
-
-extension Command.Schema {
-
-    @available(*, deprecated, renamed: "Command.Schema.Parser")
-    public typealias ParseVisitor<Root: Sendable> = Command.Schema.Parser<Root>
-}

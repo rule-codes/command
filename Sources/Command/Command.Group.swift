@@ -22,9 +22,3 @@ extension Command {
         }
     }
 }
-
-extension Command {
-
-    @available(*, deprecated, renamed: "Command.Group")
-    public typealias OptionGroup<Root: Sendable, G: Sendable & Equatable> = Command.Group<Root, G>
-}

@@ -25,12 +25,6 @@ extension Command.Diagnostic.Suggestion {
         Cardinal(UInt(Self.levenshtein(lhs, rhs)))
     }
 
-    @available(*, deprecated, message: "rewrite: Int(clamping: Command.Diagnostic.Suggestion.distance($0, $1))")
-    @inlinable
-    public static func editDistance(_ lhs: String, _ rhs: String) -> Int {
-        Int(clamping: Self.distance(lhs, rhs))
-    }
-
     @usableFromInline
     internal static func levenshtein(_ lhs: String, _ rhs: String) -> Int {
         let lhsChars = Array(lhs)

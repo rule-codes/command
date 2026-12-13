@@ -54,14 +54,3 @@ extension Command.Flag.Inverted {
         }
     }
 }
-
-extension Command.Flag.Inverted {
-
-    @available(*, deprecated, renamed: "positive")
-    @inlinable
-    public var trueName: String { positive }
-
-    @available(*, deprecated, renamed: "negative")
-    @inlinable
-    public var falseName: String { negative }
-}
