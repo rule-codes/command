@@ -49,7 +49,7 @@ let package = Package(
                 .product(name: "Text", package: "text"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Tagged", package: "tagged"),
-                .product(name: "IEEE_1003", package: "ieee-1003"),
+                .product(name: "IEEE 1003", package: "ieee-1003"),
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Process", package: "process"),
