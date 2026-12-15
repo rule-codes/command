@@ -16,4 +16,6 @@ extension Command.Exit {
     public static let success: Command.Exit = .init(code: 0)
 
     public static let failure: Command.Exit = .init(code: 1)
+
+    public static let usage: Command.Exit = .init(code: 64)
 }

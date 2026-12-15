@@ -91,7 +91,7 @@ extension Command.Diagnostic {
             .unexpectedPositional,
             .validationFailed:
 
-            return Command.Exit(code: 64)
+            return .usage
 
         case .argument:
             return .failure
