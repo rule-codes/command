@@ -95,6 +95,7 @@ extension Command.Schema.Parser: Command.Schema.Visitor {
         positionals.append(
             Entry.Positional(
                 name: positional.declaration.name,
+                arity: positional.declaration.arity,
                 apply: { value, root in
                     guard let parsed = parse(value) else { return false }
                     root[keyPath: keyPath] = parsed
@@ -377,10 +378,9 @@ extension Command.Schema.Parser {
 
         try applyEnvironmentVariableFallbacks()
 
-        if positionalCursor < positionals.count {
-            let missing = positionals[positionalCursor]
+        for entry in positionals[positionalCursor...] where entry.minimum > 0 {
             throw .missingPositional(
-                name: missing.name,
+                name: entry.name,
                 position: endPosition()
             )
         }
@@ -450,6 +450,12 @@ extension Command.Schema.Parser {
                 )
             }
             return
+        }
+
+        if let last = positionals.last {
+            throw .validationFailed(
+                reason: "Expected at most 1 value(s) for positional '\(last.name)', got 2."
+            )
         }
 
         throw .unexpectedPositional(

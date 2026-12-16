@@ -46,6 +46,7 @@ extension Command.Schema.Embedding {
         positionals.append(
             Command.Schema.Parser<Root>.Entry.Positional(
                 name: positional.declaration.name,
+                arity: positional.declaration.arity,
                 apply: { value, root in
                     guard let parsed = parse(value) else { return false }
                     var fragment = root[keyPath: outer]
@@ -233,6 +234,7 @@ extension Command.Schema.Embedding {
             positionals.append(
                 Command.Schema.Parser<Root>.Entry.Positional(
                     name: entry.name,
+                    arity: entry.arity,
                     apply: { value, root in
                         var fragment = root[keyPath: outer]
                         let success = innerApply(value, &fragment)

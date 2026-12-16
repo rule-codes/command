@@ -109,11 +109,10 @@ extension Repeat {
         }
 
         @Test
-        func `Unexpected positional reports its argv index`() {
+        func `Extra value names the positional it exceeds`() {
             #expect(
-                throws: Command.Error.unexpectedPositional(
-                    value: "extra",
-                    position: .init(argvIndex: 2, byteOffset: 11)
+                throws: Command.Error.validationFailed(
+                    reason: "Expected at most 1 value(s) for positional 'phrase', got 2."
                 )
             ) {
                 _ = try Command.parse(
