@@ -43,6 +43,7 @@
         public static func placeholder(of shape: JSON.Shape) -> String {
             switch shape {
             case .string: "string"
+            case .choice(let values): values.joined(separator: "|")
             case .boolean: "boolean"
             case .integer: "integer"
             case .number: "number"
@@ -63,6 +64,10 @@
         public static func value(_ text: String, as shape: JSON.Shape) throws(Command.Error) -> JSON {
             switch shape {
             case .string:
+                return .string(text)
+
+            case .choice(let values):
+                guard values.contains(text) else { throw .validationFailed(reason: "not one of \(values.joined(separator: ", ")): \(text)") }
                 return .string(text)
 
             case .integer:

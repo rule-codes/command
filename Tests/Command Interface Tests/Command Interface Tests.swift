@@ -115,6 +115,14 @@
                 #expect(rendered.contains("Retrieves one parcel."))
                 #expect(rendered.contains("--id <string>"))
             }
+
+            @Test
+            func `A choice of values reads only those values and names them as its placeholder`() throws {
+                let shape = JSON.Shape.choice(["small", "large"])
+                #expect(Command.Parameter.placeholder(of: shape) == "small|large")
+                #expect(try Command.Parameter.value("large", as: shape) == JSON.string("large"))
+                #expect(throws: Command.Error.self) { try Command.Parameter.value("huge", as: shape) }
+            }
         }
     }
 #endif
