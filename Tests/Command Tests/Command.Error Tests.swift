@@ -23,6 +23,15 @@ extension `Command.Error Tests` {
             #expect(missingPos != validation)
         }
 
+        @Test(.timeLimit(.minutes(1)))
+        func `A failed step of a run exits with code 1 and the failure, and a step that succeeds gives its value`() async throws {
+            enum Refusal: Swift.Error { case refused }
+            await #expect(throws: Command.Error.exit(code: 1, message: "Error: refused")) {
+                try await Command.Error.exiting { () throws(Refusal) in throw .refused }
+            }
+            #expect(try await Command.Error.exiting { () throws(Refusal) in 7 } == 7)
+        }
+
         @Test
         func `Equatable conformance`() {
             let position = Argument.Position(argvIndex: 1, byteOffset: 2)
