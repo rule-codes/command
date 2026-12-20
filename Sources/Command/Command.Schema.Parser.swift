@@ -751,14 +751,11 @@ extension Command.Schema.Parser {
             )
         }
 
+        let indices = Indices(of: self)
         for character in effectiveCluster {
-            if let flagIndex = flags.firstIndex(
-                where: { $0.name.short?.character == character }
-            ) {
+            if let flagIndex = indices.flagShort[character] {
                 flags[flagIndex].apply(&root)
-            } else if let countIndex = flagCounts.firstIndex(
-                where: { $0.name.short?.character == character }
-            ) {
+            } else if let countIndex = indices.countShort[character] {
                 flagCounts[countIndex].increment(&root)
             } else {
                 throw .unknownShortOption(
@@ -839,6 +836,13 @@ extension Command.Schema.Parser {
         group: Entry.Subcommand
     ) throws(Command.Error) {
 
+        let indices = Indices(of: self)
+        var bindingsByName: [String: any Command.Subcommand.Binding<Root>] = [:]
+        for binding in group.bindings {
+            for name in [binding.name] + binding.aliases where bindingsByName[name] == nil {
+                bindingsByName[name] = binding
+            }
+        }
         var argvIndex = 0
         var endOfOptions = false
         while argvIndex < argv.count {
@@ -869,7 +873,7 @@ extension Command.Schema.Parser {
                     return (trimmed, nil)
                 }()
 
-                if let optionIndex = options.firstIndex(where: { $0.name.long?.string == name }) {
+                if let optionIndex = indices.optionLong[name] {
                     let option = options[optionIndex]
                     let valueString = try rootConsumeLongOptionValue(
                         name: "--\(name)",
@@ -890,7 +894,7 @@ extension Command.Schema.Parser {
                     continue
                 }
 
-                if let manyIndex = optionManies.firstIndex(where: { $0.name.long?.string == name }) {
+                if let manyIndex = indices.manyLong[name] {
                     let many = optionManies[manyIndex]
                     let valueString = try rootConsumeLongOptionValue(
                         name: "--\(name)",
@@ -910,24 +914,24 @@ extension Command.Schema.Parser {
                     continue
                 }
 
-                if let flagIndex = flags.firstIndex(where: { $0.name.long?.string == name }) {
+                if let flagIndex = indices.flagLong[name] {
                     flags[flagIndex].apply(&root)
                     argvIndex += 1
                     continue
                 }
 
-                if let countIndex = flagCounts.firstIndex(where: { $0.name.long?.string == name }) {
+                if let countIndex = indices.countLong[name] {
                     flagCounts[countIndex].increment(&root)
                     argvIndex += 1
                     continue
                 }
 
-                if let invertedIndex = flagInverteds.firstIndex(where: { $0.positive == name }) {
+                if let invertedIndex = indices.invertedPositive[name] {
                     flagInverteds[invertedIndex].apply(true, &root)
                     argvIndex += 1
                     continue
                 }
-                if let invertedIndex = flagInverteds.firstIndex(where: { $0.negative == name }) {
+                if let invertedIndex = indices.invertedNegative[name] {
                     flagInverteds[invertedIndex].apply(false, &root)
                     argvIndex += 1
                     continue
@@ -961,9 +965,7 @@ extension Command.Schema.Parser {
             if !endOfOptions, element.hasPrefix("-") && element.count >= 2 {
                 let cluster = String(element.dropFirst())
                 if let firstChar = cluster.first, cluster.count == 1 {
-                    if let optionIndex = options.firstIndex(
-                        where: { $0.name.short?.character == firstChar }
-                    ) {
+                    if let optionIndex = indices.optionShort[firstChar] {
                         let option = options[optionIndex]
                         guard argvIndex + 1 < argv.count else {
                             throw .missingOptionValue(
@@ -989,9 +991,7 @@ extension Command.Schema.Parser {
                         argvIndex += 2
                         continue
                     }
-                    if let manyIndex = optionManies.firstIndex(
-                        where: { $0.name.short?.character == firstChar }
-                    ) {
+                    if let manyIndex = indices.manyShort[firstChar] {
                         let many = optionManies[manyIndex]
                         guard argvIndex + 1 < argv.count else {
                             throw .missingOptionValue(
@@ -1016,16 +1016,12 @@ extension Command.Schema.Parser {
                         argvIndex += 2
                         continue
                     }
-                    if let flagIndex = flags.firstIndex(
-                        where: { $0.name.short?.character == firstChar }
-                    ) {
+                    if let flagIndex = indices.flagShort[firstChar] {
                         flags[flagIndex].apply(&root)
                         argvIndex += 1
                         continue
                     }
-                    if let countIndex = flagCounts.firstIndex(
-                        where: { $0.name.short?.character == firstChar }
-                    ) {
+                    if let countIndex = indices.countShort[firstChar] {
                         flagCounts[countIndex].increment(&root)
                         argvIndex += 1
                         continue
@@ -1040,13 +1036,9 @@ extension Command.Schema.Parser {
                 }
 
                 for character in cluster {
-                    if let flagIndex = flags.firstIndex(
-                        where: { $0.name.short?.character == character }
-                    ) {
+                    if let flagIndex = indices.flagShort[character] {
                         flags[flagIndex].apply(&root)
-                    } else if let countIndex = flagCounts.firstIndex(
-                        where: { $0.name.short?.character == character }
-                    ) {
+                    } else if let countIndex = indices.countShort[character] {
                         flagCounts[countIndex].increment(&root)
                     } else {
                         throw .unknownShortOption(
@@ -1066,9 +1058,7 @@ extension Command.Schema.Parser {
             let subArgv = Array(argv[(argvIndex + 1)...])
 
             guard
-                let binding = group.bindings.first(where: { binding in
-                    binding.name == subcommandName || binding.aliases.contains(subcommandName)
-                })
+                let binding = bindingsByName[subcommandName]
             else {
                 var candidates: [String] = []
                 for binding in group.bindings {

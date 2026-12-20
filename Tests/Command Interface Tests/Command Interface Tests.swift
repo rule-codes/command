@@ -32,7 +32,7 @@
             }
         }
 
-        @Suite
+        @Suite(.timeLimit(.minutes(1)))
         struct Test {
             @Test
             func `An interface gives one subcommand per operation, its own first and then each child's`() {
