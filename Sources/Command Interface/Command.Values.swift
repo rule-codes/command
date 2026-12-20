@@ -66,8 +66,8 @@
                         pairs.append((member.key, .bool(false)))
                     }
 
-                case .list:
-                    let elements = self[list: member.key]
+                case .list(let element):
+                    let elements = Self.elements(self[list: member.key], of: element)
                     if !elements.isEmpty || member.isRequired {
                         pairs.append((member.key, .array(elements)))
                     }
@@ -81,6 +81,11 @@
                 }
             }
             return .object(pairs)
+        }
+
+        static func elements(_ values: [JSON], of element: JSON.Shape) -> [JSON] {
+            if case .array = element { return values }
+            return values.flatMap { value -> [JSON] in value.array ?? [value] }
         }
 
         static func node(_ member: JSON.Shape.Member) -> any Command.Schema.Node<Self> {

@@ -117,6 +117,15 @@
             }
 
             @Test
+            func `A list of objects is given whole as one JSON array, or one object per option`() throws {
+                let members = [JSON.Shape.Member(key: "drafts", shape: .array(.object([])), isRequired: true)]
+                let whole = try Command.Values.parse(["--drafts", #"[{"weight":1},{"weight":2}]"#], members: members).json(members)
+                let apart = try Command.Values.parse(["--drafts", #"{"weight":1}"#, "--drafts", #"{"weight":2}"#], members: members).json(members)
+                #expect(whole.serialize() == #"{"drafts":[{"weight":1},{"weight":2}]}"#)
+                #expect(apart.serialize() == whole.serialize())
+            }
+
+            @Test
             func `A choice of values reads only those values and names them as its placeholder`() throws {
                 let shape = JSON.Shape.choice(["small", "large"])
                 #expect(Command.Parameter.placeholder(of: shape) == "small|large")
