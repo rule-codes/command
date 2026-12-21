@@ -19,7 +19,7 @@ extension Command {
             arity: Argument.Arity = .exactly(1),
             visibility: Argument.Visibility = .visible,
             help: Argument.Help = .init(),
-            environment: Argument.Environment.Variable.Name? = nil
+            environment: Argument.Environment.Variable.Name...
         ) where V: Argument.Codable {
             self.keyPath = keyPath
             let resolvedValueName = placeholder ?? name.long?.string ?? "value"
@@ -42,7 +42,7 @@ extension Command {
             arity: Argument.Arity = .exactly(1),
             visibility: Argument.Visibility = .visible,
             help: Argument.Help = .init(),
-            environment: Argument.Environment.Variable.Name? = nil,
+            environment: Argument.Environment.Variable.Name...,
             transform: @escaping @Sendable (String) throws(Command.Error) -> V
         ) {
             self.keyPath = keyPath

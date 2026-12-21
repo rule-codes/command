@@ -68,6 +68,93 @@ extension `Command Tests` {
         }
 
         @Test
+        func `The first variable that is set supplies the value`() throws(Command.Error) {
+            let parsed = try Environment.overlay([
+                "ENVORDER_SECOND_TEST": "5",
+                "ENVORDER_THIRD_TEST": "9",
+            ]) {
+                () throws(Command.Error) -> Variable.Ordered in
+                try Command.parse(Variable.Ordered.self, from: [], initial: Variable.Ordered())
+            }
+            #expect(parsed.count == 5)
+        }
+
+        @Test
+        func `An earlier variable wins over a later one`() throws(Command.Error) {
+            let parsed = try Environment.overlay([
+                "ENVORDER_FIRST_TEST": "1",
+                "ENVORDER_SECOND_TEST": "5",
+                "ENVORDER_THIRD_TEST": "9",
+            ]) {
+                () throws(Command.Error) -> Variable.Ordered in
+                try Command.parse(Variable.Ordered.self, from: [], initial: Variable.Ordered())
+            }
+            #expect(parsed.count == 1)
+        }
+
+        @Test
+        func `An empty variable counts as unset in the fallback`() throws(Command.Error) {
+            let parsed = try Environment.overlay([
+                "ENVORDER_FIRST_TEST": "",
+                "ENVORDER_SECOND_TEST": "",
+                "ENVORDER_THIRD_TEST": "9",
+            ]) {
+                () throws(Command.Error) -> Variable.Ordered in
+                try Command.parse(Variable.Ordered.self, from: [], initial: Variable.Ordered())
+            }
+            #expect(parsed.count == 9)
+        }
+
+        @Test
+        func `Only empty variables leave the initial default in place`() throws(Command.Error) {
+            let parsed = try Environment.overlay([
+                "ENVORDER_FIRST_TEST": "",
+                "ENVORDER_SECOND_TEST": "",
+            ]) {
+                () throws(Command.Error) -> Variable.Ordered in
+                try Command.parse(Variable.Ordered.self, from: [], initial: Variable.Ordered())
+            }
+            #expect(parsed.count == 2)
+        }
+
+        @Test
+        func `An invalid value names the variable that supplied it`() {
+            do throws(Command.Error) {
+                _ = try Environment.overlay(["ENVORDER_SECOND_TEST": "many"]) {
+                    () throws(Command.Error) -> Variable.Ordered in
+                    try Command.parse(Variable.Ordered.self, from: [], initial: Variable.Ordered())
+                }
+                Issue.record("Expected .invalidEnvironmentValue, parse succeeded")
+            } catch {
+                switch error {
+                case .invalidEnvironmentValue(_, let variable, let value):
+                    #expect(variable == "ENVORDER_SECOND_TEST")
+                    #expect(value == "many")
+
+                default:
+                    Issue.record("Expected .invalidEnvironmentValue, got \(error)")
+                }
+            }
+        }
+
+        @Test
+        func `The arguments are followed by the words of the variable`() {
+            let arguments = Environment.overlay(["ENVWORDS_TEST": "  --count 3\tfast  "]) {
+                Command.arguments(appending: "ENVWORDS_TEST")
+            }
+            #expect(arguments == Command.arguments + ["--count", "3", "fast"])
+        }
+
+        @Test
+        func `An unset or empty variable adds no words`() {
+            #expect(Command.arguments(appending: "ENVWORDS_UNSET_TEST") == Command.arguments)
+            let arguments = Environment.overlay(["ENVWORDS_TEST": ""]) {
+                Command.arguments(appending: "ENVWORDS_TEST")
+            }
+            #expect(arguments == Command.arguments)
+        }
+
+        @Test
         func `Env-var fallback works for options inside an OptionGroup`() throws(Command.Error) {
             let parsed = try Environment.overlay([
                 "ENVGROUP_OUTPUT_TEST": "/tmp/result"
@@ -104,6 +191,33 @@ extension Variable.Counted {
                 name: .literal(long: "count"),
                 help: .init(abstract: "Repeat count."),
                 environment: "ENVCOUNTED_COUNT_TEST"
+            )
+        }
+    }
+
+    mutating func run() async throws(Command.Error) {}
+}
+
+extension Variable {
+    struct Ordered: Command.`Protocol`, Equatable {
+        var count: Int = 2
+    }
+}
+
+extension Variable.Ordered {
+    static var configuration: Command.Configuration {
+        Command.Configuration(name: "envordered", abstract: "Falls back over several variables.")
+    }
+
+    static var schema: Command.Schema.Definition<Self> {
+        Command.Schema.Definition<Self> {
+            Command.Option(
+                \.count,
+                name: .literal(long: "count"),
+                help: .init(abstract: "Repeat count."),
+                environment: "ENVORDER_FIRST_TEST",
+                "ENVORDER_SECOND_TEST",
+                "ENVORDER_THIRD_TEST"
             )
         }
     }

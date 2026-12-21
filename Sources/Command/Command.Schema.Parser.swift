@@ -394,12 +394,11 @@ extension Command.Schema.Parser {
     internal mutating func applyEnvironmentVariableFallbacks() throws(Command.Error) {
         for (optionIndex, entry) in options.enumerated() {
             guard !filledOptionIndices.contains(optionIndex) else { continue }
-            guard let envVar = entry.environment else { continue }
-            guard let value = Self.readEnvironmentVariable(envVar.underlying) else { continue }
+            guard let (variable, value) = Self.firstEnvironmentValue(entry.environment) else { continue }
             guard entry.apply(value, &root) else {
                 throw .invalidEnvironmentValue(
                     name: Self.publicName(for: entry.name),
-                    environment: envVar,
+                    environment: variable,
                     value: value
                 )
             }
@@ -1157,7 +1156,18 @@ extension Command.Schema.Parser {
 extension Command.Schema.Parser {
 
     @usableFromInline
-    internal static func readEnvironmentVariable(_ name: Swift.String) -> Swift.String? {
-        Environment.task.read(name)
+    internal static func firstEnvironmentValue(
+        _ variables: [Argument.Environment.Variable.Name]
+    ) -> (Argument.Environment.Variable.Name, Swift.String)? {
+        for variable in variables {
+            do throws(Environment.Name.Error) {
+                if let value = Environment.task.nonempty(try Environment.Name(variable.underlying)) {
+                    return (variable, value)
+                }
+            } catch {
+                continue
+            }
+        }
+        return nil
     }
 }

@@ -27,8 +27,7 @@ extension Command.Option {
                 placeholder: resolvedValueName,
                 arity: arity,
                 visibility: visibility,
-                help: help,
-                environment: nil as Swift.String?
+                help: help
             )
             self.parse = { V(argument: $0) }
         }
@@ -50,8 +49,7 @@ extension Command.Option {
                 placeholder: resolvedValueName,
                 arity: arity,
                 visibility: visibility,
-                help: help,
-                environment: nil as Swift.String?
+                help: help
             )
             self.parse = { input in
                 do throws(Command.Error) {

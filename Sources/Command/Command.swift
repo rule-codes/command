@@ -1,3 +1,5 @@
+public import Argument
+internal import Environment
 import Process
 
 public enum Command {}
@@ -36,14 +38,7 @@ extension Command {
         initial: C,
         arguments: [Swift.String]? = nil
     ) async -> Never {
-        let argv: [Swift.String]
-        if let arguments {
-            argv = arguments
-        } else {
-
-            let raw = Swift.CommandLine.arguments
-            argv = raw.isEmpty ? raw : Array(raw.dropFirst())
-        }
+        let argv = arguments ?? Self.arguments
 
         do throws(Command.Error) {
             var root = try Self.parse(commandType, from: argv, initial: initial)
@@ -71,6 +66,28 @@ extension Command {
                 print(Self.Diagnostic.message(for: error))
             }
             Process.Exit.normal(Self.Diagnostic.exit(for: error).code)
+        }
+    }
+}
+
+extension Command {
+
+    public static var arguments: [Swift.String] {
+        Swift.Array(Swift.CommandLine.arguments.dropFirst())
+    }
+
+    public static func arguments(
+        appending variable: Argument.Environment.Variable.Name
+    ) -> [Swift.String] {
+        arguments + words(variable)
+    }
+
+    internal static func words(_ variable: Argument.Environment.Variable.Name) -> [Swift.String] {
+        do throws(Environment.Name.Error) {
+            let text = Environment.task.nonempty(try Environment.Name(variable.underlying)) ?? ""
+            return text.split(whereSeparator: \.isWhitespace).map(Swift.String.init)
+        } catch {
+            return []
         }
     }
 }

@@ -7,6 +7,6 @@ extension Command.Schema.Parser.Entry {
 
         @usableFromInline let apply: @Sendable (String, inout Root) -> Bool
 
-        @usableFromInline let environment: Argument.Environment.Variable.Name?
+        @usableFromInline let environment: [Argument.Environment.Variable.Name]
     }
 }
