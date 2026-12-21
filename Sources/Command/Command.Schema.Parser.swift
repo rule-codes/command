@@ -50,9 +50,9 @@ extension Command.Schema {
         @usableFromInline
         internal let rootName: String
 
+        @usableFromInline
         // swift-linter:disable:next raw concept
         // REASON: Command.Configuration.version, the text --version prints, as the program's author writes it; see Command.Configuration.
-        @usableFromInline
         internal let rootVersion: String
 
         @inlinable
