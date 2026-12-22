@@ -30,3 +30,6 @@ extension Command.Flag {
 
     public typealias BoundRoot = Root
 }
+
+extension Command.Flag: Swift.Equatable where Root: Swift.Equatable {}
+extension Command.Flag: Swift.Hashable where Root: Swift.Hashable {}

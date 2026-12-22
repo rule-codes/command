@@ -426,9 +426,9 @@ extension Command.Schema.Parser {
                 )
             }
 
-            if !endOfOptions, element.hasPrefix("-") && element.count >= 2 {
+            if !endOfOptions, element.hasPrefix("-"), let character = element.dropFirst().first {
                 throw .unknownShortOption(
-                    name: element[element.index(after: element.startIndex)],
+                    name: character,
                     position: .init(
                         argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
                         byteOffset: .zero
@@ -487,10 +487,8 @@ extension Command.Schema.Parser {
                 switch error {
                 case .helpRequested:
                     var rendered = ""
-                    let fullName: String = {
-                        if rootName.isEmpty { return defaultBinding.name }
-                        return "\(rootName) \(defaultBinding.name)"
-                    }()
+                    var fullName = defaultBinding.name
+                    if !rootName.isEmpty { fullName = "\(rootName) \(fullName)" }
                     defaultBinding.render(into: &rendered, titled: fullName)
                     throw .helpRequestedForSubcommand(
                         name: defaultBinding.name,

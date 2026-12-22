@@ -25,9 +25,8 @@ extension Command.Subcommand.Group {
     package func check() {
         let defaults = bindings.filter(\.isDefault)
         guard defaults.count <= 1 else {
-            let names = defaults.map(\.name).joined(separator: ", ")
             preconditionFailure(
-                "Command.Subcommand.Group declares more than one default subcommand: \(names). "
+                "Command.Subcommand.Group declares more than one default subcommand: \(defaults.map(\.name).joined(separator: ", ")). "
                     + "At most one Case may carry .default per Group."
             )
         }
