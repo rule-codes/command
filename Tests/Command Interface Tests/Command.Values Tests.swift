@@ -1,0 +1,93 @@
+#if Interface
+    import Argument
+    import Command
+    import Command_Interface
+    import Environment
+    import JSON
+    import Testing
+
+    @Suite
+    struct `Command.Values Tests` {
+        static let members = [
+            JSON.Shape.Member(key: "source", shape: .string, isRequired: true),
+            JSON.Shape.Member(key: "others", shape: .array(.integer), isRequired: false),
+            JSON.Shape.Member(key: "maximumCount", shape: .integer, isRequired: false),
+            JSON.Shape.Member(key: "tags", shape: .array(.string), isRequired: false),
+            JSON.Shape.Member(key: "dryRun", shape: .boolean, isRequired: false),
+        ]
+        static let fields = [
+            Command.Field("source", isArgument: true),
+            Command.Field("others", isArgument: true),
+            Command.Field("maximumCount", environment: ["COMMAND_VALUES_COUNT"]),
+        ]
+
+        static func parse(_ argv: [String]) throws(Command.Error) -> Command.Values {
+            try Command.Values.parse(argv, members: members, fields: fields)
+        }
+
+        static func message(_ argv: [String]) -> String? {
+            do throws(Command.Error) {
+                _ = try parse(argv)
+                return nil
+            } catch {
+                return Command.Diagnostic.message(for: error)
+            }
+        }
+
+        @Test
+        func `Arguments, options, lists and flags each go to their member`() throws {
+            let values = try Self.parse(["a", "--maximum-count=3", "1", "--tags", "x", "-2", "--dry-run", "--tags", "y", "--", "4"])
+            #expect(
+                values
+                    == Command.Values(
+                        options: ["source": .string("a"), "maximumCount": .number(3)],
+                        lists: ["others": [.number(1), .number(-2), .number(4)], "tags": [.string("x"), .string("y")]],
+                        flags: ["dryRun": true]
+                    )
+            )
+        }
+
+        @Test
+        func `An option not given reads its environment variable, and one given does not`() throws {
+            let (unset, set) = try Environment.overlay(["COMMAND_VALUES_COUNT": "7"]) { () throws(Command.Error) in
+                (try Self.parse(["a"]), try Self.parse(["a", "--maximum-count", "3"]))
+            }
+            #expect(unset[option: "maximumCount"] == .number(7))
+            #expect(set[option: "maximumCount"] == .number(3))
+        }
+
+        @Test(arguments: [
+            ([], "missing"),
+            (["a", "x"], "others"),
+            (["a", "--maximum-count"], "--maximum-count"),
+            (["a", "--maximum-count", "x"], "--maximum-count"),
+            (["a", "--maximum-coun", "3"], "--maximum-count"),
+            (["a", "-x"], "-x"),
+            (["a", "--unknown", "-="], "argv[2]"),
+        ])
+        func `A refused command line names what is wrong`(argv: [String], part: String) throws {
+            let message = try #require(Self.message(argv))
+            #expect(message.lowercased().contains(part), "\(message)")
+        }
+
+        @Test
+        func `An argument too many is refused at its place`() {
+            #expect(throws: Command.Error.unexpectedPositional(value: "b", position: .init(argvIndex: 1, byteOffset: 9))) {
+                try Command.Values.parse(["--dry-run", "b"], members: Self.members)
+            }
+        }
+
+        @Test
+        func `Help is asked for by its long and its short name`() {
+            #expect(throws: Command.Error.helpRequested) { try Self.parse(["a", "--help"]) }
+            #expect(throws: Command.Error.helpRequested) { try Self.parse(["a", "-h"]) }
+        }
+
+        @Test
+        func `Two lists without a name are refused`() {
+            #expect(throws: Command.Error.self) {
+                try Command.Values.parse([], members: Self.members, fields: Self.fields + [Command.Field("tags", isArgument: true)])
+            }
+        }
+    }
+#endif

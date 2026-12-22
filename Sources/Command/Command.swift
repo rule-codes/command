@@ -13,10 +13,7 @@ extension Command {
         initial: C
     ) throws(Error) -> C {
 
-        let tokens = try Command.Tokenizer().tokenize(argv)
-
-        var visitor = Self.Schema.Parser<C>(
-            tokens: tokens,
+        var visitor = try Self.Schema.Parser<C>(
             argv: argv,
             rootName: C.configuration.name,
             rootVersion: C.configuration.version,

@@ -42,20 +42,9 @@
             members: [JSON.Shape.Member],
             fields: [Command.Field] = []
         ) throws(Command.Error) -> Self {
-            var parser = Command.Schema.Parser<Self>(
-                tokens: try Command.Tokenizer().tokenize(argv),
-                argv: argv,
-                rootName: "",
-                root: Self()
-            )
-            let definition = Command.Schema.Definition<Self> {
-                for member in members {
-                    node(member, field(for: member, in: fields))
-                }
-            }
-            try definition.accept(&parser)
-            try parser.finalize()
-            return parser.root
+            var reader = try Reader(argv, members: members, fields: fields)
+            try reader.read()
+            return reader.values
         }
 
         public func json(_ members: [JSON.Shape.Member]) throws(Command.Error) -> JSON {
@@ -111,59 +100,6 @@
                 index += taking.contains(argv[index]) ? 2 : 1
             }
             return Swift.min(index, argv.count)
-        }
-
-        static func node(_ member: JSON.Shape.Member, _ field: Command.Field) -> any Command.Schema.Node<Self> {
-            let name = Command.Parameter.name(of: member.key)
-            let long = Argument.Name.long(Argument.Name.Long(_unchecked: name))
-            let parameter = Command.Parameter(member.shape)
-            var shape = member.shape
-            if case .list(let element) = parameter { shape = element }
-            let placeholder = field.placeholder ?? Command.Parameter.placeholder(of: shape)
-            let value: @Sendable (String) throws(Command.Error) -> JSON = { [shape] text throws(Command.Error) in
-                try Command.Parameter.value(text, as: shape)
-            }
-            precondition(
-                field.environment.isEmpty || (parameter == .option && !field.isArgument),
-                "only an option with one value reads an environment variable: \(member.key)"
-            )
-            switch parameter {
-            case .flag:
-                precondition(!field.isArgument, "a flag has no form without a name: \(member.key)")
-                return Command.Flag<Self>(\Self.[flag: member.key], name: long)
-
-            case .list where field.isArgument:
-                return Command.Positional<Self, JSON>.Many(
-                    \Self.[list: member.key],
-                    name: name,
-                    placeholder: placeholder,
-                    transform: value
-                )
-
-            case .list:
-                return Command.Option<Self, JSON>.Many(
-                    \Self.[list: member.key],
-                    name: long,
-                    placeholder: placeholder,
-                    transform: value
-                )
-
-            case .option where field.isArgument:
-                return Command.Positional<Self, JSON?>(
-                    \Self.[option: member.key],
-                    name: name,
-                    placeholder: placeholder,
-                    arity: member.isRequired ? .exactly(1) : .atMost(1)
-                ) { text throws(Command.Error) in try value(text) }
-
-            case .option:
-                return Command.Option<Self, JSON?>(
-                    \Self.[option: member.key],
-                    name: long,
-                    placeholder: placeholder,
-                    environments: field.environment
-                ) { text throws(Command.Error) in try value(text) }
-            }
         }
 
         static func write(usage member: JSON.Shape.Member, _ field: Command.Field, into buffer: inout String) {

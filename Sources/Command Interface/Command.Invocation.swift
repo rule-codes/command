@@ -150,8 +150,7 @@
             name: String,
             among group: Command.Subcommand.Group<Self>
         ) throws(Command.Error) -> Self {
-            var parser = Command.Schema.Parser<Self>(
-                tokens: try Command.Tokenizer().tokenize(argv),
+            var parser = try Command.Schema.Parser<Self>(
                 argv: argv,
                 rootName: name,
                 root: Self { "" }
