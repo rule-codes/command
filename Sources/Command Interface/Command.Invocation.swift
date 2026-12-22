@@ -96,8 +96,9 @@
             } catch {
                 guard case .helpRequested = error else { throw error }
             }
+            let given = values ?? .init()
             let derived = subcommands(
-                at: { [values] () throws(Command.Error) in try root(try (values ?? .init()).json(members)) },
+                at: { () throws(Command.Error) in try root(try given.json(members)) },
                 descriptions: descriptions,
                 failure: failure
             )
@@ -142,6 +143,8 @@
                 + Root.Structure.Members.subcommands(of: root, below: .root, descriptions: descriptions, failure: failure)
         }
 
+        static let unchosen = Self { "" }
+
         static func dispatch(
             _ argv: [String],
             name: String,
@@ -151,7 +154,7 @@
                 tokens: try Command.Tokenizer().tokenize(argv),
                 argv: argv,
                 rootName: name,
-                root: Self { "" }
+                root: unchosen
             )
             try Command.Schema.Definition<Self> { group }.accept(&parser)
             try parser.finalize()

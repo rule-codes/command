@@ -66,7 +66,7 @@
         static func list(_ group: Command.Subcommand.Group<Root>, into buffer: inout String) {
             buffer += "\nSUBCOMMANDS:\n"
             let visible = group.bindings.filter { $0.visibility == .visible }
-            let width = visible.lazy.map(\.name.count).max() ?? 0
+            let width = visible.reduce(0) { Swift.max($0, $1.name.count) }
             for subcommand in visible {
                 let abstract = subcommand.help.abstract
                 buffer += "  \(subcommand.name)"

@@ -24,3 +24,6 @@ extension Command.Flag {
         }
     }
 }
+
+extension Command.Flag.Count: Swift.Equatable where Root: Swift.Equatable {}
+extension Command.Flag.Count: Swift.Hashable where Root: Swift.Hashable {}

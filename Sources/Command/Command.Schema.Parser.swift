@@ -56,15 +56,6 @@ extension Command.Schema {
         internal let rootVersion: String
 
         @inlinable
-        public init(tokens: [Argument.Token], root: Root) {
-            self.tokens = tokens
-            self.argv = []
-            self.rootName = ""
-            self.rootVersion = ""
-            self.root = root
-        }
-
-        @inlinable
         public init(
             tokens: [Argument.Token],
             argv: [String],
@@ -835,7 +826,6 @@ extension Command.Schema.Parser {
         group: Entry.Subcommand
     ) throws(Command.Error) {
 
-        let indices = Indices(of: self)
         var bindingsByName: [String: any Command.Subcommand.Binding<Root>] = [:]
         for binding in group.bindings {
             for name in [binding.name] + binding.aliases where bindingsByName[name] == nil {
@@ -862,91 +852,7 @@ extension Command.Schema.Parser {
             }
 
             if !endOfOptions, element.hasPrefix("--") {
-                let trimmed = String(element.dropFirst(2))
-                let (name, inlineValue): (String, String?) = {
-                    if let eq = trimmed.firstIndex(of: "=") {
-                        return (
-                            String(trimmed[..<eq]), String(trimmed[trimmed.index(after: eq)...])
-                        )
-                    }
-                    return (trimmed, nil)
-                }()
-
-                if let optionIndex = indices.optionLong[name] {
-                    let option = options[optionIndex]
-                    let valueString = try rootConsumeLongOptionValue(
-                        name: "--\(name)",
-                        inlineValue: inlineValue,
-                        argvIndex: &argvIndex
-                    )
-                    guard option.apply(valueString, &root) else {
-                        throw .invalidValue(
-                            name: "--\(name)",
-                            value: valueString,
-                            position: .init(
-                                argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
-                                byteOffset: .zero
-                            )
-                        )
-                    }
-                    filledOptionIndices.insert(optionIndex)
-                    continue
-                }
-
-                if let manyIndex = indices.manyLong[name] {
-                    let many = optionManies[manyIndex]
-                    let valueString = try rootConsumeLongOptionValue(
-                        name: "--\(name)",
-                        inlineValue: inlineValue,
-                        argvIndex: &argvIndex
-                    )
-                    guard many.append(valueString, &root) else {
-                        throw .invalidValue(
-                            name: "--\(name)",
-                            value: valueString,
-                            position: .init(
-                                argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
-                                byteOffset: .zero
-                            )
-                        )
-                    }
-                    continue
-                }
-
-                if let flagIndex = indices.flagLong[name] {
-                    flags[flagIndex].apply(&root)
-                    argvIndex += 1
-                    continue
-                }
-
-                if let countIndex = indices.countLong[name] {
-                    flagCounts[countIndex].increment(&root)
-                    argvIndex += 1
-                    continue
-                }
-
-                if let invertedIndex = indices.invertedPositive[name] {
-                    flagInverteds[invertedIndex].apply(true, &root)
-                    argvIndex += 1
-                    continue
-                }
-                if let invertedIndex = indices.invertedNegative[name] {
-                    flagInverteds[invertedIndex].apply(false, &root)
-                    argvIndex += 1
-                    continue
-                }
-
-                var matchedEnumerable = false
-                for entry in flagEnumerables {
-                    if let apply = entry.casesByLongName[name] {
-                        apply(&root)
-                        argvIndex += 1
-                        matchedEnumerable = true
-                        break
-                    }
-                }
-                if matchedEnumerable { continue }
-
+                let name = String(element.dropFirst(2).prefix { $0 != "=" })
                 let suggestion = Command.Diagnostic.Suggestion.closest(
                     to: name,
                     among: declaredLongOptionNames()
@@ -961,96 +867,14 @@ extension Command.Schema.Parser {
                 )
             }
 
-            if !endOfOptions, element.hasPrefix("-") && element.count >= 2 {
-                let cluster = String(element.dropFirst())
-                if let firstChar = cluster.first, cluster.count == 1 {
-                    if let optionIndex = indices.optionShort[firstChar] {
-                        let option = options[optionIndex]
-                        guard argvIndex + 1 < argv.count else {
-                            throw .missingOptionValue(
-                                name: "-\(firstChar)",
-                                position: .init(
-                                    argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
-                                    byteOffset: .zero
-                                )
-                            )
-                        }
-                        let valueString = argv[argvIndex + 1]
-                        guard option.apply(valueString, &root) else {
-                            throw .invalidValue(
-                                name: "-\(firstChar)",
-                                value: valueString,
-                                position: .init(
-                                    argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
-                                    byteOffset: .zero
-                                )
-                            )
-                        }
-                        filledOptionIndices.insert(optionIndex)
-                        argvIndex += 2
-                        continue
-                    }
-                    if let manyIndex = indices.manyShort[firstChar] {
-                        let many = optionManies[manyIndex]
-                        guard argvIndex + 1 < argv.count else {
-                            throw .missingOptionValue(
-                                name: "-\(firstChar)",
-                                position: .init(
-                                    argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
-                                    byteOffset: .zero
-                                )
-                            )
-                        }
-                        let valueString = argv[argvIndex + 1]
-                        guard many.append(valueString, &root) else {
-                            throw .invalidValue(
-                                name: "-\(firstChar)",
-                                value: valueString,
-                                position: .init(
-                                    argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
-                                    byteOffset: .zero
-                                )
-                            )
-                        }
-                        argvIndex += 2
-                        continue
-                    }
-                    if let flagIndex = indices.flagShort[firstChar] {
-                        flags[flagIndex].apply(&root)
-                        argvIndex += 1
-                        continue
-                    }
-                    if let countIndex = indices.countShort[firstChar] {
-                        flagCounts[countIndex].increment(&root)
-                        argvIndex += 1
-                        continue
-                    }
-                    throw .unknownShortOption(
-                        name: firstChar,
-                        position: .init(
-                            argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
-                            byteOffset: .zero
-                        )
+            if !endOfOptions, element.hasPrefix("-"), let character = element.dropFirst().first {
+                throw .unknownShortOption(
+                    name: character,
+                    position: .init(
+                        argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
+                        byteOffset: .zero
                     )
-                }
-
-                for character in cluster {
-                    if let flagIndex = indices.flagShort[character] {
-                        flags[flagIndex].apply(&root)
-                    } else if let countIndex = indices.countShort[character] {
-                        flagCounts[countIndex].increment(&root)
-                    } else {
-                        throw .unknownShortOption(
-                            name: character,
-                            position: .init(
-                                argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
-                                byteOffset: .zero
-                            )
-                        )
-                    }
-                }
-                argvIndex += 1
-                continue
+                )
             }
 
             let subcommandName = element
@@ -1109,10 +933,8 @@ extension Command.Schema.Parser {
                 switch error {
                 case .helpRequested:
                     var rendered = ""
-                    let fullName: String = {
-                        if rootName.isEmpty { return defaultBinding.name }
-                        return "\(rootName) \(defaultBinding.name)"
-                    }()
+                    var fullName = defaultBinding.name
+                    if !rootName.isEmpty { fullName = "\(rootName) \(fullName)" }
                     defaultBinding.render(into: &rendered, titled: fullName)
                     throw .helpRequestedForSubcommand(
                         name: defaultBinding.name,
@@ -1126,30 +948,6 @@ extension Command.Schema.Parser {
         }
 
         throw .missingSubcommand(available: group.bindings.map(\.name))
-    }
-
-    @usableFromInline
-    internal func rootConsumeLongOptionValue(
-        name: String,
-        inlineValue: String?,
-        argvIndex: inout Int
-    ) throws(Command.Error) -> String {
-        if let inline = inlineValue {
-            argvIndex += 1
-            return inline
-        }
-        guard argvIndex + 1 < argv.count else {
-            throw .missingOptionValue(
-                name: name,
-                position: .init(
-                    argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
-                    byteOffset: .zero
-                )
-            )
-        }
-        let value = argv[argvIndex + 1]
-        argvIndex += 2
-        return value
     }
 }
 

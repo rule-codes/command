@@ -54,3 +54,6 @@ extension Command.Flag.Inverted {
         }
     }
 }
+
+extension Command.Flag.Inverted: Swift.Equatable where Root: Swift.Equatable {}
+extension Command.Flag.Inverted: Swift.Hashable where Root: Swift.Hashable {}

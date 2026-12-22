@@ -100,3 +100,6 @@ extension Command.Tokenizer {
         }
     }
 }
+
+extension Command.Tokenizer: Swift.Equatable {}
+extension Command.Tokenizer: Swift.Hashable {}
