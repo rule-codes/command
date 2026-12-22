@@ -1,27 +1,85 @@
 # command
 
-Use this package when you write a command-line tool and want argv parsed into a struct you own, with help text generated from the same declaration. Conform your command to `` Command.`Protocol` ``, declare its arguments once in a `Command.Schema.Definition`, and start it with `Command.main(_:initial:arguments:)`, or call `Command.parse(_:from:initial:)` to parse without running. Subcommands are cases of a `Command.Subcommand.Group`, and options shared by several commands go in a `Command.Group`. To give a command the subcommands of an `@Interface` (interface) without writing one per operation, depend on the product `Command Interface` with the trait `Interface` and pass an implementation of the interface to `Command.main(of:name:descriptions:arguments:)`, or to `Command.Invocation.parse(_:of:name:descriptions:)` to parse without running. If you only need the argument vocabulary, such as names, arity, tokens and `Argument.Codable`, use argument.
+Use this package when you write a command-line tool and want argv parsed into a struct you own, with help text generated from the same declaration.
 
-## Laws
+Class: composition.
 
-- Parsing starts from the `initial` value you pass. Anything argv doesn't mention keeps its initial value. ``Command.`Protocol`.validate()`` runs after parsing, so it sees the final values.
-- `--name value` and `--name=value` are the same. A value option takes the next argument whatever it is, unless that argument is another option. After `--`, every argument is positional.
-- `-fvalue` gives the value to `-f` only if `-f` takes a value. Otherwise the letters are a cluster of flags, so `-vvv` counts three. A cluster can only hold flags and counted flags.
-- An argument like `-5` or `-3.14` is a positional value when a positional is still open and no short option is named after that digit.
-- Repeating a single option keeps the last value. For inverted and enumerable flags the last occurrence wins. Many options and many positionals append in argv order.
-- Fixed positionals are filled first, in declaration order, and the rest go to the one many positional. A schema with two many positionals, including through option groups, fails to parse. Arity of many options and positionals is checked after parsing and fails validation if not met.
-- A value that fails conversion or a transform fails as an invalid value. The transform's own error is dropped.
-- An option with environment variables reads them only when argv doesn't give the option. It takes the first variable, in the order given, that is set and not empty; an empty value counts as unset. A value from the environment that fails conversion fails as an invalid environment value that names the variable. This also works inside option groups.
-- `Command.arguments` is the process's arguments without the program's name. `Command.arguments(appending:)` adds the words of one variable, split at whitespace; an unset or empty variable adds none. Pass it to `Command.main(_:initial:arguments:)`.
-- `--help` and `-h` request help unless the schema declares an option with that name. `--version` requests the version only when the configuration's version is non-empty. Otherwise it is an unknown option.
-- An unknown long option or subcommand carries a suggestion: the closest declared name within an edit distance of the larger of 2 and a third of its length. Otherwise the suggestion is nil.
-- A schema with a `Command.Subcommand.Group` may declare nothing else at the root, and fails to parse if it does, even when argv doesn't use it. A `Command.Group` can't contain a subcommand group. Two default cases in one group trap when the group is created.
-- The first non-option argument names the subcommand, by name or alias, and the remaining arguments are parsed by that subcommand. `--` before the name lets a name that looks like an option be a subcommand. With no name, the default case is parsed from an empty argv, or parsing fails listing the available names. `--help` after the subcommand renders that subcommand's help titled with both names.
-- Help leaves out hidden arguments and every argument of a hidden option group, and always lists `-h, --help`. A default is shown only when you render help with an initial value, and not for a `Bool`, an `Int` of zero, an empty collection or nil. A default written in the help wins.
-- `Command.main(_:initial:arguments:)` reads `CommandLine.arguments` without the executable when you pass no arguments. It prints help, versions and diagnostics to standard output. It exits 0 for help and version, 64 for syntax and validation errors, 1 for wrapped argument errors, and the carried code for `Command.Error.exit(code:message:)` thrown while parsing. Any error thrown from `run()` exits 1, including `Command.Error.exit(code:message:)`.
-- `Command.Invocation.parse(_:of:name:descriptions:)` gives one subcommand per operation of the interface, named by the operation: its own operations first, in declared order, then one subcommand per child, named by the child, whose subcommands are the child's in the same order. It compiles when the implementation is `Sendable`, every operation's `Input` is `JSON.Coded` and `Sendable`, and every operation returns nothing or a `JSON.Coded` value. `@Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")` writes such inputs.
-- Each key of the input's `JSON.Shape` is one parameter, and its option is the key with `_` and each capital written as `-` and a small letter: `rush_order` and `rushOrder` are `--rush-order`. The value is written back under the key as the coder reads it.
-- A boolean parameter is a flag: given, it is `true`; absent, it is `false` when required and left out when optional. An array parameter is an option given once per element, absent as an empty array when required. Every other parameter is an option with one value: a string as written, an integer or number by its text, and an object, a dictionary, an array inside it or any value as JSON text. A required option that argv does not give fails validation, naming the option.
-- Parsing gives a `Command.Invocation`, and `run()` runs the operation once. Its output is the output's coder's compact JSON text; an operation with no output writes the empty text. A failure of the operation is `Command.Error.exit(code: 1, message:)` with its text, and an input that its coder refuses fails validation when it runs.
-- No help text is derived. A subcommand's abstract is a `Command.Description` the product gives, for an operation or a child, under a list of child names or under every path. Help for an operation lists its options, with the required ones outside brackets.
-- Limits: no positional is derived, because no data says a parameter is unlabelled; an input whose shape is not an object takes no options; an interface with an operation whose output has no JSON value, such as a stream, gives no subcommands; `Command.main(of:name:descriptions:arguments:)` exits as `Command.main(_:initial:arguments:)` does, and help for a child's operation is titled with the child's names, not the command's name.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/command", branch: "main")`
+- `.product(name: "Command", package: "command")`
+- `.product(name: "Command Interface", package: "command")`
+
+## Products
+
+- `Command` (library)
+- `Command Interface` (library)
+
+## Traits
+
+- `Interface`
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### Command
+
+- `Command` (enum)
+- `Command.Builder` (enum)
+- `Command.Configuration` (struct)
+- `Command.Diagnostic` (enum)
+- `Command.Diagnostic.Suggestion` (enum)
+- `Command.Error` (enum)
+- `Command.Exit` (struct)
+- `Command.Flag` (struct)
+- `Command.Flag.BoundRoot` (typealias)
+- `Command.Flag.Count` (struct)
+- `Command.Flag.Enumerable` (struct)
+- `Command.Flag.Enumerable.Root` (typealias)
+- `Command.Flag.Inverted` (struct)
+- `Command.Flag.Inverted.Inversion` (enum)
+- `Command.Group` (struct)
+- `Command.Help` (struct)
+- `Command.Help.Body` (typealias)
+- `Command.Help.Buffer` (typealias)
+- `Command.Help.Failure` (typealias)
+- `Command.Help.Output` (typealias)
+- `Command.Help.Visitor` (struct)
+- `Command.Help.Visitor.Failure` (typealias)
+- `Command.Help.Visitor.Root` (typealias)
+- `Command.Option` (struct)
+- `Command.Option.Many` (struct)
+- `Command.Positional` (struct)
+- `Command.Positional.Many` (struct)
+- `Command.Protocol` (protocol)
+- `Command.Schema` (enum)
+- `Command.Schema.Definition` (struct)
+- `Command.Schema.Node` (protocol)
+- `Command.Schema.Parser` (struct)
+- `Command.Schema.Parser.Failure` (typealias)
+- `Command.Schema.Visitor` (protocol)
+- `Command.Subcommand` (enum)
+- `Command.Subcommand.Binding` (protocol)
+- `Command.Subcommand.Case` (struct)
+- `Command.Subcommand.Group` (struct)
+- `Command.Subcommand.Group.Builder` (enum)
+- `Command.Tokenizer` (struct)
+
+### Command_Interface
+
+- `Command.Description` (struct)
+- `Command.Invocation` (struct)
+- `Command.Members` (protocol)
+- `Command.Operations` (protocol)
+- `Command.Parameter` (enum)
+- `Command.Subcommand.Derived` (struct)
+- `Command.Values` (struct)
