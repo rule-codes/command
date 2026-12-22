@@ -37,7 +37,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Command.Builder` (enum)
 - `Command.Configuration` (struct)
 - `Command.Diagnostic` (enum)
-- `Command.Diagnostic.Suggestion` (enum)
 - `Command.Error` (enum)
 - `Command.Exit` (struct)
 - `Command.Flag` (struct)

@@ -1,6 +1,7 @@
 internal import Environment
 internal import Index
 internal import Ordinal
+internal import Standard_Library_Extensions
 internal import Tagged
 internal import Text
 
@@ -607,10 +608,7 @@ extension Command.Schema.Parser {
             throw .versionRequested(version: rootVersion)
         }
 
-        let suggestion = Command.Diagnostic.Suggestion.closest(
-            to: name,
-            among: declaredLongOptionNames()
-        )
+        let suggestion = self.suggestion(forLongOption: name)
         throw .unknownLongOption(
             name: "--\(name)",
             position: position(from: token),
@@ -853,10 +851,7 @@ extension Command.Schema.Parser {
 
             if !endOfOptions, element.hasPrefix("--") {
                 let name = String(element.dropFirst(2).prefix { $0 != "=" })
-                let suggestion = Command.Diagnostic.Suggestion.closest(
-                    to: name,
-                    among: declaredLongOptionNames()
-                )
+                let suggestion = self.suggestion(forLongOption: name)
                 throw .unknownLongOption(
                     name: "--\(name)",
                     position: .init(
@@ -883,14 +878,9 @@ extension Command.Schema.Parser {
             guard
                 let binding = bindingsByName[subcommandName]
             else {
-                var candidates: [String] = []
-                for binding in group.bindings {
-                    candidates.append(binding.name)
-                    candidates.append(contentsOf: binding.aliases)
-                }
-                let suggestion = Command.Diagnostic.Suggestion.closest(
-                    to: subcommandName,
-                    among: candidates
+                let suggestion = self.suggestion(
+                    forSubcommand: subcommandName,
+                    in: group
                 )
                 throw .unknownSubcommand(
                     name: subcommandName,
@@ -967,5 +957,29 @@ extension Command.Schema.Parser {
             }
         }
         return nil
+    }
+}
+
+extension Command.Schema.Parser {
+
+    internal func suggestion(forLongOption name: String) -> String? {
+        closest(to: name, among: declaredLongOptionNames())
+    }
+
+    internal func suggestion(
+        forSubcommand name: String,
+        in group: Entry.Subcommand
+    ) -> String? {
+        closest(to: name, among: group.bindings.flatMap { [$0.name] + $0.aliases })
+    }
+
+    private func closest(to name: String, among declared: [String]) -> String? {
+        let threshold = Swift.max(2, name.count / 3)
+        return
+            declared.lazy
+            .map { (name: $0, distance: name.distance(levenshtein: $0)) }
+            .filter { $0.distance <= threshold }
+            .min { $0.distance < $1.distance }?
+            .name
     }
 }

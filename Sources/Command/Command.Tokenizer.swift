@@ -18,6 +18,7 @@ extension Command.Tokenizer {
 
     public func tokenize(_ argv: [String]) throws(Command.Error) -> [Argument.Token] {
         var tokens: [Argument.Token] = []
+        tokens.reserveCapacity(argv.count)
         var byteOffset: Swift.Int = 0
         var afterEndOfOptions = false
 
@@ -60,6 +61,11 @@ extension Command.Tokenizer {
                     let name = Swift.String(afterDoubleDash)
                     tokens.append(.init(kind: .long(name), range: elementRange))
                 }
+                continue
+            }
+
+            guard element.hasPrefix("-") else {
+                tokens.append(.init(kind: .positional(element), range: elementRange))
                 continue
             }
 

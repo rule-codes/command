@@ -222,6 +222,20 @@ struct `Choice Tests` {
     }
 
     @Test
+    func `the nearest of several close names is suggested`() {
+        do throws(Command.Error) {
+            _ = try Command.parse(Choosing.self, from: ["--thirst", "x"], initial: .init())
+            Issue.record("expected a refusal")
+        } catch {
+            guard case .unknownLongOption(_, _, let suggestion) = error else {
+                Issue.record("got \(error)")
+                return
+            }
+            #expect(suggestion == "first" || suggestion == "third")
+        }
+    }
+
+    @Test
     func `an exit without a message says nothing`() {
         #expect(Command.Diagnostic.message(for: .exit(code: 3)).isEmpty)
     }
