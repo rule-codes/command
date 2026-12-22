@@ -48,11 +48,18 @@
             discussion: String = "",
             into buffer: inout String
         ) {
-            buffer += "USAGE: \(name) <subcommand>\n"
-            if !discussion.isEmpty {
-                buffer += "\n\(discussion)\n"
+            buffer += "USAGE: "
+            buffer += name
+            buffer += " <subcommand>\n"
+            Command.Values.paragraph(discussion, into: &buffer)
+            buffer += "\nSUBCOMMANDS:\n"
+            var width = 0
+            for subcommand in subcommands where subcommand.visibility == .visible {
+                width = Swift.max(width, subcommand.name.count)
             }
-            list(group(subcommands), into: &buffer)
+            for subcommand in subcommands where subcommand.visibility == .visible {
+                row(subcommand.name, subcommand.help.abstract, width: width, into: &buffer)
+            }
         }
 
         static func group(_ subcommands: [Self]) -> Command.Subcommand.Group<Root> {
@@ -65,16 +72,23 @@
 
         static func list(_ group: Command.Subcommand.Group<Root>, into buffer: inout String) {
             buffer += "\nSUBCOMMANDS:\n"
-            let visible = group.bindings.filter { $0.visibility == .visible }
-            let width = visible.lazy.map(\.name.count).max() ?? 0
-            for subcommand in visible {
-                let abstract = subcommand.help.abstract
-                buffer += "  \(subcommand.name)"
-                if !abstract.isEmpty {
-                    buffer += String(repeating: " ", count: width - subcommand.name.count + 2) + abstract
-                }
-                buffer += "\n"
+            var width = 0
+            for subcommand in group.bindings where subcommand.visibility == .visible {
+                width = Swift.max(width, subcommand.name.count)
             }
+            for subcommand in group.bindings where subcommand.visibility == .visible {
+                row(subcommand.name, subcommand.help.abstract, width: width, into: &buffer)
+            }
+        }
+
+        static func row(_ name: String, _ abstract: String, width: Int, into buffer: inout String) {
+            buffer += "  "
+            buffer += name
+            if !abstract.isEmpty {
+                for _ in 0..<(width - name.count + 2) { buffer += " " }
+                buffer += abstract
+            }
+            buffer += "\n"
         }
     }
 #endif
