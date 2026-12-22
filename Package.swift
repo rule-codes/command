@@ -40,6 +40,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -55,6 +56,7 @@ let package = Package(
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Process", package: "process"),
                 .product(name: "ISO 9899", package: "iso-9899"),
+                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
             ]
         ),
         .target(

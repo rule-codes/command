@@ -77,9 +77,9 @@ extension `Command Tests` {
     }
 }
 
-enum `Command.Diagnostic.Suggestion Tests` {}
+enum `Command.Schema.Parser Suggestion Tests` {}
 
-extension `Command.Diagnostic.Suggestion Tests` {
+extension `Command.Schema.Parser Suggestion Tests` {
     @Suite
     struct Test {
 
