@@ -1,7 +1,6 @@
 internal import Environment
 internal import Index
 internal import Ordinal
-internal import Standard_Library_Extensions
 internal import Tagged
 internal import Text
 

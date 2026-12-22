@@ -27,6 +27,7 @@ let package = Package(
             branch: "main",
             traits: ["Diagnostic", "Tagged", "Finite", "Text", "Index"]
         ),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
         .package(url: "https://github.com/rule-codes/text", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
@@ -40,13 +41,13 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
-        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
             name: "Command",
             dependencies: [
                 .product(name: "Argument", package: "argument"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Text", package: "text"),
                 .product(name: "Ordinal", package: "ordinal"),
@@ -56,7 +57,6 @@ let package = Package(
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Process", package: "process"),
                 .product(name: "ISO 9899", package: "iso-9899"),
-                .product(name: "Standard Library Extensions", package: "standard-library-extensions"),
             ]
         ),
         .target(

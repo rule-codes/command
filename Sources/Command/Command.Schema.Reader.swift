@@ -1,8 +1,8 @@
 package import Argument
+internal import Cardinal
 internal import Environment
 internal import Index
 internal import Ordinal
-internal import Standard_Library_Extensions
 internal import Tagged
 internal import Text
 
@@ -213,7 +213,7 @@ extension Command.Schema.Reader {
     }
 
     static func closest(to name: String, among declared: [String]) -> String? {
-        let threshold = Swift.max(2, name.count / 3)
+        let threshold = Cardinal(Swift.UInt(Swift.max(2, name.count / 3)))
         return
             declared.lazy
             .map { (name: $0, distance: name.distance(levenshtein: $0)) }
