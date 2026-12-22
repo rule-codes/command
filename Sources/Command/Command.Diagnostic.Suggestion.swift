@@ -27,32 +27,34 @@ extension Command.Diagnostic.Suggestion {
 
     @usableFromInline
     internal static func levenshtein(_ lhs: String, _ rhs: String) -> Int {
-        let lhsChars = Array(lhs)
-        let rhsChars = Array(rhs)
-        let m = lhsChars.count
-        let n = rhsChars.count
-        if m == 0 { return n }
-        if n == 0 { return m }
+        let lhsCount = lhs.count
+        let rhsCount = rhs.count
+        if lhsCount == 0 { return rhsCount }
+        if rhsCount == 0 { return lhsCount }
 
-        let (shortChars, longChars) = m <= n ? (lhsChars, rhsChars) : (rhsChars, lhsChars)
-        let shortCount = shortChars.count
-        let longCount = longChars.count
+        let (short, long) = lhsCount <= rhsCount ? (lhs, rhs) : (rhs, lhs)
+        let shortCount = Swift.min(lhsCount, rhsCount)
 
-        var previous = Array(0...shortCount)
-        var current = Array(repeating: 0, count: shortCount + 1)
-
-        for i in (1...longCount) {
-            current[0] = i
-            for j in (1...shortCount) {
-                let cost = longChars[i - 1] == shortChars[j - 1] ? 0 : 1
-                let deletion = previous[j] + 1
-                let insertion = current[j - 1] + 1
-                let substitution = previous[j - 1] + cost
-                current[j] = Swift.min(deletion, Swift.min(insertion, substitution))
+        return withTemporaryAllocation(of: Int.self, capacity: shortCount + 1) { (row: inout OutputSpan<Int>) -> Int in
+            for column in 0...shortCount {
+                row.append(column)
             }
-            Swift.swap(&previous, &current)
+            var cells = row.mutableSpan
+            var rowNumber = 0
+            for longCharacter in long {
+                rowNumber += 1
+                var diagonal = cells[0]
+                cells[0] = rowNumber
+                var column = 0
+                for shortCharacter in short {
+                    column += 1
+                    let above = cells[column]
+                    let substitution = diagonal + (longCharacter == shortCharacter ? 0 : 1)
+                    cells[column] = Swift.min(above + 1, Swift.min(cells[column - 1] + 1, substitution))
+                    diagonal = above
+                }
+            }
+            return cells[shortCount]
         }
-
-        return previous[shortCount]
     }
 }
