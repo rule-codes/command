@@ -11,16 +11,16 @@ import Testing
     import WinSDK
 #endif
 
-private enum HelperProcess {}
+enum HelperProcess {}
 
 extension HelperProcess {
 
     static let helperName = "command-runner-helper"
 
     #if os(Windows)
-        static let helperFileNames = ["\(helperName).exe", helperName]
+        static func fileNames(_ name: Swift.String) -> [Swift.String] { ["\(name).exe", name] }
     #else
-        static let helperFileNames = [helperName]
+        static func fileNames(_ name: Swift.String) -> [Swift.String] { [name] }
     #endif
 
     #if os(Windows)
@@ -100,17 +100,17 @@ extension HelperProcess {
         #endif
     }
 
-    static func helperPath() -> Swift.String? {
-        if let candidate = environmentValue(helperOverride), isExecutable(candidate) {
+    static func helperPath(_ helper: Swift.String = helperName) -> Swift.String? {
+        if helper == helperName, let candidate = environmentValue(helperOverride), isExecutable(candidate) {
             return candidate
         }
-        for candidate in searchedCandidates() where isExecutable(candidate) {
+        for candidate in searchedCandidates(helper) where isExecutable(candidate) {
             return candidate
         }
         return nil
     }
 
-    static func searchedCandidates() -> [Swift.String] {
+    static func searchedCandidates(_ helper: Swift.String = helperName) -> [Swift.String] {
         guard let executable = runningImagePath(),
             let separator = executable.lastIndex(of: pathSeparator)
         else { return [] }
@@ -118,7 +118,7 @@ extension HelperProcess {
         var candidates: [Swift.String] = []
 
         for _ in 0..<5 {
-            for name in helperFileNames {
+            for name in fileNames(helper) {
                 candidates.append("\(directory)\(pathSeparator)\(name)")
             }
             guard let sep = directory.lastIndex(of: pathSeparator), sep != directory.startIndex
@@ -128,11 +128,16 @@ extension HelperProcess {
         return candidates
     }
 
-    static func run(_ arguments: [Swift.String]) -> Process.Output? {
-        guard let path = helperPath() else { return nil }
+    static func run(
+        _ arguments: [Swift.String],
+        helper: Swift.String = helperName,
+        environment: [Swift.String: Swift.String]? = nil
+    ) -> Process.Output? {
+        guard let path = helperPath(helper) else { return nil }
         let configuration = Process.Spawn.Configuration(
             executable: path,
             arguments: arguments,
+            environment: environment,
             stdout: .pipe,
             stderr: .pipe
         )
@@ -158,6 +163,10 @@ extension HelperProcess {
 
     static func stdoutText(_ output: Process.Output) -> Swift.String {
         Swift.String(decoding: output.stdout ?? [], as: UTF8.self)
+    }
+
+    static func stderrText(_ output: Process.Output) -> Swift.String {
+        Swift.String(decoding: output.stderr ?? [], as: UTF8.self)
     }
 }
 
@@ -185,40 +194,41 @@ extension `Command.Main.Redirection Tests` {
         }
 
         @Test
-        func `Unknown-option diagnostic is not discarded when stdout is a pipe`() throws {
+        func `Unknown-option diagnostic is written to standard error`() throws {
             let output = try #require(
                 HelperProcess.run(["--bogusflag"]),
                 "\(HelperProcess.notFoundMessage)"
             )
             #expect(output.status == .exited(code: 64))
-            #expect(HelperProcess.stdoutText(output).contains("--bogusflag"))
+            #expect(HelperProcess.stderrText(output).contains("--bogusflag"))
+            #expect(HelperProcess.stdoutText(output).isEmpty)
         }
 
         @Test
-        func `Missing-argument diagnostic is not discarded when stdout is a pipe`() throws {
+        func `Missing-argument diagnostic is written to standard error`() throws {
             let output = try #require(HelperProcess.run([]), "\(HelperProcess.notFoundMessage)")
             #expect(output.status == .exited(code: 64))
-            #expect(HelperProcess.stdoutText(output).contains("phrase"))
+            #expect(HelperProcess.stderrText(output).contains("phrase"))
+            #expect(HelperProcess.stdoutText(output).isEmpty)
         }
 
         @Test
         func `Command.Error.exit thrown from run keeps its exit code and message`() throws {
             let output = try #require(HelperProcess.run(["exit-3"]), "\(HelperProcess.notFoundMessage)")
             #expect(output.status == .exited(code: 3))
-            let text = HelperProcess.stdoutText(output)
-            #expect(text.contains("HELPER-EXIT-3"))
-            #expect(!text.contains("HELPER-BEGIN"))
+            #expect(HelperProcess.stderrText(output).contains("HELPER-EXIT-3"))
+            #expect(HelperProcess.stdoutText(output).isEmpty)
         }
 
         @Test
         func `Command.Error thrown from run exits with its diagnostic exit code`() throws {
             let output = try #require(HelperProcess.run(["invalid"]), "\(HelperProcess.notFoundMessage)")
             #expect(output.status == .exited(code: 64))
-            #expect(HelperProcess.stdoutText(output).contains("Error: HELPER-INVALID"))
+            #expect(HelperProcess.stderrText(output).contains("Error: HELPER-INVALID"))
         }
 
         @Test
-        func `Every exit path writes a non-empty stdout when redirected`() throws {
+        func `Every exit path writes something when both streams are redirected`() throws {
 
             for arguments in [["hello"], ["--help"], ["--bogusflag"], []] {
                 let output = try #require(
@@ -226,8 +236,8 @@ extension `Command.Main.Redirection Tests` {
                     "argv \(arguments): \(HelperProcess.notFoundMessage)"
                 )
                 #expect(
-                    !(output.stdout ?? []).isEmpty,
-                    "argv \(arguments) wrote zero bytes to a piped stdout"
+                    !(output.stdout ?? []).isEmpty || !(output.stderr ?? []).isEmpty,
+                    "argv \(arguments) wrote zero bytes to its pipes"
                 )
             }
         }

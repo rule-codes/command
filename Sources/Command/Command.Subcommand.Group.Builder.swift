@@ -15,6 +15,12 @@ extension Command.Subcommand.Group {
             .init(binding)
         }
 
+        public static func buildExpression(
+            _ group: Command.Subcommand.Group<Root>
+        ) -> Command.Subcommand.Group<Root> {
+            group
+        }
+
         public static func buildEither(
             first: Command.Subcommand.Group<Root>
         ) -> Command.Subcommand.Group<Root> {

@@ -37,6 +37,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/process", branch: "main"),
         .package(url: "https://github.com/rule-codes/finite", branch: "main"),
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Operation"]),
+        .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
     ],
@@ -53,6 +54,7 @@ let package = Package(
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Process", package: "process"),
+                .product(name: "ISO 9899", package: "iso-9899"),
             ]
         ),
         .target(
@@ -95,6 +97,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Command"),
                 .target(name: "Command Interface"),
+                .product(name: "Environment", package: "environment", condition: .when(traits: ["Interface"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["Interface"])),
                 .product(name: "JSON Macros", package: "json", condition: .when(traits: ["Interface"])),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),

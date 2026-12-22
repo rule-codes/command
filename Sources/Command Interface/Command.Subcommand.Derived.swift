@@ -42,10 +42,32 @@
     }
 
     extension Command.Subcommand.Derived {
-        public static func render(_ subcommands: [Self], titled name: String, into buffer: inout String) {
-            buffer += "USAGE: \(name) <subcommand>\n\nSUBCOMMANDS:\n"
-            let width = subcommands.lazy.map(\.name.count).max() ?? 0
-            for subcommand in subcommands {
+        public static func render(
+            _ subcommands: [Self],
+            titled name: String,
+            discussion: String = "",
+            into buffer: inout String
+        ) {
+            buffer += "USAGE: \(name) <subcommand>\n"
+            if !discussion.isEmpty {
+                buffer += "\n\(discussion)\n"
+            }
+            list(group(subcommands), into: &buffer)
+        }
+
+        static func group(_ subcommands: [Self]) -> Command.Subcommand.Group<Root> {
+            Command.Subcommand.Group<Root> {
+                for subcommand in subcommands {
+                    subcommand
+                }
+            }
+        }
+
+        static func list(_ group: Command.Subcommand.Group<Root>, into buffer: inout String) {
+            buffer += "\nSUBCOMMANDS:\n"
+            let visible = group.bindings.filter { $0.visibility == .visible }
+            let width = visible.lazy.map(\.name.count).max() ?? 0
+            for subcommand in visible {
                 let abstract = subcommand.help.abstract
                 buffer += "  \(subcommand.name)"
                 if !abstract.isEmpty {

@@ -1,5 +1,6 @@
 public import Argument
 internal import Environment
+private import ISO_9899
 import Process
 
 public enum Command {}
@@ -46,13 +47,9 @@ extension Command {
                 try await root.run()
             } catch {
                 if let commandError = error as? Command.Error {
-                    let message = Self.Diagnostic.message(for: commandError)
-                    if !message.isEmpty {
-                        print(message)
-                    }
-                    Process.Exit.normal(Self.Diagnostic.exit(for: commandError).code)
+                    Self.exit(after: commandError)
                 }
-                print("Error: \(Swift.String(describing: error))")
+                Self.write(error: "Error: \(Swift.String(describing: error))")
                 Process.Exit.normal(1)
             }
             Process.Exit.normal(0)
@@ -62,11 +59,32 @@ extension Command {
                 var helpText = ""
                 Self.Help<C>().serialize(C.schema, into: &helpText)
                 print(helpText, terminator: "")
-            } else {
-                print(Self.Diagnostic.message(for: error))
+                Process.Exit.normal(Self.Diagnostic.exit(for: error).code)
             }
-            Process.Exit.normal(Self.Diagnostic.exit(for: error).code)
+            Self.exit(after: error)
         }
+    }
+}
+
+extension Command {
+
+    public static func write(error text: Swift.String) {
+        (text + "\n").withCString { pointer in
+            _ = unsafe ISO.`9899`.Stdio.put(pointer, to: .error)
+        }
+    }
+
+    package static func exit(after error: Command.Error) -> Never {
+        let exit = Command.Diagnostic.exit(for: error)
+        let message = Command.Diagnostic.message(for: error)
+        if !message.isEmpty {
+            if exit == .success {
+                print(message)
+            } else {
+                write(error: message)
+            }
+        }
+        Process.Exit.normal(exit.code)
     }
 }
 
