@@ -59,12 +59,12 @@ let package = Package(
             name: "Command Interface",
             dependencies: [
                 .target(name: "Command"),
-                .product(name: "Argument", package: "argument"),
-                .product(name: "JSON", package: "json"),
-                .product(name: "JSON Operation", package: "json"),
-                .product(name: "Interface", package: "interface"),
-                .product(name: "Operation", package: "operation"),
-                .product(name: "Process", package: "process"),
+                .product(name: "Argument", package: "argument", condition: .when(traits: ["Interface"])),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["Interface"])),
+                .product(name: "JSON Operation", package: "json", condition: .when(traits: ["Interface"])),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
+                .product(name: "Operation", package: "operation", condition: .when(traits: ["Interface"])),
+                .product(name: "Process", package: "process", condition: .when(traits: ["Interface"])),
             ]
         ),
         .executableTarget(
@@ -95,9 +95,9 @@ let package = Package(
             dependencies: [
                 .target(name: "Command"),
                 .target(name: "Command Interface"),
-                .product(name: "JSON", package: "json"),
-                .product(name: "JSON Macros", package: "json"),
-                .product(name: "Interface", package: "interface"),
+                .product(name: "JSON", package: "json", condition: .when(traits: ["Interface"])),
+                .product(name: "JSON Macros", package: "json", condition: .when(traits: ["Interface"])),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
             ]
         ),
     ],
