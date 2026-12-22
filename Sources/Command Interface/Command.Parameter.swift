@@ -74,15 +74,6 @@
             }
         }
 
-        public static func usage(of member: JSON.Shape.Member) -> String {
-            let name = "--\(name(of: member.key))"
-            switch Self(member.shape) {
-            case .flag: return name
-            case .list(let element): return "\(name) <\(placeholder(of: element))> ..."
-            case .option: return "\(name) <\(placeholder(of: member.shape))>"
-            }
-        }
-
         public static func value(_ text: String, as shape: JSON.Shape) throws(Command.Error) -> JSON {
             switch shape {
             case .string:
