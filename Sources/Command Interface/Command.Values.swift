@@ -59,6 +59,14 @@
         }
 
         public func json(_ members: [JSON.Shape.Member]) throws(Command.Error) -> JSON {
+            for member in members
+            where member.isRequired && Command.Parameter(member.shape) == .option && self[option: member.key] == nil {
+                var reason = "Missing required option '--"
+                reason.reserveCapacity(reason.utf8.count + 2 * member.key.utf8.count + 2)
+                Command.Parameter.write(name: member.key, into: &reason)
+                reason += "'."
+                throw .validationFailed(reason: reason)
+            }
             var pairs: [(String, JSON)] = []
             pairs.reserveCapacity(members.count)
             for member in members {
@@ -79,8 +87,6 @@
                 case .option:
                     if let value = self[option: member.key] {
                         pairs.append((member.key, value))
-                    } else if member.isRequired {
-                        throw .validationFailed(reason: "Missing required option '--\(Command.Parameter.name(of: member.key))'.")
                     }
                 }
             }
@@ -160,41 +166,96 @@
             }
         }
 
-        static func usage(_ member: JSON.Shape.Member, _ field: Command.Field) -> String {
-            var usage = Command.Parameter.usage(of: member)
-            let parameter = Command.Parameter(member.shape)
-            if field.isArgument {
-                usage = "<\(field.placeholder ?? Command.Parameter.name(of: member.key))>"
-                if case .list = parameter { usage += " ..." }
-            } else if let placeholder = field.placeholder {
-                let ending = if case .list = parameter { "> ..." } else { ">" }
-                usage = "--\(Command.Parameter.name(of: member.key)) <\(placeholder)\(ending)"
+        static func write(usage member: JSON.Shape.Member, _ field: Command.Field, into buffer: inout String) {
+            var shape = member.shape
+            var isList = false
+            if case .list(let element) = Command.Parameter(member.shape) {
+                shape = element
+                isList = true
             }
-            return usage
+            if field.isArgument {
+                buffer += "<"
+                if let placeholder = field.placeholder {
+                    buffer += placeholder
+                } else {
+                    Command.Parameter.write(name: member.key, into: &buffer)
+                }
+                buffer += isList ? "> ..." : ">"
+            } else if let placeholder = field.placeholder {
+                buffer += "--"
+                Command.Parameter.write(name: member.key, into: &buffer)
+                buffer += " <"
+                buffer += placeholder
+                buffer += isList ? "> ..." : ">"
+            } else {
+                buffer += "--"
+                Command.Parameter.write(name: member.key, into: &buffer)
+                if Command.Parameter(member.shape) != .flag {
+                    buffer += " <"
+                    Command.Parameter.write(placeholder: shape, into: &buffer)
+                    buffer += isList ? "> ..." : ">"
+                }
+            }
         }
 
-        static func usage(_ members: [JSON.Shape.Member], _ fields: [Command.Field]) -> String {
-            let declared = members.map { ($0, field(for: $0, in: fields)) }
-            let ordered = declared.filter { !$0.1.isArgument } + declared.filter { $0.1.isArgument }
-            return ordered.map { member, field in
-                member.isRequired ? " \(usage(member, field))" : " [\(usage(member, field))]"
-            }.joined()
+        static func write(usage members: [JSON.Shape.Member], _ fields: [Command.Field], into buffer: inout String) {
+            write(usage: members, fields, isArgument: false, into: &buffer)
+            write(usage: members, fields, isArgument: true, into: &buffer)
+        }
+
+        static func write(
+            usage members: [JSON.Shape.Member],
+            _ fields: [Command.Field],
+            isArgument: Bool,
+            into buffer: inout String
+        ) {
+            for member in members {
+                let declared = field(for: member, in: fields)
+                guard declared.isArgument == isArgument else { continue }
+                buffer += member.isRequired ? " " : " ["
+                write(usage: member, declared, into: &buffer)
+                if !member.isRequired { buffer += "]" }
+            }
         }
 
         static func sections(_ members: [JSON.Shape.Member], _ fields: [Command.Field], into buffer: inout String) {
-            let declared = members.map { ($0, field(for: $0, in: fields)) }
-            for (title, isArgument) in [("ARGUMENTS", true), ("OPTIONS", false)] {
-                let rows = declared.filter { $0.1.isArgument == isArgument }
-                guard !rows.isEmpty else { continue }
-                buffer += "\n\(title):\n"
-                for (member, field) in rows {
-                    buffer += "  \(usage(member, field))"
-                    if !field.help.isEmpty { buffer += "  \(field.help)" }
-                    if !field.environment.isEmpty {
-                        buffer += " [env: \(field.environment.map(\.underlying).joined(separator: ", "))]"
-                    }
+            section("ARGUMENTS", members, fields, isArgument: true, into: &buffer)
+            section("OPTIONS", members, fields, isArgument: false, into: &buffer)
+        }
+
+        static func section(
+            _ title: String,
+            _ members: [JSON.Shape.Member],
+            _ fields: [Command.Field],
+            isArgument: Bool,
+            into buffer: inout String
+        ) {
+            var isTitled = false
+            for member in members {
+                let declared = field(for: member, in: fields)
+                guard declared.isArgument == isArgument else { continue }
+                if !isTitled {
                     buffer += "\n"
+                    buffer += title
+                    buffer += ":\n"
+                    isTitled = true
                 }
+                buffer += "  "
+                write(usage: member, declared, into: &buffer)
+                if !declared.help.isEmpty {
+                    buffer += "  "
+                    buffer += declared.help
+                }
+                if !declared.environment.isEmpty {
+                    var separator = " [env: "
+                    for variable in declared.environment {
+                        buffer += separator
+                        buffer += variable.underlying
+                        separator = ", "
+                    }
+                    buffer += "]"
+                }
+                buffer += "\n"
             }
         }
 
@@ -206,11 +267,20 @@
             discussion: String = "",
             into buffer: inout String
         ) {
-            buffer += "USAGE: \(name)\(usage(members, fields))\n"
-            for text in [abstract, discussion] where !text.isEmpty {
-                buffer += "\n\(text)\n"
-            }
+            buffer += "USAGE: "
+            buffer += name
+            write(usage: members, fields, into: &buffer)
+            buffer += "\n"
+            paragraph(abstract, into: &buffer)
+            paragraph(discussion, into: &buffer)
             sections(members, fields, into: &buffer)
+        }
+
+        static func paragraph(_ text: String, into buffer: inout String) {
+            guard !text.isEmpty else { return }
+            buffer += "\n"
+            buffer += text
+            buffer += "\n"
         }
     }
 #endif

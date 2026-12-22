@@ -27,17 +27,21 @@
 
         public static func name(of key: String) -> String {
             var name = ""
+            write(name: key, into: &name)
+            return name
+        }
+
+        static func write(name key: String, into buffer: inout String) {
             for character in key {
                 if character == "_" {
-                    name.append("-")
+                    buffer.append("-")
                 } else if character.isUppercase {
-                    name.append("-")
-                    name += character.lowercased()
+                    buffer.append("-")
+                    buffer += character.lowercased()
                 } else {
-                    name.append(character)
+                    buffer.append(character)
                 }
             }
-            return name
         }
 
         public static func placeholder(of shape: JSON.Shape) -> String {
@@ -49,6 +53,24 @@
             case .number: "number"
             case .optional(let wrapped): placeholder(of: wrapped)
             case .any, .array, .dictionary, .object: "json"
+            }
+        }
+
+        static func write(placeholder shape: JSON.Shape, into buffer: inout String) {
+            switch shape {
+            case .choice(let values):
+                var separator = ""
+                for value in values {
+                    buffer += separator
+                    buffer += value
+                    separator = "|"
+                }
+
+            case .optional(let wrapped):
+                write(placeholder: wrapped, into: &buffer)
+
+            case .string, .boolean, .integer, .number, .any, .array, .dictionary, .object:
+                buffer += placeholder(of: shape)
             }
         }
 
