@@ -89,6 +89,21 @@
             Root.Structure.Operations: Command.Operations,
             Root.Structure.Members: Command.Members
         {
+            if let shell = Command.requested(by: argv) {
+                let derived = subcommands(
+                    at: { () throws(Command.Error) in try root(.object([])) },
+                    descriptions: descriptions,
+                    failure: failure
+                )
+                let script = Command.Completion.Node(
+                    name: name,
+                    members: members,
+                    fields: fields,
+                    subcommands: derived.map { $0.completion() }
+                        + beside.bindings.filter { $0.visibility == .visible }.map { $0.completion() }
+                ).script(for: shell)
+                return Self { String(script.dropLast()) }
+            }
             let boundary = Command.Values.boundary(argv, members: members)
             var values: Command.Values?
             do throws(Command.Error) {
@@ -105,15 +120,6 @@
             let group = Command.Subcommand.Group<Self> {
                 Command.Subcommand.Derived.group(derived)
                 beside
-            }
-            if let shell = Command.requested(by: argv) {
-                let script = Command.Completion.Node(
-                    name: name,
-                    members: members,
-                    fields: fields,
-                    subcommands: group.bindings.filter { $0.visibility == .visible }.map { $0.completion() }
-                ).script(for: shell)
-                return Self { String(script.dropLast()) }
             }
             do throws(Command.Error) {
                 guard values != nil else { throw .helpRequested }
