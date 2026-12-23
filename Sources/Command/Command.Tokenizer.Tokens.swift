@@ -1,5 +1,5 @@
 package import Argument
-internal import IEEE_1003
+internal import ISO_9945_Utility_Syntax
 internal import Ordinal
 internal import Tagged
 internal import Text
@@ -63,9 +63,9 @@ extension Command.Tokenizer.Tokens {
         }
 
         var single = [element]
-        let parts: [IEEE.`1003`.UtilitySyntax.Token]
-        do throws(IEEE.`1003`.UtilitySyntax.Error) {
-            parts = try IEEE.`1003`.UtilitySyntax.Tokenizer().parse(&single)
+        let parts: [ISO.`9945`.UtilitySyntax.Token]
+        do throws(ISO.`9945`.UtilitySyntax.Error) {
+            parts = try ISO.`9945`.UtilitySyntax.Tokenizer().parse(&single)
         } catch {
             throw .tokenizer(reason: "\(error)", argvIndex: argvIndex)
         }

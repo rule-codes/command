@@ -1,5 +1,5 @@
 public import Argument
-public import IEEE_1003
+public import ISO_9945_Utility_Syntax
 
 extension Command {
 
@@ -30,7 +30,7 @@ extension Command.Tokenizer {
 
     @inlinable
     package static func map(
-        l2Kind: IEEE.`1003`.UtilitySyntax.Token.Kind
+        l2Kind: ISO.`9945`.UtilitySyntax.Token.Kind
     ) -> Argument.Token.Kind {
         switch l2Kind {
         case .shortFlag(let character):
