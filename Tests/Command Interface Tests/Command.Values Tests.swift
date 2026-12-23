@@ -84,6 +84,11 @@
         }
 
         @Test
+        func `Values of an interface have no version to print`() {
+            #expect(Self.message(["a", "--version"])?.contains("--version") == true)
+        }
+
+        @Test
         func `Two lists without a name are refused`() {
             #expect(throws: Command.Error.self) {
                 try Command.Values.parse([], members: Self.members, fields: Self.fields + [Command.Field("tags", isArgument: true)])

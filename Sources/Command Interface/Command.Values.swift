@@ -21,18 +21,15 @@
 
     extension Command.Values {
         public subscript(option key: String) -> JSON? {
-            get { options[key] }
-            set { options[key] = newValue }
+            options[key]
         }
 
         public subscript(list key: String) -> [JSON] {
-            get { lists[key] ?? [] }
-            set { lists[key] = newValue }
+            lists[key] ?? []
         }
 
         public subscript(flag key: String) -> Bool {
-            get { flags[key] ?? false }
-            set { flags[key] = newValue }
+            flags[key] ?? false
         }
     }
 
@@ -219,4 +216,6 @@
             buffer += "\n"
         }
     }
+
+    extension Command.Values: Swift.Hashable {}
 #endif

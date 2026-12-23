@@ -26,4 +26,7 @@
             }
         }
     }
+
+    extension Command.Field: Swift.Equatable {}
+    extension Command.Field: Swift.Hashable {}
 #endif

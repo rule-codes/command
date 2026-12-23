@@ -107,4 +107,6 @@
             }
         }
     }
+
+    extension Command.Parameter: Swift.Hashable {}
 #endif

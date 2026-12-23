@@ -44,6 +44,16 @@ struct `Command.Schema.Definition Tests` {
         #expect(definition.nodes.first is Command.Positional<TestRoot, String>)
     }
 
+    @Test
+    func `Builder takes the nodes a loop declares`() {
+        let definition = Command.Schema.Definition<TestRoot> {
+            for name in ["first", "second"] {
+                Command.Positional(\.phrase, name: name)
+            }
+        }
+        #expect(definition.nodes.count == 2)
+    }
+
     fileprivate struct Fragment: Sendable, Equatable {
         var name: String = ""
     }

@@ -64,22 +64,5 @@ extension Command {
             }
         }
 
-        package init(
-            _ keyPath: any WritableKeyPath<Root, V> & Sendable,
-            name: Argument.Name,
-            placeholder: String,
-            environments: [Argument.Environment.Variable.Name],
-            transform: @escaping @Sendable (String) throws(Command.Error) -> V
-        ) {
-            self.keyPath = keyPath
-            self.declaration = Argument.Option<V>(name: name, placeholder: placeholder, environment: environments)
-            self.parse = { input in
-                do throws(Command.Error) {
-                    return try transform(input)
-                } catch {
-                    return nil
-                }
-            }
-        }
     }
 }
