@@ -11,9 +11,13 @@ import Testing
     import WinSDK
 #endif
 
-enum HelperProcess {}
+enum `Command.Main.Redirection Tests` {}
 
-extension HelperProcess {
+extension `Command.Main.Redirection Tests` {
+    enum Helper {}
+}
+
+extension `Command.Main.Redirection Tests`.Helper {
 
     static let helperName = "command-runner-helper"
 
@@ -170,24 +174,22 @@ extension HelperProcess {
     }
 }
 
-enum `Command.Main.Redirection Tests` {}
-
 extension `Command.Main.Redirection Tests` {
     @Suite
     struct `Command.main redirected-output Tests` {
 
         @Test
         func `Successful run writes its output when stdout is a pipe`() throws {
-            let output = try #require(HelperProcess.run(["hello"]), "\(HelperProcess.notFoundMessage)")
+            let output = try #require(Helper.run(["hello"]), "\(Helper.notFoundMessage)")
             #expect(output.status == .exited(code: 0))
-            #expect(HelperProcess.stdoutText(output).contains("HELPER-BEGIN hello HELPER-END"))
+            #expect(Helper.stdoutText(output).contains("HELPER-BEGIN hello HELPER-END"))
         }
 
         @Test
         func `Help output is not discarded when stdout is a pipe`() throws {
-            let output = try #require(HelperProcess.run(["--help"]), "\(HelperProcess.notFoundMessage)")
+            let output = try #require(Helper.run(["--help"]), "\(Helper.notFoundMessage)")
             #expect(output.status == .exited(code: 0))
-            let text = HelperProcess.stdoutText(output)
+            let text = Helper.stdoutText(output)
             #expect(!text.isEmpty)
             #expect(text.contains("USAGE:"))
             #expect(text.contains("command-runner-helper"))
@@ -196,35 +198,35 @@ extension `Command.Main.Redirection Tests` {
         @Test
         func `Unknown-option diagnostic is written to standard error`() throws {
             let output = try #require(
-                HelperProcess.run(["--bogusflag"]),
-                "\(HelperProcess.notFoundMessage)"
+                Helper.run(["--bogusflag"]),
+                "\(Helper.notFoundMessage)"
             )
             #expect(output.status == .exited(code: 64))
-            #expect(HelperProcess.stderrText(output).contains("--bogusflag"))
-            #expect(HelperProcess.stdoutText(output).isEmpty)
+            #expect(Helper.stderrText(output).contains("--bogusflag"))
+            #expect(Helper.stdoutText(output).isEmpty)
         }
 
         @Test
         func `Missing-argument diagnostic is written to standard error`() throws {
-            let output = try #require(HelperProcess.run([]), "\(HelperProcess.notFoundMessage)")
+            let output = try #require(Helper.run([]), "\(Helper.notFoundMessage)")
             #expect(output.status == .exited(code: 64))
-            #expect(HelperProcess.stderrText(output).contains("phrase"))
-            #expect(HelperProcess.stdoutText(output).isEmpty)
+            #expect(Helper.stderrText(output).contains("phrase"))
+            #expect(Helper.stdoutText(output).isEmpty)
         }
 
         @Test
         func `Command.Error.exit thrown from run keeps its exit code and message`() throws {
-            let output = try #require(HelperProcess.run(["exit-3"]), "\(HelperProcess.notFoundMessage)")
+            let output = try #require(Helper.run(["exit-3"]), "\(Helper.notFoundMessage)")
             #expect(output.status == .exited(code: 3))
-            #expect(HelperProcess.stderrText(output).contains("HELPER-EXIT-3"))
-            #expect(HelperProcess.stdoutText(output).isEmpty)
+            #expect(Helper.stderrText(output).contains("HELPER-EXIT-3"))
+            #expect(Helper.stdoutText(output).isEmpty)
         }
 
         @Test
         func `Command.Error thrown from run exits with its diagnostic exit code`() throws {
-            let output = try #require(HelperProcess.run(["invalid"]), "\(HelperProcess.notFoundMessage)")
+            let output = try #require(Helper.run(["invalid"]), "\(Helper.notFoundMessage)")
             #expect(output.status == .exited(code: 64))
-            #expect(HelperProcess.stderrText(output).contains("Error: HELPER-INVALID"))
+            #expect(Helper.stderrText(output).contains("Error: HELPER-INVALID"))
         }
 
         @Test
@@ -232,8 +234,8 @@ extension `Command.Main.Redirection Tests` {
 
             for arguments in [["hello"], ["--help"], ["--bogusflag"], []] {
                 let output = try #require(
-                    HelperProcess.run(arguments),
-                    "argv \(arguments): \(HelperProcess.notFoundMessage)"
+                    Helper.run(arguments),
+                    "argv \(arguments): \(Helper.notFoundMessage)"
                 )
                 #expect(
                     !(output.stdout ?? []).isEmpty || !(output.stderr ?? []).isEmpty,
