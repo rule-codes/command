@@ -66,7 +66,7 @@
             let fields = description?.fields ?? []
             let output = description?.output ?? .json
             precondition(
-                fields.allSatisfy { field in members.contains { $0.key == field.key } },
+                Set(fields.map(\.key)).isSubset(of: members.map(\.key)),
                 "a field of \(Head.name) is declared that its input does not have"
             )
             return Command.Subcommand.Derived(
