@@ -5,6 +5,7 @@
     import Interface
     import JSON
     import JSON_Macros
+    import Kernel
     import Testing
 
     enum Shelf {
@@ -35,7 +36,7 @@
         }
 
         static func main(_ arguments: [Swift.String], database: Swift.String? = "memory") async -> Never {
-            do {
+            do throws(Kernel.Environment.Error) {
                 if let database {
                     try Environment.write("SHELF_DATABASE", to: database)
                 }
