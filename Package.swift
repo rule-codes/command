@@ -41,6 +41,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
+        .package(url: "https://github.com/rule-codes/kernel", branch: "main"),
     ],
     targets: [
         .target(
@@ -103,6 +104,7 @@ let package = Package(
                 .product(name: "JSON", package: "json", condition: .when(traits: ["Interface"])),
                 .product(name: "JSON Macros", package: "json", condition: .when(traits: ["Interface"])),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
+                .product(name: "Kernel", package: "kernel", condition: .when(traits: ["Interface"])),
             ]
         ),
     ],
