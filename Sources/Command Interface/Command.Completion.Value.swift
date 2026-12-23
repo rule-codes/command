@@ -1,0 +1,19 @@
+#if Interface
+    import Command
+    import JSON
+
+    extension Command.Completion.Value {
+        init(choices shape: JSON.Shape) {
+            switch shape {
+            case .choice(let values):
+                self = .values(values)
+
+            case .optional(let wrapped):
+                self.init(choices: wrapped)
+
+            case .string, .boolean, .integer, .number, .any, .array, .dictionary, .object:
+                self = .none
+            }
+        }
+    }
+#endif

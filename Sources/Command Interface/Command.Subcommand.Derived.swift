@@ -9,18 +9,21 @@
             public let help: Argument.Help
             public let parsing: @Sendable ([String]) throws(Command.Error) -> Root
             public let rendering: @Sendable (inout String, String) -> Void
+            public let completing: (@Sendable () -> Command.Completion.Node)?
 
             @inlinable
             public init(
                 name: String,
                 help: Argument.Help = .init(),
                 parsing: @escaping @Sendable ([String]) throws(Command.Error) -> Root,
-                rendering: @escaping @Sendable (inout String, String) -> Void
+                rendering: @escaping @Sendable (inout String, String) -> Void,
+                completing: (@Sendable () -> Command.Completion.Node)? = nil
             ) {
                 self.name = name
                 self.help = help
                 self.parsing = parsing
                 self.rendering = rendering
+                self.completing = completing
             }
         }
     }
@@ -38,6 +41,10 @@
 
         public func render(into buffer: inout String, titled name: String) {
             rendering(&buffer, name)
+        }
+
+        public func completion() -> Command.Completion.Node {
+            completing?() ?? Command.Completion.Node(name: name, abstract: help.abstract)
         }
     }
 

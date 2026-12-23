@@ -58,6 +58,14 @@
                 },
                 rendering: { buffer, name in
                     Command.Subcommand.Derived.render(subcommands, titled: name, discussion: discussion, into: &buffer)
+                },
+                completing: {
+                    Command.Completion.Node(
+                        name: Head.name,
+                        abstract: description?.text ?? "",
+                        options: [.help],
+                        subcommands: subcommands.map { $0.completion() }
+                    )
                 }
             )
             return [derived] + Tail.subcommands(of: root, below: path, descriptions: descriptions, failure: failure)

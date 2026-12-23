@@ -38,6 +38,11 @@ extension Command {
     ) async -> Never {
         let argv = arguments ?? Self.arguments
 
+        if let script = Self.completion(commandType, from: argv) {
+            print(script, terminator: "")
+            Process.Exit.normal(0)
+        }
+
         do throws(Command.Error) {
             var root = try Self.parse(commandType, from: argv, initial: initial)
             do throws(C.Failure) {
@@ -103,6 +108,35 @@ extension Command {
             return text.split(whereSeparator: \.isWhitespace).map(Swift.String.init)
         } catch {
             return []
+        }
+    }
+}
+
+extension Command {
+
+    public static func completion<C: `Protocol`>(
+        _ type: C.Type,
+        from argv: [Swift.String]
+    ) -> Swift.String? {
+        guard let shell = requested(by: argv) else { return nil }
+        var script = ""
+        Command.Completion.Script<C>(shell).serialize(C.schema, into: &script)
+        return script
+    }
+
+    package static func requested(by argv: [Swift.String]) -> Command.Completion.Shell? {
+        let flag = "--generate-completion-script"
+        switch argv.count {
+        case 1:
+            guard argv[0].hasPrefix(flag + "=") else { return nil }
+            return Command.Completion.Shell(rawValue: Swift.String(argv[0].dropFirst(flag.count + 1)))
+
+        case 2:
+            guard argv[0] == flag else { return nil }
+            return Command.Completion.Shell(rawValue: argv[1])
+
+        default:
+            return nil
         }
     }
 }

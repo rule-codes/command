@@ -10,19 +10,22 @@
             public var placeholder: String?
             public var environment: [Argument.Environment.Variable.Name]
             public var isArgument: Bool
+            public var completion: Command.Completion.Value?
 
             public init(
                 _ key: String,
                 _ help: String = "",
                 placeholder: String? = nil,
                 environment: [Argument.Environment.Variable.Name] = [],
-                isArgument: Bool = false
+                isArgument: Bool = false,
+                completion: Command.Completion.Value? = nil
             ) {
                 self.key = key
                 self.help = help
                 self.placeholder = placeholder
                 self.environment = environment
                 self.isArgument = isArgument
+                self.completion = completion
             }
         }
     }

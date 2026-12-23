@@ -19,4 +19,15 @@ extension Command.Subcommand.Case: Command.Subcommand.Binding {
         Sub.schema.accept(&visitor)
         buffer += visitor.render()
     }
+
+    public func completion() -> Command.Completion.Node {
+        var visitor = Command.Completion.Visitor<Sub>()
+        Sub.schema.accept(&visitor)
+        return visitor.node(
+            configuration: Sub.configuration,
+            name: name,
+            aliases: aliases,
+            abstract: help.abstract
+        )
+    }
 }

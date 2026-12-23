@@ -106,6 +106,15 @@
                 Command.Subcommand.Derived.group(derived)
                 beside
             }
+            if let shell = Command.requested(by: argv) {
+                let script = Command.Completion.Node(
+                    name: name,
+                    members: members,
+                    fields: fields,
+                    subcommands: group.bindings.filter { $0.visibility == .visible }.map { $0.completion() }
+                ).script(for: shell)
+                return Self { String(script.dropLast()) }
+            }
             do throws(Command.Error) {
                 guard values != nil else { throw .helpRequested }
                 return try dispatch(Array(argv[boundary...]), name: name, among: group)

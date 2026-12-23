@@ -97,6 +97,9 @@
                         discussion: discussion,
                         into: &buffer
                     )
+                },
+                completing: {
+                    Command.Completion.Node(name: Head.name, abstract: abstract, members: members, fields: fields)
                 }
             )
         }

@@ -8,6 +8,8 @@ extension Command.Option {
 
         public let declaration: Argument.Option<V>
 
+        public let completion: Command.Completion.Value?
+
         @usableFromInline
         internal let parse: @Sendable (String) -> V?
 
@@ -18,9 +20,11 @@ extension Command.Option {
             placeholder: String? = nil,
             arity: Argument.Arity = .atLeast(0),
             visibility: Argument.Visibility = .visible,
-            help: Argument.Help = .init()
+            help: Argument.Help = .init(),
+            completion: Command.Completion.Value? = nil
         ) where V: Argument.Codable {
             self.keyPath = keyPath
+            self.completion = completion
             let resolvedValueName = placeholder ?? name.long?.string ?? "value"
             self.declaration = Argument.Option<V>(
                 name: name,
@@ -40,9 +44,11 @@ extension Command.Option {
             arity: Argument.Arity = .atLeast(0),
             visibility: Argument.Visibility = .visible,
             help: Argument.Help = .init(),
+            completion: Command.Completion.Value? = nil,
             transform: @escaping @Sendable (String) throws(Command.Error) -> V
         ) {
             self.keyPath = keyPath
+            self.completion = completion
             let resolvedValueName = placeholder ?? name.long?.string ?? "value"
             self.declaration = Argument.Option<V>(
                 name: name,

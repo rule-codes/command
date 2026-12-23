@@ -17,5 +17,7 @@ extension Command.Subcommand {
         func parse(subArgv: [String]) throws(Command.Error) -> Root
 
         func render(into buffer: inout String, titled name: String)
+
+        func completion() -> Command.Completion.Node
     }
 }

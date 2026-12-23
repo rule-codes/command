@@ -8,6 +8,8 @@ extension Command {
 
         public let declaration: Argument.Positional<V>
 
+        public let completion: Command.Completion.Value?
+
         @usableFromInline
         internal let parse: @Sendable (String) -> V?
 
@@ -18,9 +20,11 @@ extension Command {
             placeholder: String? = nil,
             arity: Argument.Arity = .exactly(1),
             visibility: Argument.Visibility = .visible,
-            help: Argument.Help = .init()
+            help: Argument.Help = .init(),
+            completion: Command.Completion.Value? = nil
         ) where V: Argument.Codable {
             self.keyPath = keyPath
+            self.completion = completion
             let resolvedName = name ?? "value"
             self.declaration = Argument.Positional<V>(
                 name: resolvedName,
@@ -40,9 +44,11 @@ extension Command {
             arity: Argument.Arity = .exactly(1),
             visibility: Argument.Visibility = .visible,
             help: Argument.Help = .init(),
+            completion: Command.Completion.Value? = nil,
             transform: @escaping @Sendable (String) throws(Command.Error) -> V
         ) {
             self.keyPath = keyPath
+            self.completion = completion
             let resolvedName = name ?? "value"
             self.declaration = Argument.Positional<V>(
                 name: resolvedName,
