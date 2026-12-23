@@ -34,7 +34,11 @@
         @Test
         func `a refused missing option by hand`() {
             Self.record("Command.Values.json(_:)", expected: 1) {
-                Benchmark.consume(try? Command.Values().json(Self.members))
+                do throws(Command.Error) {
+                    Benchmark.consume(try Command.Values().json(Self.members))
+                } catch {
+                    Benchmark.consume(error)
+                }
             }
         }
     }
