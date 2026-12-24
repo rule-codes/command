@@ -88,8 +88,8 @@
                 return .number(integer)
 
             case .number:
-                guard let number = Double(text) else { throw .validationFailed(reason: "not a number: \(text)") }
-                return .number(number)
+                guard let number = Double(text).flatMap(JSON.number) else { throw .validationFailed(reason: "not a number: \(text)") }
+                return number
 
             case .boolean:
                 guard let boolean = Bool(text) else { throw .validationFailed(reason: "not a boolean: \(text)") }

@@ -71,6 +71,11 @@
             #expect(message.lowercased().contains(part), "\(message)")
         }
 
+        @Test(arguments: ["nan", "inf", "-infinity", "x"])
+        func `A number that JSON cannot hold is refused`(_ text: String) {
+            #expect(throws: Command.Error.self) { try Command.Parameter.value(text, as: .number) }
+        }
+
         @Test
         func `An argument too many is refused at its place`() {
             #expect(throws: Command.Error.unexpectedPositional(value: "b", position: .init(argvIndex: 1, byteOffset: 9))) {
