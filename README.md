@@ -10,7 +10,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `.package(url: "https://github.com/rule-codes/command", branch: "main")`
 - `.product(name: "Command", package: "command")`
-- `.product(name: "Command Interface", package: "command")`
+- `.product(name: "Command Interface", package: "command")`, which needs `traits: ["Interface"]` on the `.package` line
 
 ## Products
 
@@ -35,6 +35,20 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Command` (enum)
 - `Command.Builder` (enum)
+- `Command.Completion` (enum)
+- `Command.Completion.Node` (struct)
+- `Command.Completion.Operand` (struct)
+- `Command.Completion.Operand.Arity` (enum)
+- `Command.Completion.Option` (struct)
+- `Command.Completion.Script` (struct)
+- `Command.Completion.Script.Body` (typealias)
+- `Command.Completion.Script.Buffer` (typealias)
+- `Command.Completion.Script.Failure` (typealias)
+- `Command.Completion.Script.Output` (typealias)
+- `Command.Completion.Shell` (enum)
+- `Command.Completion.Value` (enum)
+- `Command.Completion.Visitor` (struct)
+- `Command.Completion.Visitor.Failure` (typealias)
 - `Command.Configuration` (struct)
 - `Command.Diagnostic` (enum)
 - `Command.Error` (enum)
@@ -55,6 +69,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Command.Help.Visitor` (struct)
 - `Command.Help.Visitor.Failure` (typealias)
 - `Command.Help.Visitor.Root` (typealias)
+- `Command.Layout` (struct)
 - `Command.Option` (struct)
 - `Command.Option.Many` (struct)
 - `Command.Positional` (struct)
@@ -76,9 +91,11 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 ### Command_Interface
 
 - `Command.Description` (struct)
+- `Command.Field` (struct)
 - `Command.Invocation` (struct)
 - `Command.Members` (protocol)
 - `Command.Operations` (protocol)
+- `Command.Output` (enum)
 - `Command.Parameter` (enum)
 - `Command.Subcommand.Derived` (struct)
 - `Command.Values` (struct)
