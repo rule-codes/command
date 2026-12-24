@@ -13,20 +13,31 @@
 
         @Test
         func `the help of the values into a reserved buffer by hand`() {
-            Self.record("Command.Values.render(_:fields:titled:abstract:discussion:into:)", expected: 1) {
+            Self.record("Command.Values.render(_:fields:titled:abstract:discussion:into:layout:)", expected: 10) {
                 var buffer = ""
                 buffer.reserveCapacity(1024)
-                Command.Values.render(Self.members, titled: "a", abstract: "a", into: &buffer)
+                Command.Values.render(
+                    Self.members,
+                    titled: "a",
+                    abstract: "a",
+                    into: &buffer,
+                    layout: .init(columns: nil, terminal: nil)
+                )
                 Benchmark.consume(buffer)
             }
         }
 
         @Test
         func `the list of the subcommands into a reserved buffer by hand`() {
-            Self.record("Command.Subcommand.Derived.render(_:titled:discussion:into:)", expected: 1) {
+            Self.record("Command.Subcommand.Derived.render(_:titled:discussion:into:layout:)", expected: 10) {
                 var buffer = ""
                 buffer.reserveCapacity(1024)
-                Command.Subcommand.Derived.render(Self.subcommands, titled: "a", into: &buffer)
+                Command.Subcommand.Derived.render(
+                    Self.subcommands,
+                    titled: "a",
+                    into: &buffer,
+                    layout: .init(columns: nil, terminal: nil)
+                )
                 Benchmark.consume(buffer)
             }
         }

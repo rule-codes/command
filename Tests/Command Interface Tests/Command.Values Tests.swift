@@ -1,5 +1,6 @@
 #if Interface
     import Argument
+    import Cardinal
     import Command
     import Command_Interface
     import Environment
@@ -93,6 +94,33 @@
             #expect(throws: Command.Error.self) {
                 try Command.Values.parse([], members: Self.members, fields: Self.fields + [Command.Field("tags", isArgument: true)])
             }
+        }
+
+        @Test
+        func `the help of the values is laid out as the help of a command`() {
+            var buffer = ""
+            Command.Values.render(
+                [JSON.Shape.Member(key: "town", shape: .any, isRequired: true)],
+                fields: [Command.Field("town", "Where the parcel goes, as the name of a town.")],
+                titled: "courier",
+                abstract: "Send a parcel by the fastest road.",
+                into: &buffer,
+                layout: .init(width: Cardinal(30))
+            )
+            #expect(
+                buffer == """
+                    USAGE: courier --town <json>
+
+                    Send a parcel by the fastest
+                    road.
+
+                    OPTIONS:
+                      --town <json>
+                          Where the parcel goes,
+                          as the name of a town.
+
+                    """
+            )
         }
     }
 #endif

@@ -53,20 +53,16 @@
             _ subcommands: [Self],
             titled name: String,
             discussion: String = "",
-            into buffer: inout String
+            into buffer: inout String,
+            layout: Command.Layout = .init()
         ) {
-            buffer += "USAGE: "
-            buffer += name
-            buffer += " <subcommand>\n"
-            Command.Values.paragraph(discussion, into: &buffer)
+            layout.usage(name, ["<subcommand>"], into: &buffer)
+            Command.Values.paragraph(discussion, layout: layout, into: &buffer)
             buffer += "\nSUBCOMMANDS:\n"
-            var width = 0
-            for subcommand in subcommands where subcommand.visibility == .visible {
-                width = Swift.max(width, subcommand.name.count)
-            }
-            for subcommand in subcommands where subcommand.visibility == .visible {
-                row(subcommand.name, subcommand.help.abstract, width: width, into: &buffer)
-            }
+            layout.table(
+                subcommands.filter { $0.visibility == .visible }.map { ($0.name, $0.help.abstract) },
+                into: &buffer
+            )
         }
 
         static func group(_ subcommands: [Self]) -> Command.Subcommand.Group<Root> {
@@ -77,25 +73,16 @@
             }
         }
 
-        static func list(_ group: Command.Subcommand.Group<Root>, into buffer: inout String) {
+        static func list(
+            _ group: Command.Subcommand.Group<Root>,
+            layout: Command.Layout,
+            into buffer: inout String
+        ) {
             buffer += "\nSUBCOMMANDS:\n"
-            var width = 0
-            for subcommand in group.bindings where subcommand.visibility == .visible {
-                width = Swift.max(width, subcommand.name.count)
-            }
-            for subcommand in group.bindings where subcommand.visibility == .visible {
-                row(subcommand.name, subcommand.help.abstract, width: width, into: &buffer)
-            }
-        }
-
-        static func row(_ name: String, _ abstract: String, width: Int, into buffer: inout String) {
-            buffer += "  "
-            buffer += name
-            if !abstract.isEmpty {
-                for _ in 0..<(width - name.count + 2) { buffer += " " }
-                buffer += abstract
-            }
-            buffer += "\n"
+            layout.table(
+                group.bindings.filter { $0.visibility == .visible }.map { ($0.name, $0.help.abstract) },
+                into: &buffer
+            )
         }
     }
 #endif

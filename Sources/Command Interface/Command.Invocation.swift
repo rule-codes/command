@@ -126,12 +126,11 @@
                 return try dispatch(Array(argv[boundary...]), name: name, among: group)
             } catch {
                 guard case .helpRequested = error else { throw error }
-                var help = "USAGE: "
-                help += name
-                Command.Values.write(usage: members, fields, into: &help)
-                help += " <subcommand>\n"
-                Command.Values.sections(members, fields, into: &help)
-                Command.Subcommand.Derived<Self>.list(group, into: &help)
+                let layout = Command.Layout()
+                var help = ""
+                layout.usage(name, Command.Values.usage(members, fields) + ["<subcommand>"], into: &help)
+                Command.Values.sections(members, fields, layout: layout, into: &help)
+                Command.Subcommand.Derived<Self>.list(group, layout: layout, into: &help)
                 throw .helpRequestedForSubcommand(name: name, rendered: help)
             }
         }

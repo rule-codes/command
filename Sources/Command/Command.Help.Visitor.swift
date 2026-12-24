@@ -8,18 +8,27 @@ extension Command.Help {
         internal let initial: Root?
 
         @usableFromInline
+        internal let layout: Command.Layout
+
+        @usableFromInline
         internal var rows: [Command.Help<Root>.Row] = []
 
         @inlinable
-        public init(configuration: Command.Configuration) {
+        public init(configuration: Command.Configuration, layout: Command.Layout = .init()) {
             self.configuration = configuration
             self.initial = nil
+            self.layout = layout
         }
 
         @inlinable
-        public init(configuration: Command.Configuration, initial: Root) {
+        public init(
+            configuration: Command.Configuration,
+            initial: Root,
+            layout: Command.Layout = .init()
+        ) {
             self.configuration = configuration
             self.initial = initial
+            self.layout = layout
         }
     }
 }
@@ -210,24 +219,25 @@ extension Command.Help.Visitor {
 
     public func render() -> String {
         var output = ""
-        output += renderUsage() + "\n"
+        renderUsage(into: &output)
 
         if !configuration.abstract.isEmpty {
-            output += "\nOVERVIEW: " + configuration.abstract + "\n"
+            output += "\n"
+            layout.paragraph(configuration.abstract, after: "OVERVIEW: ", into: &output)
         }
 
         if !configuration.aliases.isEmpty {
-            output += "\nALIASES: " + configuration.aliases.joined(separator: ", ") + "\n"
+            output += "\n"
+            layout.paragraph(
+                configuration.aliases.joined(separator: ", "),
+                after: "ALIASES: ",
+                into: &output
+            )
         }
 
         if !configuration.discussion.isEmpty {
             output += "\nDISCUSSION:\n"
-            for line in configuration.discussion.split(
-                separator: "\n",
-                omittingEmptySubsequences: false
-            ) {
-                output += "  " + line + "\n"
-            }
+            layout.paragraph(configuration.discussion, indent: "  ", into: &output)
         }
 
         let visibleRows = rows.filter { row in
@@ -245,126 +255,72 @@ extension Command.Help.Visitor {
             }
         }
 
-        let positionalRows: [Command.Help<Root>.Row] = visibleRows.compactMap { row in
-            switch row {
-            case .positional, .positionalMany:
-                return row
-
-            default:
-                return nil
-            }
-        }
-
-        if !positionalRows.isEmpty {
-            output += "\nARGUMENTS:\n"
-            for row in positionalRows {
-                switch row {
-                case .positional(_, let placeholder, let help, _):
-                    let left = "<\(placeholder)>"
-                    var right = help.abstract
-                    if let def = help.defaults, !def.isEmpty {
-                        right += " (default: \(def))"
-                    }
-                    output += "  " + pad(left, to: Self.padWidth) + "  " + right + "\n"
-
-                case .positionalMany(_, let placeholder, let help, _):
-                    let left = "<\(placeholder)>..."
-                    var right = help.abstract
-                    if let def = help.defaults, !def.isEmpty {
-                        right += " (default: \(def))"
-                    }
-                    output += "  " + pad(left, to: Self.padWidth) + "  " + right + "\n"
-
-                default:
-                    continue
-                }
-            }
-        }
-
-        output += "\nOPTIONS:\n"
+        var arguments: [(left: String, right: String)] = []
+        var options: [(left: String, right: String)] = []
+        var subcommands: [(left: String, right: String)] = []
         for row in visibleRows {
             switch row {
-            case .positional, .positionalMany, .subcommand:
-                continue
+            case .positional(_, let placeholder, let help, _):
+                arguments.append(("<\(placeholder)>", described(help)))
+
+            case .positionalMany(_, let placeholder, let help, _):
+                arguments.append(("<\(placeholder)>...", described(help)))
 
             case .option(let name, let placeholder, let help, _):
-                let left = formatOptionName(name) + " <\(placeholder)>"
-                var right = help.abstract
-                if let def = help.defaults, !def.isEmpty {
-                    right += " (default: \(def))"
-                }
-                output += "  " + pad(left, to: Self.padWidth) + "  " + right + "\n"
+                options.append((formatOptionName(name) + " <\(placeholder)>", described(help)))
 
             case .optionMany(let name, let placeholder, let help, _):
-                let left = formatOptionName(name) + " <\(placeholder)>..."
-                var right = help.abstract
-                if let def = help.defaults, !def.isEmpty {
-                    right += " (default: \(def))"
-                }
-                output += "  " + pad(left, to: Self.padWidth) + "  " + right + "\n"
+                options.append((formatOptionName(name) + " <\(placeholder)>...", described(help)))
 
             case .flag(let name, let help, _):
-                let left = formatOptionName(name)
-                var right = help.abstract
-                if let def = help.defaults, !def.isEmpty {
-                    right += " (default: \(def))"
-                }
-                output += "  " + pad(left, to: Self.padWidth) + "  " + right + "\n"
+                options.append((formatOptionName(name), described(help)))
 
             case .flagCount(let name, let help, _):
-                let left = formatOptionName(name) + "..."
-                var right = help.abstract
-                if let def = help.defaults, !def.isEmpty {
-                    right += " (default: \(def))"
-                }
-                output += "  " + pad(left, to: Self.padWidth) + "  " + right + "\n"
+                options.append((formatOptionName(name) + "...", described(help)))
 
             case .flagInverted(let positive, let negative, let help, _):
-                let left = "--\(positive)/--\(negative)"
-                var right = help.abstract
-                if let def = help.defaults, !def.isEmpty {
-                    right += " (default: \(def))"
-                }
-                output += "  " + pad(left, to: Self.padWidth) + "  " + right + "\n"
+                options.append(("--\(positive)/--\(negative)", described(help)))
 
             case .flagEnumerable(let cases, let groupHelp, _):
                 if !groupHelp.abstract.isEmpty || groupHelp.defaults != nil {
-                    var right = groupHelp.abstract
-                    if let def = groupHelp.defaults, !def.isEmpty {
-                        right += " (default: \(def))"
-                    }
-                    output += "  " + pad("", to: Self.padWidth) + "  " + right + "\n"
+                    options.append(("", described(groupHelp)))
                 }
                 for caseEntry in cases {
-                    let left = "--" + caseEntry.name
-                    output +=
-                        "  " + pad(left, to: Self.padWidth) + "  " + caseEntry.help.abstract
-                        + "\n"
+                    options.append(("--" + caseEntry.name, caseEntry.help.abstract))
                 }
-            }
-        }
-        output += "  " + pad("-h, --help", to: Self.padWidth) + "  Show help information.\n"
 
-        let subcommandRows: [Command.Help<Root>.Row] = visibleRows.compactMap { row in
-            if case .subcommand = row { return row }
-            return nil
-        }
-        if !subcommandRows.isEmpty {
-            output += "\nSUBCOMMANDS:\n"
-            for row in subcommandRows {
-                guard case .subcommand(let name, let help, _) = row else { continue }
-                output += "  " + pad(name, to: Self.padWidth) + "  " + help.abstract + "\n"
+            case .subcommand(let name, let help, _):
+                subcommands.append((name, help.abstract))
             }
-            output += "\n  See '\(configuration.name) help <subcommand>' for detailed help.\n"
+        }
+        options.append(("-h, --help", "Show help information."))
+
+        if !arguments.isEmpty {
+            output += "\nARGUMENTS:\n"
+            layout.table(arguments, column: Command.Layout.column, into: &output)
+        }
+        output += "\nOPTIONS:\n"
+        layout.table(options, column: Command.Layout.column, into: &output)
+        if !subcommands.isEmpty {
+            output += "\nSUBCOMMANDS:\n"
+            layout.table(subcommands, column: Command.Layout.column, into: &output)
+            output += "\n"
+            layout.paragraph(
+                "See '\(configuration.name) help <subcommand>' for detailed help.",
+                indent: "  ",
+                into: &output
+            )
         }
         return output
     }
 
-    @usableFromInline
-    internal static var padWidth: Int { 24 }
+    private func described(_ help: Argument.Help) -> String {
+        guard let defaults = help.defaults, !defaults.isEmpty else { return help.abstract }
+        return help.abstract + " (default: \(defaults))"
+    }
 
-    private func renderUsage() -> String {
-        var parts: [String] = ["USAGE:", configuration.name]
+    private func renderUsage(into output: inout String) {
+        var parts: [String] = []
         for row in rows {
             switch row {
             case .positional, .positionalMany, .subcommand:
@@ -418,7 +374,7 @@ extension Command.Help.Visitor {
                 continue
             }
         }
-        return parts.joined(separator: " ")
+        layout.usage(configuration.name, parts, into: &output)
     }
 
     private func formatOptionName(_ name: Argument.Name) -> String {
@@ -432,10 +388,5 @@ extension Command.Help.Visitor {
         case .both(let short, let long):
             return "-\(short.character), --\(long.string)"
         }
-    }
-
-    private func pad(_ string: String, to width: Int) -> String {
-        if string.count >= width { return string }
-        return string + String(repeating: " ", count: width - string.count)
     }
 }

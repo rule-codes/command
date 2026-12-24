@@ -131,29 +131,33 @@
             }
         }
 
-        static func write(usage members: [JSON.Shape.Member], _ fields: [Command.Field], into buffer: inout String) {
-            write(usage: members, fields, isArgument: false, into: &buffer)
-            write(usage: members, fields, isArgument: true, into: &buffer)
+        static func usage(_ members: [JSON.Shape.Member], _ fields: [Command.Field]) -> [String] {
+            usage(members, fields, isArgument: false) + usage(members, fields, isArgument: true)
         }
 
-        static func write(
-            usage members: [JSON.Shape.Member],
+        static func usage(
+            _ members: [JSON.Shape.Member],
             _ fields: [Command.Field],
-            isArgument: Bool,
-            into buffer: inout String
-        ) {
-            for member in members {
+            isArgument: Bool
+        ) -> [String] {
+            members.compactMap { member -> String? in
                 let declared = field(for: member, in: fields)
-                guard declared.isArgument == isArgument else { continue }
-                buffer += member.isRequired ? " " : " ["
-                write(usage: member, declared, into: &buffer)
-                if !member.isRequired { buffer += "]" }
+                guard declared.isArgument == isArgument else { return nil }
+                var part = member.isRequired ? "" : "["
+                write(usage: member, declared, into: &part)
+                if !member.isRequired { part += "]" }
+                return part
             }
         }
 
-        static func sections(_ members: [JSON.Shape.Member], _ fields: [Command.Field], into buffer: inout String) {
-            section("ARGUMENTS", members, fields, isArgument: true, into: &buffer)
-            section("OPTIONS", members, fields, isArgument: false, into: &buffer)
+        static func sections(
+            _ members: [JSON.Shape.Member],
+            _ fields: [Command.Field],
+            layout: Command.Layout,
+            into buffer: inout String
+        ) {
+            section("ARGUMENTS", members, fields, isArgument: true, layout: layout, into: &buffer)
+            section("OPTIONS", members, fields, isArgument: false, layout: layout, into: &buffer)
         }
 
         static func section(
@@ -161,35 +165,32 @@
             _ members: [JSON.Shape.Member],
             _ fields: [Command.Field],
             isArgument: Bool,
+            layout: Command.Layout,
             into buffer: inout String
         ) {
-            var isTitled = false
+            var rows: [(left: String, right: String)] = []
             for member in members {
                 let declared = field(for: member, in: fields)
                 guard declared.isArgument == isArgument else { continue }
-                if !isTitled {
-                    buffer += "\n"
-                    buffer += title
-                    buffer += ":\n"
-                    isTitled = true
-                }
-                buffer += "  "
-                write(usage: member, declared, into: &buffer)
-                if !declared.help.isEmpty {
-                    buffer += "  "
-                    buffer += declared.help
-                }
+                var left = ""
+                write(usage: member, declared, into: &left)
+                var right = declared.help
                 if !declared.environment.isEmpty {
-                    var separator = " [env: "
+                    var separator = right.isEmpty ? "[env: " : " [env: "
                     for variable in declared.environment {
-                        buffer += separator
-                        buffer += variable.underlying
+                        right += separator
+                        right += variable.underlying
                         separator = ", "
                     }
-                    buffer += "]"
+                    right += "]"
                 }
-                buffer += "\n"
+                rows.append((left, right))
             }
+            guard !rows.isEmpty else { return }
+            buffer += "\n"
+            buffer += title
+            buffer += ":\n"
+            layout.table(rows, into: &buffer)
         }
 
         public static func render(
@@ -198,22 +199,19 @@
             titled name: String,
             abstract: String,
             discussion: String = "",
-            into buffer: inout String
+            into buffer: inout String,
+            layout: Command.Layout = .init()
         ) {
-            buffer += "USAGE: "
-            buffer += name
-            write(usage: members, fields, into: &buffer)
-            buffer += "\n"
-            paragraph(abstract, into: &buffer)
-            paragraph(discussion, into: &buffer)
-            sections(members, fields, into: &buffer)
+            layout.usage(name, usage(members, fields), into: &buffer)
+            paragraph(abstract, layout: layout, into: &buffer)
+            paragraph(discussion, layout: layout, into: &buffer)
+            sections(members, fields, layout: layout, into: &buffer)
         }
 
-        static func paragraph(_ text: String, into buffer: inout String) {
+        static func paragraph(_ text: String, layout: Command.Layout, into buffer: inout String) {
             guard !text.isEmpty else { return }
             buffer += "\n"
-            buffer += text
-            buffer += "\n"
+            layout.paragraph(text, into: &buffer)
         }
     }
 
