@@ -61,6 +61,7 @@ let package = Package(
                 .product(name: "Serializer", package: "serializer"),
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Process", package: "process"),
+                .product(name: "Process Current", package: "process"),
                 .product(name: "ISO 9899", package: "iso-9899"),
                 .product(name: "Version", package: "version"),
                 .product(name: "Console", package: "console"),
@@ -88,6 +89,7 @@ let package = Package(
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
                 .product(name: "Operation", package: "operation", condition: .when(traits: ["Interface"])),
                 .product(name: "Process", package: "process", condition: .when(traits: ["Interface"])),
+                .product(name: "Process Current", package: "process", condition: .when(traits: ["Interface"])),
             ]
         ),
         .executableTarget(

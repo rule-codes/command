@@ -3,6 +3,7 @@
     public import Interface
     public import JSON
     import Process
+    import Process_Current
 
     extension Command {
         public static func main<Root: Interface::Interface.Structured & Sendable>(
