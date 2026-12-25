@@ -3,6 +3,7 @@ internal import Index
 internal import Ordinal
 internal import Tagged
 internal import Text
+public import Version
 
 extension Command.Schema {
 
@@ -46,16 +47,12 @@ extension Command.Schema {
         @usableFromInline
         internal let rootName: String
 
-        // swift-linter:disable:next raw concept
-        // REASON: Command.Configuration.version, the text --version prints, as the program's author writes it; see Command.Configuration.
-        package let version: String
+        package let version: Version.Opaque?
 
         public init(
             argv: [String],
             rootName: String,
-            // swift-linter:disable:next raw concept
-            // REASON: Command.Configuration.version, the text --version prints, as the program's author writes it; see Command.Configuration.
-            rootVersion: String = "",
+            rootVersion: Version.Opaque? = nil,
             root: Root
         ) throws(Command.Error) {
             try Command.Tokenizer().check(argv)
@@ -378,7 +375,7 @@ extension Command.Schema.Parser {
             }
         }
         names.append("help")
-        if !version.isEmpty { names.append("version") }
+        if version != nil { names.append("version") }
         return names
     }
 
@@ -408,7 +405,7 @@ extension Command.Schema.Parser {
                 throw .helpRequested
             }
 
-            if !endOfOptions, element == "--version", !version.isEmpty {
+            if !endOfOptions, element == "--version", let version {
                 throw .versionRequested(version: version)
             }
 

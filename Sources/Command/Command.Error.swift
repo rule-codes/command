@@ -1,4 +1,5 @@
 public import Argument
+public import Version
 
 extension Command {
 
@@ -31,7 +32,7 @@ extension Command {
 
         case helpRequested
 
-        case versionRequested(version: String)
+        case versionRequested(version: Version.Opaque)
 
         case unknownSubcommand(name: String, position: Argument.Position, suggestion: String?)
 

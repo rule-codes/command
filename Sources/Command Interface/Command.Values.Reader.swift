@@ -2,6 +2,7 @@
     import Argument
     package import Command
     package import JSON
+    package import Version
 
     extension Command.Values {
         // UNFROZEN: the values read so far, which gains fields as the members gain kinds of parameter.
@@ -56,9 +57,7 @@
     }
 
     extension Command.Values.Reader: Command.Schema.Reader {
-        // swift-linter:disable:next raw concept
-        // REASON: the text --version prints; the values of one subcommand have none.
-        package var version: String { "" }
+        package var version: Version.Opaque? { nil }
 
         package var longNames: [String] {
             var options: [String] = []

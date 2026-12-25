@@ -1,4 +1,5 @@
 internal import Tagged
+internal import Version
 
 extension Command {
 
@@ -17,7 +18,7 @@ extension Command.Diagnostic {
             return rendered
 
         case .versionRequested(let version):
-            return version
+            return version.value
 
         case .exit(_, let message):
             return message ?? ""

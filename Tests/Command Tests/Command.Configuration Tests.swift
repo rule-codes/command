@@ -14,7 +14,7 @@ extension `Command.Configuration Tests` {
             #expect(config.name == "test")
             #expect(config.abstract.isEmpty)
             #expect(config.discussion.isEmpty)
-            #expect(config.version.isEmpty)
+            #expect(config.version == nil)
             #expect(config.aliases.isEmpty)
         }
 

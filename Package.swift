@@ -40,6 +40,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/json", branch: "main", traits: ["Macros", "Operation"]),
         .package(url: "https://github.com/rule-codes/iso-9899", branch: "main"),
         .package(url: "https://github.com/rule-codes/interface", branch: "main"),
+        .package(url: "https://github.com/rule-codes/version", branch: "main"),
         .package(url: "https://github.com/rule-codes/operation", branch: "main"),
         .package(url: "https://github.com/rule-codes/kernel", branch: "main", traits: ["Terminal"]),
         .package(url: "https://github.com/rule-codes/console", branch: "main"),
@@ -61,6 +62,7 @@ let package = Package(
                 .product(name: "Environment", package: "environment"),
                 .product(name: "Process", package: "process"),
                 .product(name: "ISO 9899", package: "iso-9899"),
+                .product(name: "Version", package: "version"),
                 .product(name: "Console", package: "console"),
                 .product(name: "Terminal", package: "terminal"),
                 .product(
@@ -79,6 +81,7 @@ let package = Package(
             name: "Command Interface",
             dependencies: [
                 .target(name: "Command"),
+                .product(name: "Version", package: "version", condition: .when(traits: ["Interface"])),
                 .product(name: "Argument", package: "argument", condition: .when(traits: ["Interface"])),
                 .product(name: "JSON", package: "json", condition: .when(traits: ["Interface"])),
                 .product(name: "JSON Operation", package: "json", condition: .when(traits: ["Interface"])),

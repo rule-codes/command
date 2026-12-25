@@ -29,7 +29,7 @@ extension Command.Completion.Visitor {
         built.append(
             Command.Completion.Option(spellings: ["-h", "--help"], abstract: "Show help information.")
         )
-        if !configuration.version.isEmpty {
+        if configuration.version != nil {
             built.append(Command.Completion.Option(spellings: ["--version"], abstract: "Show the version."))
         }
         return Command.Completion.Node(

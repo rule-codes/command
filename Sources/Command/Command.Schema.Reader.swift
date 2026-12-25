@@ -5,6 +5,7 @@ internal import Index
 internal import Ordinal
 internal import Tagged
 internal import Text
+package import Version
 
 extension Command.Schema {
 
@@ -12,9 +13,7 @@ extension Command.Schema {
 
         var argv: [String] { get }
 
-        // swift-linter:disable:next raw concept
-        // REASON: Command.Configuration.version, the text --version prints, as the program's author writes it; see Command.Configuration.
-        var version: String { get }
+        var version: Version.Opaque? { get }
 
         var longNames: [String] { get }
 
@@ -99,7 +98,7 @@ extension Command.Schema.Reader {
             set(flag)
         } else if name == "help" {
             throw .helpRequested
-        } else if name == "version", !version.isEmpty {
+        } else if name == "version", let version {
             throw .versionRequested(version: version)
         } else {
             throw .unknownLongOption(
