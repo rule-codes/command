@@ -83,5 +83,30 @@ extension `Arity.Parse Tests` {
                 )
             }
         }
+
+        @Test
+        func `Optional positional of a group's own schema keeps the root's value when absent`()
+            throws(Command.Error)
+        {
+            let parsed = try Command.parse(Arity.Nested.self, from: [], initial: Arity.Nested())
+            #expect(parsed.destination.target == "kept")
+        }
+
+        @Test
+        func `Optional positional of a group's own schema takes a value when given`() throws(Command.Error) {
+            let parsed = try Command.parse(Arity.Nested.self, from: ["x"], initial: Arity.Nested())
+            #expect(parsed.destination.target == "x")
+        }
+
+        @Test
+        func `Optional positional of a group's own schema refuses a second value and names itself`() {
+            #expect(
+                throws: Command.Error.validationFailed(
+                    reason: "Expected at most 1 value(s) for positional 'target', got 2."
+                )
+            ) {
+                _ = try Command.parse(Arity.Nested.self, from: ["x", "y"], initial: Arity.Nested())
+            }
+        }
     }
 }

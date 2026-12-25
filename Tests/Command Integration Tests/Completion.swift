@@ -127,3 +127,43 @@ extension Completion.Tool {
 
     mutating func run() async throws(Command.Error) {}
 }
+
+extension Completion {
+    struct Paging: Sendable, Equatable {
+        var pager = ""
+    }
+
+    struct Install: Command.`Protocol`, Equatable {
+        var shell = Command.Completion.Shell.bash
+        var profile: Completion.Mode?
+        var tags: [Completion.Mode] = []
+        var verbosity = 0
+        var paging = Completion.Paging()
+    }
+}
+
+extension Completion.Paging {
+    static var schema: Command.Schema.Definition<Self> {
+        Command.Schema.Definition<Self> {
+            Command.Option(\.pager, name: .literal(long: "pager"))
+        }
+    }
+}
+
+extension Completion.Install {
+    static var configuration: Command.Configuration {
+        Command.Configuration(name: "install", abstract: "Install the completion script.")
+    }
+
+    static var schema: Command.Schema.Definition<Self> {
+        Command.Schema.Definition<Self> {
+            Command.Option(\.shell, name: .literal(long: "shell"))
+            Command.Option(\.profile, name: .literal(long: "profile"))
+            Command.Option<Self, Completion.Mode>.Many(\.tags, name: .literal(long: "tag"))
+            Command.Flag<Self>.Count(\.verbosity, name: .literal(long: "verbose"))
+            Command.Group(\.paging, schema: Completion.Paging.schema)
+        }
+    }
+
+    mutating func run() async throws(Command.Error) {}
+}

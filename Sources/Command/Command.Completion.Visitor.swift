@@ -3,7 +3,7 @@ public import Argument
 extension Command.Completion {
 
     // UNFROZEN: visitor state that gains fields as the schema gains kinds of argument.
-    public struct Visitor<Root: Sendable>: Command.Schema.Visitor {
+    public struct Visitor<Root: Sendable>: Command.Schema.Visitor, Sendable, Hashable, Equatable {
 
         var options: [Command.Completion.Option] = []
 

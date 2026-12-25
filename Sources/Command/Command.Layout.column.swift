@@ -23,11 +23,13 @@ extension Command.Layout {
     ) {
         let isBlank = label.allSatisfy { $0 == " " }
         let text = isBlank ? label + line : Swift.String(line)
-        var lines = text.wrapped(
-            columns: width,
-            after: isBlank ? .zero : Cardinal(Swift.UInt(Self.columns(of: label))),
-            indent: Cardinal(Swift.UInt(hanging))
-        )[...]
+        var lines = Swift.ArraySlice(
+            text.wrapped(
+                columns: width,
+                after: isBlank ? .zero : Cardinal(Swift.UInt(Self.columns(of: label))),
+                indent: Cardinal(Swift.UInt(hanging))
+            )
+        )
         if !isBlank {
             var first = label + (lines.popFirst() ?? "")
             if !lines.isEmpty {
@@ -82,10 +84,10 @@ extension Command.Layout {
         let indent = Swift.String(repeating: " ", count: under)
         for row in rows {
             let size = Self.columns(of: row.left)
-            var lines = row.right.split(separator: "\n", omittingEmptySubsequences: false)[...]
+            var lines = Swift.ArraySlice(row.right.split(separator: "\n", omittingEmptySubsequences: false))
             if row.right.isEmpty || isStacked || size > column {
                 if !row.left.isEmpty {
-                    write(row.left[...], after: "  ", hanging: 4, into: &buffer)
+                    write(Swift.Substring(row.left), after: "  ", hanging: 4, into: &buffer)
                 }
                 if row.right.isEmpty { continue }
             } else if let first = lines.popFirst() {

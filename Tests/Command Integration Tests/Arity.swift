@@ -76,3 +76,35 @@ extension Arity.Grouped {
 
     mutating func run() async throws(Command.Error) {}
 }
+
+extension Arity {
+    struct Destination: Sendable, Equatable {
+        var target: String = "kept"
+    }
+}
+
+extension Arity.Destination {
+    static let schema: Command.Schema.Definition<Self> = .init {
+        Command.Positional(\.target, name: "target", arity: .atMost(1))
+    }
+}
+
+extension Arity {
+    struct Nested: Command.`Protocol`, Equatable {
+        var destination: Arity.Destination = .init()
+    }
+}
+
+extension Arity.Nested {
+    static var configuration: Command.Configuration {
+        Command.Configuration(name: "nested", abstract: "An optional positional inside a group.")
+    }
+
+    static var schema: Command.Schema.Definition<Self> {
+        Command.Schema.Definition<Self> {
+            Command.Group(\.destination, schema: Arity.Destination.schema)
+        }
+    }
+
+    mutating func run() async throws(Command.Error) {}
+}

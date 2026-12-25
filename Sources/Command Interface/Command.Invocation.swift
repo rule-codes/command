@@ -89,12 +89,23 @@
             Root.Structure.Operations: Command.Operations,
             Root.Structure.Members: Command.Members
         {
-            if let shell = Command.requested(by: argv) {
-                let derived = subcommands(
-                    at: { () throws(Command.Error) in try root(.object([])) },
-                    descriptions: descriptions,
-                    failure: failure
-                )
+            let shell = Command.requested(by: argv)
+            let boundary = Command.Values.boundary(argv, members: members)
+            var values: Command.Values?
+            if shell == nil {
+                do throws(Command.Error) {
+                    values = try Command.Values.parse(Array(argv[..<boundary]), members: members, fields: fields)
+                } catch {
+                    guard case .helpRequested = error else { throw error }
+                }
+            }
+            let given = values ?? .init()
+            let derived = subcommands(
+                at: { () throws(Command.Error) in try root(try given.json(members)) },
+                descriptions: descriptions,
+                failure: failure
+            )
+            if let shell {
                 let script = Command.Completion.Node(
                     name: name,
                     members: members,
@@ -104,19 +115,6 @@
                 ).script(for: shell)
                 return Self { String(script.dropLast()) }
             }
-            let boundary = Command.Values.boundary(argv, members: members)
-            var values: Command.Values?
-            do throws(Command.Error) {
-                values = try Command.Values.parse(Array(argv[..<boundary]), members: members, fields: fields)
-            } catch {
-                guard case .helpRequested = error else { throw error }
-            }
-            let given = values ?? .init()
-            let derived = subcommands(
-                at: { () throws(Command.Error) in try root(try given.json(members)) },
-                descriptions: descriptions,
-                failure: failure
-            )
             let group = Command.Subcommand.Group<Self> {
                 Command.Subcommand.Derived.group(derived)
                 beside

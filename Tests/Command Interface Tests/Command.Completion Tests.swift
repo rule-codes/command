@@ -15,6 +15,34 @@
             #expect(script.hasSuffix("complete -F _depot_complete 'depot'"))
         }
 
+        #if os(macOS) || os(Linux) || os(Windows)
+            @Test
+            func `A hand-written subcommand beside the derived ones is offered, a hidden one not`() async throws {
+                let invocation = try Command.Invocation.parse(
+                    ["--generate-completion-script", "bash"],
+                    of: Depot.API.fake(log: Depot.Log()),
+                    name: "depot",
+                    beside: .init {
+                        Command.Subcommand.Case(
+                            "version",
+                            initial: { Shelf.Version() },
+                            map: { _ in Command.Invocation { () async throws(Command.Error) -> String in "" } }
+                        )
+                        Command.Subcommand.Case(
+                            "secret",
+                            visibility: .hidden,
+                            initial: { Shelf.Version() },
+                            map: { _ in Command.Invocation { () async throws(Command.Error) -> String in "" } }
+                        )
+                    }
+                )
+                let script = try await invocation.run()
+
+                #expect(script.contains("_depot_complete_offer 'ping' 'parcels' 'version'"))
+                #expect(!script.contains("'secret'"))
+            }
+        #endif
+
         @Test
         func `A field states what its option takes`() async throws {
             let script = try await `Command Interface Tests`.run(

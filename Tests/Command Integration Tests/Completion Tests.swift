@@ -73,6 +73,34 @@ extension Completion {
         }
 
         @Test
+        func `repeated options, counted flags and the options of a group are offered`() {
+            var visitor = Command.Completion.Visitor<Completion.Install>()
+            Completion.Install.schema.accept(&visitor)
+            let options = visitor.node(configuration: Completion.Install.configuration, name: "install").options
+            #expect(
+                options.map(\.spellings) == [
+                    ["--shell"], ["--profile"], ["--tag"], ["--verbose"], ["--pager"], ["-h", "--help"],
+                ]
+            )
+            #expect(
+                options.map(\.value) == [
+                    .values(["bash", "zsh", "fish"]), .values(["debug", "release"]), .values(["debug", "release"]),
+                    nil, Command.Completion.Value.none, nil,
+                ]
+            )
+        }
+
+        @Test
+        func `a shell is read from its name`() throws(Command.Error) {
+            let parsed = try Command.parse(
+                Completion.Install.self,
+                from: ["--shell", "fish"],
+                initial: Completion.Install()
+            )
+            #expect(parsed.shell == .fish)
+        }
+
+        @Test
         func `words are quoted for each shell`() {
             #expect(Command.Completion.Node.quoted("it's $x") == "'it'\\''s $x'")
             #expect(Command.Completion.Node.fishQuoted("it's \\ $x") == "'it\\'s \\\\ $x'")
