@@ -95,9 +95,11 @@
         }
     }
 
-    extension Vault.API {
+    extension Vault.API.Structure {
         typealias Offered = Interface::Interface.Offer<Interface::Interface.Cons<Vault.API.Count, Interface::Interface.Empty<Vault.API>>, Interface::Interface.Empty<Vault.API>>
+    }
 
+    extension Vault.API {
         static let fake = Self(unlock: { _ in .init(text: "a") }, count: { _ in 2 }, doors: .init(open: { _ in .init(text: "b") }))
     }
 #endif

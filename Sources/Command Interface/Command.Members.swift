@@ -29,8 +29,8 @@
     extension Interface::Interface.Cons: Command.Members
     where
         Head: Interface::Interface.Member,
-        Head.Value.Offered.Operations: Command.Operations,
-        Head.Value.Offered.Members: Command.Members,
+        Head.Value.Structure.Offered.Operations: Command.Operations,
+        Head.Value.Structure.Offered.Members: Command.Members,
         Tail: Command.Members,
         Tail.Parent == Head.Owner
     {
@@ -42,8 +42,8 @@
         ) -> [Command.Subcommand.Derived<Command.Invocation>] {
             let child = path.appending(Head.self)
             let subcommands =
-                Head.Value.Offered.Operations.subcommands(of: root, at: child, descriptions: descriptions, failure: failure)
-                + Head.Value.Offered.Members.subcommands(of: root, below: child, descriptions: descriptions, failure: failure)
+                Head.Value.Structure.Offered.Operations.subcommands(of: root, at: child, descriptions: descriptions, failure: failure)
+                + Head.Value.Structure.Offered.Members.subcommands(of: root, below: child, descriptions: descriptions, failure: failure)
             let description = Command.Description.find(for: Head.self, under: path.names, in: descriptions)
             let discussion = description?.discussion ?? ""
             let derived = Command.Subcommand.Derived<Command.Invocation>(
