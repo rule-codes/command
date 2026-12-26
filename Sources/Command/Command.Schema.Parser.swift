@@ -13,34 +13,10 @@ extension Command.Schema {
         public var root: Root
 
         @usableFromInline
-        internal var positionals: [Entry.Positional] = []
-
-        @usableFromInline
-        internal var positionalMany: Entry.Positional.Many?
-
-        @usableFromInline
-        internal var options: [Entry.Option] = []
-
-        @usableFromInline
-        internal var optionManies: [Entry.Option.Many] = []
+        internal var table: Command.Schema.Table<Root> = .init()
 
         @usableFromInline
         internal var filledOptionIndices: Set<Int> = []
-
-        @usableFromInline
-        internal var flags: [Entry.Flag] = []
-
-        @usableFromInline
-        internal var flagCounts: [Entry.Flag.Count] = []
-
-        @usableFromInline
-        internal var flagInverteds: [Entry.Flag.Inverted] = []
-
-        @usableFromInline
-        internal var flagEnumerables: [Entry.Flag.Enumerable] = []
-
-        @usableFromInline
-        internal var subcommandGroup: Entry.Subcommand?
 
         package let argv: [String]
 
@@ -71,172 +47,61 @@ extension Command.Schema.Parser: Command.Schema.Visitor {
     public mutating func visit<V: Sendable & Equatable>(
         positional: Command.Positional<Root, V>
     ) throws(Command.Error) {
-        let keyPath = positional.keyPath
-        let parse = positional.parse
-        positionals.append(
-            Entry.Positional(
-                name: positional.declaration.name,
-                arity: positional.declaration.arity,
-                apply: { value, root in
-                    guard let parsed = parse(value) else { return false }
-                    root[keyPath: keyPath] = parsed
-                    return true
-                }
-            )
-        )
+        try table.visit(positional: positional)
     }
 
     public mutating func visit<V: Sendable & Equatable>(
         positionalMany: Command.Positional<Root, V>.Many
     ) throws(Command.Error) {
-        guard self.positionalMany == nil else {
-            throw .repeatedPositionalMany
-        }
-        let keyPath = positionalMany.keyPath
-        let parse = positionalMany.parse
-        self.positionalMany = Entry.Positional.Many(
-            name: positionalMany.declaration.name,
-            arity: positionalMany.declaration.arity,
-            append: { value, root in
-                guard let parsed = parse(value) else { return false }
-                root[keyPath: keyPath].append(parsed)
-                return true
-            },
-            count: { root in
-                root[keyPath: keyPath].count
-            }
-        )
+        try table.visit(positionalMany: positionalMany)
     }
 
     public mutating func visit<V: Sendable & Equatable>(
         option: Command.Option<Root, V>
     ) throws(Command.Error) {
-        let keyPath = option.keyPath
-        let parse = option.parse
-        options.append(
-            Entry.Option(
-                name: option.declaration.name,
-                apply: { value, root in
-                    guard let parsed = parse(value) else { return false }
-                    root[keyPath: keyPath] = parsed
-                    return true
-                },
-                environment: option.declaration.environment.map { Argument.Environment.Variable.Name($0) }
-            )
-        )
+        try table.visit(option: option)
     }
 
     public mutating func visit<V: Sendable & Equatable>(
         optionMany: Command.Option<Root, V>.Many
     ) throws(Command.Error) {
-        let keyPath = optionMany.keyPath
-        let parse = optionMany.parse
-        optionManies.append(
-            Entry.Option.Many(
-                name: optionMany.declaration.name,
-                arity: optionMany.declaration.arity,
-                append: { value, root in
-                    guard let parsed = parse(value) else { return false }
-                    root[keyPath: keyPath].append(parsed)
-                    return true
-                },
-                count: { root in
-                    root[keyPath: keyPath].count
-                }
-            )
-        )
+        try table.visit(optionMany: optionMany)
     }
 
-    public mutating func visit(flag: Command.Flag<Root>) throws(Command.Error) {
-        let keyPath = flag.keyPath
-        flags.append(
-            Entry.Flag(
-                name: flag.declaration.name,
-                apply: { root in
-                    root[keyPath: keyPath] = true
-                }
-            )
-        )
+    public mutating func visit(
+        flag: Command.Flag<Root>
+    ) throws(Command.Error) {
+        try table.visit(flag: flag)
     }
 
     public mutating func visit(
         flagCount: Command.Flag<Root>.Count
     ) throws(Command.Error) {
-        let keyPath = flagCount.keyPath
-        flagCounts.append(
-            Entry.Flag.Count(
-                name: flagCount.declaration.name,
-                increment: { root in
-                    root[keyPath: keyPath] += 1
-                }
-            )
-        )
+        try table.visit(flagCount: flagCount)
     }
 
     public mutating func visit(
         flagInverted: Command.Flag<Root>.Inverted
     ) throws(Command.Error) {
-        let keyPath = flagInverted.keyPath
-        flagInverteds.append(
-            Entry.Flag.Inverted(
-                positive: flagInverted.positive,
-                negative: flagInverted.negative,
-                apply: { value, root in
-                    root[keyPath: keyPath] = value
-                }
-            )
-        )
+        try table.visit(flagInverted: flagInverted)
     }
 
     public mutating func visit<E: Argument.Flag.Enumerable>(
         flagEnumerable: Command.Flag<Root>.Enumerable<E>
     ) throws(Command.Error) {
-        let keyPath = flagEnumerable.keyPath
-        var casesByLongName: [String: @Sendable (inout Root) -> Void] = [:]
-        for value in E.allCases {
-            let name = E.name(for: value).string
-            let captured = value
-            casesByLongName[name] = { root in
-                root[keyPath: keyPath] = captured
-            }
-        }
-        flagEnumerables.append(
-            Entry.Flag.Enumerable(casesByLongName: casesByLongName)
-        )
+        try table.visit(flagEnumerable: flagEnumerable)
     }
 
     public mutating func visit(
         subcommandGroup group: Command.Subcommand.Group<Root>
     ) throws(Command.Error) {
-
-        self.subcommandGroup = Entry.Subcommand(bindings: group.bindings)
+        try table.visit(subcommandGroup: group)
     }
 
     public mutating func visit<G: Sendable & Equatable>(
         optionGroup: Command.Group<Root, G>
     ) throws(Command.Error) {
-
-        var embedding = Command.Schema.Embedding<Root, G>(
-            keyPath: optionGroup.keyPath
-        )
-        try optionGroup.schema.accept(&embedding)
-        positionals.append(contentsOf: embedding.positionals)
-        if let many = embedding.positionalMany {
-            guard self.positionalMany == nil else {
-                throw .validationFailed(
-                    reason: "Schema declares more than one Command.Positional.Many "
-                        + "(including via OptionGroup forwarding); at most one "
-                        + "array-positional is permitted."
-                )
-            }
-            self.positionalMany = many
-        }
-        options.append(contentsOf: embedding.options)
-        optionManies.append(contentsOf: embedding.optionManies)
-        flags.append(contentsOf: embedding.flags)
-        flagCounts.append(contentsOf: embedding.flagCounts)
-        flagInverteds.append(contentsOf: embedding.flagInverteds)
-        flagEnumerables.append(contentsOf: embedding.flagEnumerables)
+        try table.visit(optionGroup: optionGroup)
     }
 }
 
@@ -244,16 +109,16 @@ extension Command.Schema.Parser {
 
     public mutating func finalize() throws(Command.Error) {
 
-        if let group = subcommandGroup {
+        if let group = table.subcommandGroup {
             guard
-                positionals.isEmpty,
-                positionalMany == nil,
-                options.isEmpty,
-                optionManies.isEmpty,
-                flags.isEmpty,
-                flagCounts.isEmpty,
-                flagInverteds.isEmpty,
-                flagEnumerables.isEmpty
+                table.positionals.isEmpty,
+                table.positionalMany == nil,
+                table.options.isEmpty,
+                table.optionManies.isEmpty,
+                table.flags.isEmpty,
+                table.flagCounts.isEmpty,
+                table.flagInverteds.isEmpty,
+                table.flagEnumerables.isEmpty
             else {
                 throw .validationFailed(
                     reason: "Schema declares a Command.Subcommand.Group together with "
@@ -274,22 +139,8 @@ extension Command.Schema.Parser {
     }
 
     @usableFromInline
-    internal static func publicName(for name: Argument.Name) -> String {
-        switch name {
-        case .short(let short):
-            return "-\(short.character)"
-
-        case .long(let long):
-            return "--\(long.string)"
-
-        case .both(let short, let long):
-            return "-\(short.character), --\(long.string)"
-        }
-    }
-
-    @usableFromInline
     internal func validatePositionalManyArity() throws(Command.Error) {
-        guard let many = positionalMany else { return }
+        guard let many = table.positionalMany else { return }
         let count = many.count(root)
         try Self.checkArityBounds(
             arity: many.arity,
@@ -301,12 +152,12 @@ extension Command.Schema.Parser {
 
     @usableFromInline
     internal func validateOptionManyArities() throws(Command.Error) {
-        for many in optionManies {
+        for many in table.optionManies {
             let count = many.count(root)
             try Self.checkArityBounds(
                 arity: many.arity,
                 count: count,
-                name: Self.publicName(for: many.name),
+                name: many.name.spelling,
                 kind: "option"
             )
         }
@@ -361,15 +212,15 @@ extension Command.Schema.Parser {
 
     package var longNames: [String] {
         var names: [String] = []
-        for entry in options { if let long = entry.name.long { names.append(long.string) } }
-        for entry in optionManies { if let long = entry.name.long { names.append(long.string) } }
-        for entry in flags { if let long = entry.name.long { names.append(long.string) } }
-        for entry in flagCounts { if let long = entry.name.long { names.append(long.string) } }
-        for entry in flagInverteds {
+        for entry in table.options { if let long = entry.name.long { names.append(long.string) } }
+        for entry in table.optionManies { if let long = entry.name.long { names.append(long.string) } }
+        for entry in table.flags { if let long = entry.name.long { names.append(long.string) } }
+        for entry in table.flagCounts { if let long = entry.name.long { names.append(long.string) } }
+        for entry in table.flagInverteds {
             names.append(entry.positive)
             names.append(entry.negative)
         }
-        for entry in flagEnumerables {
+        for entry in table.flagEnumerables {
             for name in entry.casesByLongName.keys {
                 names.append(name)
             }

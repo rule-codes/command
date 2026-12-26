@@ -1,6 +1,6 @@
 extension Command.Help {
     @usableFromInline
-    internal struct Collector<G: Sendable & Equatable>: Command.Schema.Visitor {
+    internal struct Collector<G: Sendable>: Command.Schema.Visitor {
         @usableFromInline
         internal let initial: G?
 

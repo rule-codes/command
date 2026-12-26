@@ -5,19 +5,16 @@ extension Command.Help {
         internal let configuration: Command.Configuration
 
         @usableFromInline
-        internal let initial: Root?
-
-        @usableFromInline
         internal let layout: Command.Layout
 
         @usableFromInline
-        internal var rows: [Command.Help<Root>.Row] = []
+        internal var collector: Command.Help<Root>.Collector<Root>
 
         @inlinable
         public init(configuration: Command.Configuration, layout: Command.Layout = .init()) {
             self.configuration = configuration
-            self.initial = nil
             self.layout = layout
+            self.collector = .init()
         }
 
         @inlinable
@@ -27,8 +24,8 @@ extension Command.Help {
             layout: Command.Layout = .init()
         ) {
             self.configuration = configuration
-            self.initial = initial
             self.layout = layout
+            self.collector = .init(initial: initial)
         }
     }
 }
@@ -41,160 +38,56 @@ extension Command.Help.Visitor {
     public mutating func visit<V: Sendable & Equatable>(
         positional: Command.Positional<Root, V>
     ) throws(Never) {
-        let help = Command.Help<Root>.Default.inject(
-            positional.declaration.help,
-            initial: initial,
-            keyPath: positional.keyPath
-        )
-        rows.append(
-            .positional(
-                name: positional.declaration.name,
-                placeholder: positional.declaration.placeholder,
-                help: help,
-                visibility: positional.declaration.visibility
-            )
-        )
+        collector.visit(positional: positional)
     }
 
     public mutating func visit<V: Sendable & Equatable>(
         positionalMany: Command.Positional<Root, V>.Many
     ) throws(Never) {
-        let help = Command.Help<Root>.Default.inject(
-            positionalMany.declaration.help,
-            initial: initial,
-            keyPath: positionalMany.keyPath
-        )
-        rows.append(
-            .positionalMany(
-                name: positionalMany.declaration.name,
-                placeholder: positionalMany.declaration.placeholder,
-                help: help,
-                visibility: positionalMany.declaration.visibility
-            )
-        )
+        collector.visit(positionalMany: positionalMany)
     }
 
     public mutating func visit<V: Sendable & Equatable>(
         option: Command.Option<Root, V>
     ) throws(Never) {
-        let help = Command.Help<Root>.Default.inject(
-            option.declaration.help,
-            initial: initial,
-            keyPath: option.keyPath
-        )
-        rows.append(
-            .option(
-                name: option.declaration.name,
-                placeholder: option.declaration.placeholder,
-                help: help,
-                visibility: option.declaration.visibility
-            )
-        )
+        collector.visit(option: option)
     }
 
     public mutating func visit<V: Sendable & Equatable>(
         optionMany: Command.Option<Root, V>.Many
     ) throws(Never) {
-        let help = Command.Help<Root>.Default.inject(
-            optionMany.declaration.help,
-            initial: initial,
-            keyPath: optionMany.keyPath
-        )
-        rows.append(
-            .optionMany(
-                name: optionMany.declaration.name,
-                placeholder: optionMany.declaration.placeholder,
-                help: help,
-                visibility: optionMany.declaration.visibility
-            )
-        )
+        collector.visit(optionMany: optionMany)
     }
 
-    public mutating func visit(flag: Command.Flag<Root>) throws(Never) {
-        rows.append(
-            .flag(
-                name: flag.declaration.name,
-                help: flag.declaration.help,
-                visibility: flag.declaration.visibility
-            )
-        )
+    public mutating func visit(
+        flag: Command.Flag<Root>
+    ) throws(Never) {
+        collector.visit(flag: flag)
     }
 
     public mutating func visit(
         flagCount: Command.Flag<Root>.Count
     ) throws(Never) {
-        let help = Command.Help<Root>.Default.inject(
-            flagCount.declaration.help,
-            initial: initial,
-            keyPath: flagCount.keyPath
-        )
-        rows.append(
-            .flagCount(
-                name: flagCount.declaration.name,
-                help: help,
-                visibility: flagCount.declaration.visibility
-            )
-        )
+        collector.visit(flagCount: flagCount)
     }
 
     public mutating func visit(
         flagInverted: Command.Flag<Root>.Inverted
     ) throws(Never) {
-        var help = flagInverted.help
-        if help.defaults == nil, let initial {
-            let value = initial[keyPath: flagInverted.keyPath]
-            let renderedName = value ? flagInverted.positive : flagInverted.negative
-            help = Argument.Help(
-                abstract: help.abstract,
-                discussion: help.discussion,
-                placeholder: help.placeholder,
-                defaults: "--" + renderedName
-            )
-        }
-        rows.append(
-            .flagInverted(
-                positive: flagInverted.positive,
-                negative: flagInverted.negative,
-                help: help,
-                visibility: flagInverted.visibility
-            )
-        )
+        collector.visit(flagInverted: flagInverted)
     }
 
     public mutating func visit<E: Argument.Flag.Enumerable>(
         flagEnumerable: Command.Flag<Root>.Enumerable<E>
     ) throws(Never) {
-        var help = flagEnumerable.help
-        if help.defaults == nil, let initial {
-            let value = initial[keyPath: flagEnumerable.keyPath]
-            let renderedName = E.name(for: value).string
-            help = Argument.Help(
-                abstract: help.abstract,
-                discussion: help.discussion,
-                placeholder: help.placeholder,
-                defaults: "--" + renderedName
-            )
-        }
-        let cases: [Command.Help<Root>.Case] = E.allCases.map { value in
-            Command.Help<Root>.Case(
-                name: E.name(for: value).string,
-                help: E.help(for: value)
-            )
-        }
-        rows.append(
-            .flagEnumerable(
-                cases: cases,
-                help: help,
-                visibility: flagEnumerable.visibility
-            )
-        )
+        collector.visit(flagEnumerable: flagEnumerable)
     }
 
     public mutating func visit(
         subcommandGroup group: Command.Subcommand.Group<Root>
     ) throws(Never) {
         for binding in group.bindings {
-            rows.append(
+            collector.rows.append(
                 .subcommand(
                     name: binding.name,
                     help: binding.help,
@@ -207,14 +100,7 @@ extension Command.Help.Visitor {
     public mutating func visit<G: Sendable & Equatable>(
         optionGroup: Command.Group<Root, G>
     ) throws(Never) {
-        if optionGroup.visibility == .hidden {
-            return
-        }
-
-        let innerInitial: G? = initial.map { $0[keyPath: optionGroup.keyPath] }
-        var fragment = Command.Help<Root>.Collector<G>(initial: innerInitial)
-        optionGroup.schema.accept(&fragment)
-        rows.append(contentsOf: fragment.rows)
+        collector.visit(optionGroup: optionGroup)
     }
 
     public func render() -> String {
@@ -240,7 +126,7 @@ extension Command.Help.Visitor {
             layout.paragraph(configuration.discussion, indent: "  ", into: &output)
         }
 
-        let visibleRows = rows.filter { row in
+        let visibleRows = collector.rows.filter { row in
             switch row {
             case .positional(_, _, _, let visibility),
                 .positionalMany(_, _, _, let visibility),
@@ -267,16 +153,16 @@ extension Command.Help.Visitor {
                 arguments.append(("<\(placeholder)>...", described(help)))
 
             case .option(let name, let placeholder, let help, _):
-                options.append((formatOptionName(name) + " <\(placeholder)>", described(help)))
+                options.append((name.spelling + " <\(placeholder)>", described(help)))
 
             case .optionMany(let name, let placeholder, let help, _):
-                options.append((formatOptionName(name) + " <\(placeholder)>...", described(help)))
+                options.append((name.spelling + " <\(placeholder)>...", described(help)))
 
             case .flag(let name, let help, _):
-                options.append((formatOptionName(name), described(help)))
+                options.append((name.spelling, described(help)))
 
             case .flagCount(let name, let help, _):
-                options.append((formatOptionName(name) + "...", described(help)))
+                options.append((name.spelling + "...", described(help)))
 
             case .flagInverted(let positive, let negative, let help, _):
                 options.append(("--\(positive)/--\(negative)", described(help)))
@@ -321,26 +207,26 @@ extension Command.Help.Visitor {
 
     private func renderUsage(into output: inout String) {
         var parts: [String] = []
-        for row in rows {
+        for row in collector.rows {
             switch row {
             case .positional, .positionalMany, .subcommand:
                 continue
 
             case .option(let name, let placeholder, _, let visibility):
                 guard visibility == .visible else { continue }
-                parts.append("[\(formatOptionName(name)) <\(placeholder)>]")
+                parts.append("[\(name.spelling) <\(placeholder)>]")
 
             case .optionMany(let name, let placeholder, _, let visibility):
                 guard visibility == .visible else { continue }
-                parts.append("[\(formatOptionName(name)) <\(placeholder)>]...")
+                parts.append("[\(name.spelling) <\(placeholder)>]...")
 
             case .flag(let name, _, let visibility):
                 guard visibility == .visible else { continue }
-                parts.append("[\(formatOptionName(name))]")
+                parts.append("[\(name.spelling)]")
 
             case .flagCount(let name, _, let visibility):
                 guard visibility == .visible else { continue }
-                parts.append("[\(formatOptionName(name))...]")
+                parts.append("[\(name.spelling)...]")
 
             case .flagInverted(let positive, let negative, _, let visibility):
                 guard visibility == .visible else { continue }
@@ -353,14 +239,14 @@ extension Command.Help.Visitor {
             }
         }
 
-        let hasSubcommands = rows.contains { row in
+        let hasSubcommands = collector.rows.contains { row in
             if case .subcommand = row { return true }
             return false
         }
         if hasSubcommands {
             parts.append("<subcommand>")
         }
-        for row in rows {
+        for row in collector.rows {
             switch row {
             case .positional(_, let placeholder, _, let visibility):
                 guard visibility == .visible else { continue }
@@ -375,18 +261,5 @@ extension Command.Help.Visitor {
             }
         }
         layout.usage(configuration.name, parts, into: &output)
-    }
-
-    private func formatOptionName(_ name: Argument.Name) -> String {
-        switch name {
-        case .short(let short):
-            return "-\(short.character)"
-
-        case .long(let long):
-            return "--\(long.string)"
-
-        case .both(let short, let long):
-            return "-\(short.character), --\(long.string)"
-        }
     }
 }
