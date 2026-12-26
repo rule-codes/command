@@ -52,7 +52,7 @@
             case .integer: "integer"
             case .number: "number"
             case .optional(let wrapped): placeholder(of: wrapped)
-            case .any, .array, .dictionary, .object: "json"
+            case .any, .array, .dictionary, .object, .named, .reference: "json"
             }
         }
 
@@ -69,7 +69,7 @@
             case .optional(let wrapped):
                 write(placeholder: wrapped, into: &buffer)
 
-            case .string, .boolean, .integer, .number, .any, .array, .dictionary, .object:
+            case .string, .boolean, .integer, .number, .any, .array, .dictionary, .object, .named, .reference:
                 buffer += placeholder(of: shape)
             }
         }
@@ -98,7 +98,7 @@
             case .optional(let wrapped):
                 return try value(text, as: wrapped)
 
-            case .any, .array, .dictionary, .object:
+            case .any, .array, .dictionary, .object, .named, .reference:
                 do throws(JSON.Error) {
                     return try JSON.parse(text)
                 } catch {

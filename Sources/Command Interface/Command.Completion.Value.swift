@@ -11,7 +11,7 @@
             case .optional(let wrapped):
                 self.init(choices: wrapped)
 
-            case .string, .boolean, .integer, .number, .any, .array, .dictionary, .object:
+            case .string, .boolean, .integer, .number, .any, .array, .dictionary, .object, .named, .reference:
                 self = .none
             }
         }

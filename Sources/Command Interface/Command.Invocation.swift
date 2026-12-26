@@ -47,7 +47,7 @@
             Root.Offered.Members: Command.Members
         {
             let members: [JSON.Shape.Member] =
-                if case .object(let members) = Options.coder.shape {
+                if case .object(let members) = Options.coder.shape.unnamed {
                     members
                 } else {
                     []

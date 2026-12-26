@@ -55,7 +55,7 @@
             failure: @escaping @Sendable (any Swift.Error) -> Int32
         ) -> Command.Subcommand.Derived<Command.Invocation> {
             let members: [JSON.Shape.Member] =
-                if case .object(let members) = Head.Input.coder.shape {
+                if case .object(let members) = Head.Input.coder.shape.unnamed {
                     members
                 } else {
                     []

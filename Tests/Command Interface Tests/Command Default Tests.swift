@@ -19,6 +19,14 @@
         }
     }
 
+    enum Outline {
+        @Coded
+        struct Options: Sendable {
+            var label: Swift.String
+            var items: [Outline.Options]
+        }
+    }
+
     @Suite
     struct `Command Default Tests` {
         static let failing = ["parcels", "retrieve", "--id", "none"]
@@ -31,6 +39,19 @@
                 guard case .exit(let code, _) = error else { return nil }
                 return code
             }
+        }
+
+        @Test
+        func `an option of the whole command that holds itself is read`() async throws {
+            let invocation = try Command.Invocation.parse(
+                ["--label", "a", "--items", #"{"label":"b","items":[]}"#] + ["parcels", "retrieve", "--id", "p-1"],
+                name: "outline",
+                options: Outline.Options.self
+            ) { (options: Outline.Options) in
+                #expect(options.items.map(\.label) == ["b"])
+                return Depot.API.fake(log: Depot.Log())
+            }
+            #expect(await Self.code(invocation) == nil)
         }
 
         @Test
