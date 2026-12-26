@@ -41,6 +41,13 @@
             }
 
             @Test
+            func `An interface that offers less gives subcommands for what it offers only`() async throws {
+                #expect(Command.Invocation.subcommands(of: Vault.API.fake).map(\.name) == ["count"])
+                let invocation = try Command.Invocation.parse(["count"], of: Vault.API.fake, name: "vault")
+                #expect(try await invocation.run() == "2")
+            }
+
+            @Test
             func `An operation without parameters runs and writes its output with the output's coder`() async throws {
                 #expect(try await `Command Interface Tests`.run(["ping"]) == "true")
             }

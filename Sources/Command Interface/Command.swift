@@ -15,8 +15,8 @@
             arguments: [Swift.String]? = nil
         ) async -> Never
         where
-            Root.Structure.Operations: Command.Operations,
-            Root.Structure.Members: Command.Members
+            Root.Offered.Operations: Command.Operations,
+            Root.Offered.Members: Command.Members
         {
             await run { () throws(Command.Error) in
                 try Command.Invocation.parse(
@@ -41,8 +41,8 @@
             of make: @escaping @Sendable (Options) throws(Command.Error) -> Root
         ) async -> Never
         where
-            Root.Structure.Operations: Command.Operations,
-            Root.Structure.Members: Command.Members
+            Root.Offered.Operations: Command.Operations,
+            Root.Offered.Members: Command.Members
         {
             await run { () throws(Command.Error) in
                 try Command.Invocation.parse(

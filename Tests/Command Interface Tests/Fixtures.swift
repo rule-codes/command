@@ -71,4 +71,33 @@
             )
         }
     }
+
+    enum Vault {
+
+        struct Token: Sendable {
+            var text: String
+        }
+
+        @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
+        struct Doors: Doors.Interface, Sendable {
+            protocol Interface {
+                func open(id: String) async -> Vault.Token
+            }
+        }
+
+        @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
+        struct API: API.Interface, Sendable {
+            protocol Interface {
+                var doors: Vault.Doors { get }
+                func unlock(id: String) async -> Vault.Token
+                func count() async -> Int
+            }
+        }
+    }
+
+    extension Vault.API {
+        typealias Offered = Interface::Interface.Offer<Interface::Interface.Cons<Vault.API.Count, Interface::Interface.Empty<Vault.API>>, Interface::Interface.Empty<Vault.API>>
+
+        static let fake = Self(unlock: { _ in .init(text: "a") }, count: { _ in 2 }, doors: .init(open: { _ in .init(text: "b") }))
+    }
 #endif

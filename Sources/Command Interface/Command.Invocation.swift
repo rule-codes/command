@@ -24,8 +24,8 @@
             failure: @escaping @Sendable (any Swift.Error) -> Int32 = { _ in 1 }
         ) throws(Command.Error) -> Self
         where
-            Root.Structure.Operations: Command.Operations,
-            Root.Structure.Members: Command.Members
+            Root.Offered.Operations: Command.Operations,
+            Root.Offered.Members: Command.Members
         {
             try read(argv, name: name, members: [], fields: [], descriptions: descriptions, beside: beside, failure: failure) { _ in
                 implementation
@@ -43,8 +43,8 @@
             of make: @escaping @Sendable (Options) throws(Command.Error) -> Root
         ) throws(Command.Error) -> Self
         where
-            Root.Structure.Operations: Command.Operations,
-            Root.Structure.Members: Command.Members
+            Root.Offered.Operations: Command.Operations,
+            Root.Offered.Members: Command.Members
         {
             let members: [JSON.Shape.Member] =
                 if case .object(let members) = Options.coder.shape {
@@ -86,8 +86,8 @@
             root: @escaping @Sendable (JSON) throws(Command.Error) -> Root
         ) throws(Command.Error) -> Self
         where
-            Root.Structure.Operations: Command.Operations,
-            Root.Structure.Members: Command.Members
+            Root.Offered.Operations: Command.Operations,
+            Root.Offered.Members: Command.Members
         {
             let shell = Command.requested(by: argv)
             let boundary = Command.Values.boundary(argv, members: members)
@@ -139,8 +139,8 @@
             failure: @escaping @Sendable (any Swift.Error) -> Int32 = { _ in 1 }
         ) -> [Command.Subcommand.Derived<Self>]
         where
-            Root.Structure.Operations: Command.Operations,
-            Root.Structure.Members: Command.Members
+            Root.Offered.Operations: Command.Operations,
+            Root.Offered.Members: Command.Members
         {
             subcommands(at: { () throws(Command.Error) in implementation }, descriptions: descriptions, failure: failure)
         }
@@ -151,11 +151,11 @@
             failure: @escaping @Sendable (any Swift.Error) -> Int32
         ) -> [Command.Subcommand.Derived<Self>]
         where
-            Root.Structure.Operations: Command.Operations,
-            Root.Structure.Members: Command.Members
+            Root.Offered.Operations: Command.Operations,
+            Root.Offered.Members: Command.Members
         {
-            Root.Structure.Operations.subcommands(of: root, at: .root, descriptions: descriptions, failure: failure)
-                + Root.Structure.Members.subcommands(of: root, below: .root, descriptions: descriptions, failure: failure)
+            Root.Offered.Operations.subcommands(of: root, at: .root, descriptions: descriptions, failure: failure)
+                + Root.Offered.Members.subcommands(of: root, below: .root, descriptions: descriptions, failure: failure)
         }
 
         static let unchosen = Self { "" }
