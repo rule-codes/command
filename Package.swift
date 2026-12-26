@@ -66,6 +66,7 @@ let package = Package(
                 .product(name: "Version", package: "version"),
                 .product(name: "Console", package: "console"),
                 .product(name: "Terminal", package: "terminal"),
+                .product(name: "Terminal Error", package: "terminal"),
                 .product(
                     name: "Kernel",
                     package: "kernel",

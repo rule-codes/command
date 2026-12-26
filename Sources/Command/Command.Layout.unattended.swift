@@ -5,9 +5,11 @@ internal import Environment
 #if os(Windows)
     internal import Microsoft_Windows_32_Kernel_Terminal
     internal import Terminal
+    internal import Terminal_Error
 #elseif os(macOS) || os(iOS) || os(tvOS) || os(watchOS) || os(visionOS) || os(Linux)
     internal import Kernel
     internal import Terminal
+    internal import Terminal_Error
 #endif
 
 extension Command.Layout {
