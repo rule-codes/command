@@ -12,6 +12,22 @@
             public var fields: [Command.Field]
             public var output: Command.Output
 
+            public init(
+                subcommand: ObjectIdentifier,
+                under names: [String]? = nil,
+                _ text: String,
+                discussion: String = "",
+                fields: [Command.Field] = [],
+                output: Command.Output = .json
+            ) {
+                self.subcommand = subcommand
+                self.names = names
+                self.text = text
+                self.discussion = discussion
+                self.fields = fields
+                self.output = output
+            }
+
             public init<Operation: Interface::Interface.Operation.Declared>(
                 _ operation: Operation.Type,
                 under names: [String]? = nil,
@@ -20,12 +36,7 @@
                 fields: [Command.Field] = [],
                 output: Command.Output = .json
             ) {
-                self.subcommand = ObjectIdentifier(operation)
-                self.names = names
-                self.text = text
-                self.discussion = discussion
-                self.fields = fields
-                self.output = output
+                self.init(subcommand: ObjectIdentifier(operation), under: names, text, discussion: discussion, fields: fields, output: output)
             }
 
             public init<Member: Interface::Interface.Member>(
@@ -36,12 +47,7 @@
                 fields: [Command.Field] = [],
                 output: Command.Output = .json
             ) {
-                self.subcommand = ObjectIdentifier(member)
-                self.names = names
-                self.text = text
-                self.discussion = discussion
-                self.fields = fields
-                self.output = output
+                self.init(subcommand: ObjectIdentifier(member), under: names, text, discussion: discussion, fields: fields, output: output)
             }
         }
     }

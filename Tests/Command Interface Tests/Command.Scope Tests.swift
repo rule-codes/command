@@ -34,7 +34,7 @@
                     defer { events.all.withLock { $0.append("close \(database)") } }
                     return try await body(Depot.API.fake(log: Depot.Log()))
                 },
-                descriptions: [Command.Description(Depot.Parcels.Retrieve.self, "Retrieves one parcel.")]
+                descriptions: [Command.Description(subcommand: ObjectIdentifier(Depot.Parcels.Retrieve.self), "Retrieves one parcel.")]
             )
         }
 
