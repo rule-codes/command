@@ -77,6 +77,11 @@
                     let values = try Command.Values.parse(argv, members: taken, fields: declared)
                     let options = try values.json(scope.members)
                     let arguments = try values.json(members)
+                    do throws(JSON.Error) {
+                        _ = try Head.Input.deserialize(arguments)
+                    } catch {
+                        throw .validationFailed(reason: "\(error)")
+                    }
                     return Command.Invocation { () async throws(Command.Error) -> String in
                         try await scope.entering(options) { root async throws(Command.Error) -> String in
                             switch await Head.serve(arguments, on: path.child(of: root)) {

@@ -64,6 +64,13 @@
         }
 
         @Test
+        func `an input the operation cannot read is refused before the implementation is made`() {
+            let events = Events()
+            #expect(throws: Command.Error.self) { try Self.parse(["create", "--database", "disk", "--draft", #"{"label":"lamp"}"#], events) }
+            #expect(events.all.withLock { $0 }.isEmpty)
+        }
+
+        @Test
         func `the help of a subcommand names the shared option first`() {
             #expect(
                 throws: Command.Error.helpRequestedForSubcommand(
