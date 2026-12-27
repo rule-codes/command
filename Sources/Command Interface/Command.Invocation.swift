@@ -46,12 +46,7 @@
             Root.Structure.Offered.Operations: Command.Operations,
             Root.Structure.Offered.Members: Command.Members
         {
-            let members: [JSON.Shape.Member] =
-                if case .object(let members) = Options.coder.shape.unnamed {
-                    members
-                } else {
-                    []
-                }
+            let members = Command.Values.members(of: Options.coder.shape)
             precondition(
                 members.allSatisfy { !Command.Values.field(for: $0, in: fields).isArgument },
                 "an option of the whole command has a name"
@@ -65,13 +60,7 @@
                 beside: beside,
                 failure: failure
             ) { arguments throws(Command.Error) in
-                let options: Options
-                do throws(JSON.Error) {
-                    options = try Options.deserialize(arguments)
-                } catch {
-                    throw .validationFailed(reason: "\(error)")
-                }
-                return try make(options)
+                try make(try Command.Values.options(arguments))
             }
         }
 
@@ -101,7 +90,7 @@
             }
             let given = values ?? .init()
             let derived = subcommands(
-                at: { () throws(Command.Error) in try root(try given.json(members)) },
+                within: Command.Scope(of: { () throws(Command.Error) in try root(try given.json(members)) }),
                 descriptions: descriptions,
                 failure: failure
             )
@@ -142,20 +131,20 @@
             Root.Structure.Offered.Operations: Command.Operations,
             Root.Structure.Offered.Members: Command.Members
         {
-            subcommands(at: { () throws(Command.Error) in implementation }, descriptions: descriptions, failure: failure)
+            subcommands(within: Command.Scope(of: { () throws(Command.Error) in implementation }), descriptions: descriptions, failure: failure)
         }
 
-        static func subcommands<Root: Interface::Interface.Structured & Sendable>(
-            at root: @escaping @Sendable () throws(Command.Error) -> Root,
-            descriptions: [Command.Description],
-            failure: @escaping @Sendable (any Swift.Error) -> Int32
+        public static func subcommands<Root: Interface::Interface.Structured & Sendable>(
+            within scope: Command.Scope<Root>,
+            descriptions: [Command.Description] = [],
+            failure: @escaping @Sendable (any Swift.Error) -> Int32 = { _ in 1 }
         ) -> [Command.Subcommand.Derived<Self>]
         where
             Root.Structure.Offered.Operations: Command.Operations,
             Root.Structure.Offered.Members: Command.Members
         {
-            Root.Structure.Offered.Operations.subcommands(of: root, at: .root, descriptions: descriptions, failure: failure)
-                + Root.Structure.Offered.Members.subcommands(of: root, below: .root, descriptions: descriptions, failure: failure)
+            Root.Structure.Offered.Operations.subcommands(of: scope, at: .root, descriptions: descriptions, failure: failure)
+                + Root.Structure.Offered.Members.subcommands(of: scope, below: .root, descriptions: descriptions, failure: failure)
         }
 
         static let unchosen = Self { "" }

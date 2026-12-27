@@ -97,5 +97,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Command.Operations` (protocol)
 - `Command.Output` (enum)
 - `Command.Parameter` (enum)
+- `Command.Scope` (struct)
 - `Command.Subcommand.Derived` (struct)
 - `Command.Values` (struct)

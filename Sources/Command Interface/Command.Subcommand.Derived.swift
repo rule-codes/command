@@ -49,6 +49,17 @@
     }
 
     extension Command.Subcommand.Derived {
+        public func map<Whole: Sendable>(_ transform: @escaping @Sendable (Root) -> Whole) -> Command.Subcommand.Derived<Whole> {
+            let parsing = self.parsing
+            return Command.Subcommand.Derived<Whole>(
+                name: name,
+                help: help,
+                parsing: { argv throws(Command.Error) in transform(try parsing(argv)) },
+                rendering: rendering,
+                completing: completing
+            )
+        }
+
         public static func render(
             _ subcommands: [Self],
             titled name: String,
@@ -65,7 +76,7 @@
             )
         }
 
-        static func group(_ subcommands: [Self]) -> Command.Subcommand.Group<Root> {
+        public static func group(_ subcommands: [Self]) -> Command.Subcommand.Group<Root> {
             Command.Subcommand.Group<Root> {
                 for subcommand in subcommands {
                     subcommand

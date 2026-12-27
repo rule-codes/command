@@ -9,7 +9,7 @@
     extension Command {
         public protocol Operations: Interface::Interface.List.Operations {
             static func subcommands<Root: Interface::Interface.Structured & Sendable>(
-                of root: @escaping @Sendable () throws(Command.Error) -> Root,
+                of scope: Command.Scope<Root>,
                 at path: Interface::Interface.Path<Root, Owner>,
                 descriptions: [Command.Description],
                 failure: @escaping @Sendable (any Swift.Error) -> Int32
@@ -20,7 +20,7 @@
     extension Interface::Interface.Empty: Command.Operations
     where Owner: Interface::Interface.Structured {
         public static func subcommands<Root: Interface::Interface.Structured & Sendable>(
-            of root: @escaping @Sendable () throws(Command.Error) -> Root,
+            of scope: Command.Scope<Root>,
             at path: Interface::Interface.Path<Root, Owner>,
             descriptions: [Command.Description],
             failure: @escaping @Sendable (any Swift.Error) -> Int32
@@ -39,27 +39,22 @@
         Tail.Owner == Head.Owner
     {
         public static func subcommands<Root: Interface::Interface.Structured & Sendable>(
-            of root: @escaping @Sendable () throws(Command.Error) -> Root,
+            of scope: Command.Scope<Root>,
             at path: Interface::Interface.Path<Root, Head.Owner>,
             descriptions: [Command.Description],
             failure: @escaping @Sendable (any Swift.Error) -> Int32
         ) -> [Command.Subcommand.Derived<Command.Invocation>] {
-            [subcommand(of: root, at: path, descriptions: descriptions, failure: failure)]
-                + Tail.subcommands(of: root, at: path, descriptions: descriptions, failure: failure)
+            [subcommand(of: scope, at: path, descriptions: descriptions, failure: failure)]
+                + Tail.subcommands(of: scope, at: path, descriptions: descriptions, failure: failure)
         }
 
         static func subcommand<Root: Interface::Interface.Structured & Sendable>(
-            of root: @escaping @Sendable () throws(Command.Error) -> Root,
+            of scope: Command.Scope<Root>,
             at path: Interface::Interface.Path<Root, Head.Owner>,
             descriptions: [Command.Description],
             failure: @escaping @Sendable (any Swift.Error) -> Int32
         ) -> Command.Subcommand.Derived<Command.Invocation> {
-            let members: [JSON.Shape.Member] =
-                if case .object(let members) = Head.Input.coder.shape.unnamed {
-                    members
-                } else {
-                    []
-                }
+            let members = Command.Values.members(of: Head.Input.coder.shape)
             let description = Command.Description.find(for: Head.self, under: path.names, in: descriptions)
             let abstract = description?.text ?? ""
             let discussion = description?.discussion ?? ""
@@ -69,29 +64,38 @@
                 Set(fields.map(\.key)).isSubset(of: members.map(\.key)),
                 "a field of \(Head.name) is declared that its input does not have"
             )
+            precondition(
+                Set(scope.members.map(\.key)).isDisjoint(with: members.map(\.key)),
+                "an option of every subcommand has the name of an input of \(Head.name)"
+            )
+            let taken = scope.members + members
+            let declared = scope.fields + fields
             return Command.Subcommand.Derived(
                 name: Head.name,
                 help: Argument.Help(abstract: abstract, discussion: discussion),
                 parsing: { argv throws(Command.Error) in
-                    let arguments = try Command.Values.parse(argv, members: members, fields: fields).json(members)
+                    let values = try Command.Values.parse(argv, members: taken, fields: declared)
+                    let options = try values.json(scope.members)
+                    let arguments = try values.json(members)
                     return Command.Invocation { () async throws(Command.Error) -> String in
-                        let owner = path.child(of: try root())
-                        switch await Head.serve(arguments, on: owner) {
-                        case .invalid(let error):
-                            throw .validationFailed(reason: "\(error)")
+                        try await scope.entering(options) { root async throws(Command.Error) -> String in
+                            switch await Head.serve(arguments, on: path.child(of: root)) {
+                            case .invalid(let error):
+                                throw .validationFailed(reason: "\(error)")
 
-                        case .failed(let error):
-                            throw .exit(code: failure(error), message: "Error: \(error)")
+                            case .failed(let error):
+                                throw .exit(code: failure(error), message: "Error: \(error)")
 
-                        case .returned(let value):
-                            return value.map(output.string) ?? ""
+                            case .returned(let value):
+                                return value.map(output.string) ?? ""
+                            }
                         }
                     }
                 },
                 rendering: { buffer, name in
                     Command.Values.render(
-                        members,
-                        fields: fields,
+                        taken,
+                        fields: declared,
                         titled: name,
                         abstract: abstract,
                         discussion: discussion,
@@ -99,7 +103,7 @@
                     )
                 },
                 completing: {
-                    Command.Completion.Node(name: Head.name, abstract: abstract, members: members, fields: fields)
+                    Command.Completion.Node(name: Head.name, abstract: abstract, members: taken, fields: declared)
                 }
             )
         }
@@ -108,13 +112,13 @@
     extension Interface::Interface.Join: Command.Operations
     where Left: Command.Operations, Right: Command.Operations, Right.Owner == Left.Owner {
         public static func subcommands<Root: Interface::Interface.Structured & Sendable>(
-            of root: @escaping @Sendable () throws(Command.Error) -> Root,
+            of scope: Command.Scope<Root>,
             at path: Interface::Interface.Path<Root, Left.Owner>,
             descriptions: [Command.Description],
             failure: @escaping @Sendable (any Swift.Error) -> Int32
         ) -> [Command.Subcommand.Derived<Command.Invocation>] {
-            Left.subcommands(of: root, at: path, descriptions: descriptions, failure: failure)
-                + Right.subcommands(of: root, at: path, descriptions: descriptions, failure: failure)
+            Left.subcommands(of: scope, at: path, descriptions: descriptions, failure: failure)
+                + Right.subcommands(of: scope, at: path, descriptions: descriptions, failure: failure)
         }
     }
 #endif

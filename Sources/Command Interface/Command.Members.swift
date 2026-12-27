@@ -6,7 +6,7 @@
     extension Command {
         public protocol Members: Interface::Interface.List.Members {
             static func subcommands<Root: Interface::Interface.Structured & Sendable>(
-                of root: @escaping @Sendable () throws(Command.Error) -> Root,
+                of scope: Command.Scope<Root>,
                 below path: Interface::Interface.Path<Root, Parent>,
                 descriptions: [Command.Description],
                 failure: @escaping @Sendable (any Swift.Error) -> Int32
@@ -17,7 +17,7 @@
     extension Interface::Interface.Empty: Command.Members
     where Owner: Interface::Interface.Structured {
         public static func subcommands<Root: Interface::Interface.Structured & Sendable>(
-            of root: @escaping @Sendable () throws(Command.Error) -> Root,
+            of scope: Command.Scope<Root>,
             below path: Interface::Interface.Path<Root, Owner>,
             descriptions: [Command.Description],
             failure: @escaping @Sendable (any Swift.Error) -> Int32
@@ -35,15 +35,15 @@
         Tail.Parent == Head.Owner
     {
         public static func subcommands<Root: Interface::Interface.Structured & Sendable>(
-            of root: @escaping @Sendable () throws(Command.Error) -> Root,
+            of scope: Command.Scope<Root>,
             below path: Interface::Interface.Path<Root, Head.Owner>,
             descriptions: [Command.Description],
             failure: @escaping @Sendable (any Swift.Error) -> Int32
         ) -> [Command.Subcommand.Derived<Command.Invocation>] {
             let child = path.appending(Head.self)
             let subcommands =
-                Head.Value.Structure.Offered.Operations.subcommands(of: root, at: child, descriptions: descriptions, failure: failure)
-                + Head.Value.Structure.Offered.Members.subcommands(of: root, below: child, descriptions: descriptions, failure: failure)
+                Head.Value.Structure.Offered.Operations.subcommands(of: scope, at: child, descriptions: descriptions, failure: failure)
+                + Head.Value.Structure.Offered.Members.subcommands(of: scope, below: child, descriptions: descriptions, failure: failure)
             let description = Command.Description.find(for: Head.self, under: path.names, in: descriptions)
             let discussion = description?.discussion ?? ""
             let derived = Command.Subcommand.Derived<Command.Invocation>(
@@ -68,20 +68,20 @@
                     )
                 }
             )
-            return [derived] + Tail.subcommands(of: root, below: path, descriptions: descriptions, failure: failure)
+            return [derived] + Tail.subcommands(of: scope, below: path, descriptions: descriptions, failure: failure)
         }
     }
 
     extension Interface::Interface.Join: Command.Members
     where Left: Command.Members, Right: Command.Members, Right.Parent == Left.Parent {
         public static func subcommands<Root: Interface::Interface.Structured & Sendable>(
-            of root: @escaping @Sendable () throws(Command.Error) -> Root,
+            of scope: Command.Scope<Root>,
             below path: Interface::Interface.Path<Root, Left.Parent>,
             descriptions: [Command.Description],
             failure: @escaping @Sendable (any Swift.Error) -> Int32
         ) -> [Command.Subcommand.Derived<Command.Invocation>] {
-            Left.subcommands(of: root, below: path, descriptions: descriptions, failure: failure)
-                + Right.subcommands(of: root, below: path, descriptions: descriptions, failure: failure)
+            Left.subcommands(of: scope, below: path, descriptions: descriptions, failure: failure)
+                + Right.subcommands(of: scope, below: path, descriptions: descriptions, failure: failure)
         }
     }
 #endif
