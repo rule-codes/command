@@ -48,4 +48,10 @@ struct `Command.Completion.Node Tests` {
         visitor.visit(positionalMany: .init(\.self, name: "modes"))
         #expect(visitor.operands == [.init(value: .values(["debug", "release"]), arity: .many)])
     }
+
+    @Test
+    func `an extension is matched as it is written`() {
+        let node = Command.Completion.Node(name: "a", operands: [.init(value: .files(extensions: ["c*", "h(1)", "x"]))])
+        #expect(node.script(for: .zsh).contains(#"_files -g '*.(c\*|h\(1\)|x)' ;;"#))
+    }
 }

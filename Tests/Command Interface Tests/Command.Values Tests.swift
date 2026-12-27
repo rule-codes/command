@@ -57,6 +57,17 @@
             #expect(set[option: "maximumCount"] == .number(3))
         }
 
+        @Test
+        func `an environment variable that cannot be read names its option, and a list is named the same way`() throws {
+            let error = #expect(throws: Command.Error.self) {
+                try Environment.overlay(["COMMAND_VALUES_COUNT": "x"]) { () throws(Command.Error) in try Self.parse(["a"]) }
+            }
+            #expect(error == .invalidEnvironmentValue(name: "--maximum-count", environment: "COMMAND_VALUES_COUNT", value: "x"))
+            #expect(
+                Self.message(["a", "--tags"]) == "Error: Missing value for option '--tags'."
+            )
+        }
+
         @Test(arguments: [
             ([], "missing"),
             (["a", "x"], "others"),

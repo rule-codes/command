@@ -301,4 +301,28 @@ struct `Command.Schema.Parser Tests` {
         }
         #expect(parsed.left == 4)
     }
+
+    @Test
+    func `a command line that cannot be cut into tokens is refused before anything in it is read`() {
+        guard case .tokenizer(_, argvIndex: 1)? = Self.failure(["--unknown", "-="], Counted(), Counted.schema) else {
+            Issue.record("expected the tokenizer to refuse")
+            return
+        }
+    }
+
+    @Test
+    func `the variable COLUMNS gives the width of a layout`() {
+        #expect(Environment.overlay(["COLUMNS": "31"]) { Command.Layout().width } == 31)
+    }
+
+    @Test
+    func `an option is named with its dashes, also where it takes a list`() throws {
+        var parser = try Command.Schema.Parser(argv: [], rootName: "", root: Every.Leaf())
+        try Every.Leaf.schema.accept(&parser)
+        #expect(parser.option(long: "tag").map(parser.name(of:)) == "-t, --tag")
+        #expect(parser.option(short: "o").map(parser.name(of:)) == "-o, --out")
+        #expect(parser.positional(at: 0).map(parser.name(of:)) == "input")
+        #expect(parser.positional(at: 1).map(parser.name(of:)) == "extras")
+        #expect(parser.positional(at: -1).map(parser.name(of:)) == "extras")
+    }
 }

@@ -207,4 +207,22 @@ struct `Command.Layout Tests` {
             }
         }
     #endif
+
+    @Test
+    func `a part of the usage as wide as the layout is kept whole, and a wider one is cut at its spaces`() {
+        func usage(_ width: Cardinal) -> Swift.String {
+            var buffer = ""
+            Command.Layout(width: width).usage("a", ["[--to <to>]"], into: &buffer)
+            return buffer
+        }
+        #expect(usage(11) == "USAGE: a\n[--to <to>]\n")
+        #expect(usage(10) == "USAGE: a\n  [--to\n  <to>]\n")
+    }
+
+    @Test
+    func `an indented word that is too long starts on its own line and not below an empty one`() {
+        var buffer = ""
+        Command.Layout(width: 10).paragraph("abcdefghijkl m", indent: "  ", into: &buffer)
+        #expect(buffer == "abcdefghijkl\n  m\n")
+    }
 }

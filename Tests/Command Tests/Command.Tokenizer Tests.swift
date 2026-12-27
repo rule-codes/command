@@ -77,5 +77,21 @@ extension `Command.Tokenizer Tests` {
                 ]
             )
         }
+
+        @Test
+        func `each token of the utility syntax has its kind of argument`() {
+            #expect(Command.Tokenizer.map(l2Kind: .shortFlag("a")) == .shortCluster("a"))
+            #expect(Command.Tokenizer.map(l2Kind: .shortCluster("ab")) == .shortCluster("ab"))
+            #expect(Command.Tokenizer.map(l2Kind: .shortValue("b")) == .value("b"))
+            #expect(Command.Tokenizer.map(l2Kind: .operand("c")) == .positional("c"))
+            #expect(Command.Tokenizer.map(l2Kind: .endOfOptions) == .endOfOptions)
+        }
+
+        @Test
+        func `each token keeps the range of its element, counted in bytes`() throws(Command.Error) {
+            let tokens = try Command.Tokenizer().tokenize(["é", "--a=b", "", "-x"])
+            #expect(tokens.map(\.kind) == [.positional("é"), .long("a"), .value("b"), .positional(""), .shortCluster("x")])
+            #expect(tokens.map { "\($0.range)" } == ["0..<2", "2..<7", "2..<7", "7..<7", "7..<9"])
+        }
     }
 }

@@ -105,7 +105,7 @@ extension Command.Help.Visitor {
 
     public func render() -> String {
         var output = ""
-        let visibleRows = collector.rows.filter(\.isVisible)
+        let visibleRows = collector.rows.filter { $0.isVisible }
         usage(of: visibleRows, into: &output)
 
         if !configuration.abstract.isEmpty {
@@ -188,7 +188,7 @@ extension Command.Help.Visitor {
 
     private func described(_ help: Argument.Help) -> String {
         guard let defaults = help.defaults, !defaults.isEmpty else { return help.abstract }
-        return help.abstract + " (default: \(defaults))"
+        return help.abstract + (help.abstract.isEmpty ? "" : " ") + "(default: \(defaults))"
     }
 
     private func usage(of rows: [Command.Help<Root>.Row], into output: inout String) {
@@ -214,7 +214,6 @@ extension Command.Help.Visitor {
                 parts.append("[--\(positive)|--\(negative)]")
 
             case .flagEnumerable(let cases, _, _):
-                guard !cases.isEmpty else { continue }
                 let caseList = cases.map { "--" + $0.name }.joined(separator: "|")
                 parts.append("[\(caseList)]")
             }

@@ -15,7 +15,7 @@ extension Command.Tokenizer {
 
         var argvIndex = 0
 
-        var byteOffset = 0
+        var end: Text.Position = .zero
 
         var isAfterEndOfOptions = false
 
@@ -36,7 +36,7 @@ extension Command.Tokenizer.Tokens {
             attached = nil
             return token
         }
-        let start = Text.Position(_unchecked: Ordinal(UInt(byteOffset)))
+        let start = end
         position = Argument.Position(
             argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
             byteOffset: .init(fromZero: start.retag(Byte.self))
@@ -49,10 +49,8 @@ extension Command.Tokenizer.Tokens {
         } catch {
             throw .tokenizer(reason: "\(error)", argvIndex: argvIndex)
         }
-        defer {
-            argvIndex += 1
-            byteOffset += element.utf8.count
-        }
+        end = range.end
+        defer { argvIndex += 1 }
 
         if isAfterEndOfOptions {
             return Argument.Token(kind: .positional(element), range: range)

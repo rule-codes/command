@@ -1,0 +1,23 @@
+[
+  {
+    "place": "Sources/Command Interface/Command.Operations.swift Interface::Interface.Cons.subcommand unrun",
+    "digest": "adcd3b2e02c05241",
+    "claim": "unreachable",
+    "reason": "`parsing` runs `_ = try Head.Input.deserialize(arguments)` before it makes the invocation and throws where that fails; `Head.serve` reads the same constant `arguments` with the same coder, so it never answers `invalid`. The switch over its outcome needs the case.",
+    "writer": 9782
+  },
+  {
+    "place": "Sources/Command/Command.Tokenizer.Tokens.swift Command.Tokenizer.Tokens.next unrun",
+    "digest": "b9122bf8e045210f",
+    "claim": "unreachable",
+    "reason": "`Text.Range(start:count:)` throws only where start and count add up to more than UInt.max. `start` is `end`, which begins at zero and only grows by `element.utf8.count` of the elements passed, so it is the number of bytes of a command line held in memory. The typed throw needs the catch.",
+    "writer": 9782
+  },
+  {
+    "place": "Sources/Command/Command.swift write unseen",
+    "digest": "4927a6fbab7eeb07",
+    "claim": "safe",
+    "reason": "`withCString` takes every string: it hands the closure a pointer to the bytes of `text + \"\\n\"` with a zero after them, valid until the closure returns. The closure only passes the pointer to `Stdio.put(pointer, to: .error)`, which reads up to that zero, and keeps nothing.",
+    "writer": 9782
+  }
+]

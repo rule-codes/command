@@ -8,7 +8,7 @@ extension Command.Layout {
     private static var narrowest: Cardinal { 20 }
 
     private static func spaces(_ count: Cardinal) -> Swift.String {
-        Swift.String(repeating: " ", count: Swift.Int(clamping: count))
+        Swift.String(repeating: " ", count: Swift.max(0, Swift.Int(clamping: count)))
     }
 
     private func write(
@@ -27,8 +27,8 @@ extension Command.Layout {
             )
         )
         if !isBlank {
-            var first = label + lines.prefix(1).joined()
-            lines = lines.dropFirst()
+            var first = label
+            if let start = lines.popFirst() { first += start }
             if !lines.isEmpty {
                 while first.last == " " { _ = first.popLast() }
             }
@@ -113,7 +113,9 @@ extension Command.Layout {
             return part.split(separator: " ").map { Swift.String($0) }
         }
         let longest = pieces.reduce(.zero) { Swift.max($0, $1.columns()) }
-        let indent = [used.add.saturating(1), 7].first { $0.add.saturating(longest) <= width } ?? 2
+        let beside = used.add.saturating(1)
+        let room = width.subtract.saturating(longest)
+        let indent: Cardinal = beside <= room ? beside : 7 <= room ? 7 : 2
         for part in pieces {
             let size = part.columns()
             let next = used.add.saturating(1)

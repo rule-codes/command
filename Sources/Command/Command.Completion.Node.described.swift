@@ -26,11 +26,7 @@ extension Command.Completion.Node {
                 words += "        \(number)) \(function)_offer \(names.joined(separator: " ")) ;;\n"
             }
         }
-        var operands = ""
-        for entry in operandPatterns {
-            guard let action = zsh(entry.value) else { continue }
-            operands += "        \(entry.pattern)) \(action) ;;\n"
-        }
+        let operands = operandCases { zsh($0) }
         return """
             #compdef \(name)
 

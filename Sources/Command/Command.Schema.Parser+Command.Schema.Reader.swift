@@ -28,13 +28,13 @@ extension Command.Schema.Parser: Command.Schema.Reader {
     }
 
     package func positional(at place: Int) -> Slot? {
-        if table.positionals.indices.contains(place) { return .positional(table.positionals[place]) }
+        if place >= 0, place < table.positionals.count { return .positional(table.positionals[place]) }
         return table.positionalMany.map { .positionalMany($0) }
     }
 
     package func positional(missingFrom place: Int) -> Slot? {
-        for (index, entry) in table.positionals.enumerated() where index >= place && entry.minimum > 0 {
-            return .positional(entry)
+        for index in table.positionals.indices where index >= place && table.positionals[index].minimum > 0 {
+            return .positional(table.positionals[index])
         }
         return nil
     }
@@ -80,8 +80,8 @@ extension Command.Schema.Parser: Command.Schema.Reader {
     }
 
     package mutating func fill() throws(Command.Error) {
-        for (index, option) in table.options.enumerated() where !filledOptionIndices.contains(index) {
-            try read(environment: option.environment, into: .option(option, index))
+        for index in table.options.indices where !filledOptionIndices.contains(index) {
+            try read(environment: table.options[index].environment, into: .option(table.options[index], index))
         }
     }
 

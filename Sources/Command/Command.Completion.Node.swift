@@ -55,11 +55,7 @@ extension Command.Completion.Node {
                 words += "        \(number)) \(function)_offer \(names.joined(separator: " ")) ;;\n"
             }
         }
-        var operands = ""
-        for entry in operandPatterns {
-            guard let action = bash(entry.value, function) else { continue }
-            operands += "        \(entry.pattern)) \(action) ;;\n"
-        }
+        let operands = operandCases { bash($0, function) }
         return """
             \(function)_offer() {
                 local candidate inserted
@@ -207,19 +203,15 @@ extension Command.Completion.Node {
             """
     }
 
-    var operandPatterns: [(pattern: String, value: Command.Completion.Value)] {
-        var patterns: [(pattern: String, value: Command.Completion.Value)] = []
+    func operandCases(_ action: (Command.Completion.Value) -> String?) -> String {
+        var cases = ""
         for (number, node) in tree.enumerated() {
             for (place, operand) in node.operands.enumerated() {
-                switch operand.arity {
-                case .one:
-                    patterns.append(("\(number):\(place)", operand.value))
-
-                case .many:
-                    patterns.append(("\(number):*", operand.value))
-                }
+                guard let action = action(operand.value) else { continue }
+                let reached = operand.arity == .many ? "*" : "\(place)"
+                cases += "        \(number):\(reached)) \(action) ;;\n"
             }
         }
-        return patterns
+        return cases
     }
 }

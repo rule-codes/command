@@ -20,12 +20,15 @@
                     )
                 ],
                 titled: "courier",
+                discussion: "Ask first.",
                 into: &buffer,
                 layout: .init(width: Cardinal(40))
             )
             #expect(
                 buffer == """
                     USAGE: courier <subcommand>
+
+                    Ask first.
 
                     SUBCOMMANDS:
                       send  Send a parcel by the fastest

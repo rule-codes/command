@@ -119,4 +119,53 @@ struct `Command.Help.Hidden Tests` {
         loud.leaf.tags = ["a"]
         #expect(Self.help(tags, initial: loud).contains(#"(default: ["a"])"#))
     }
+
+    private struct Quiet: Command.`Protocol`, Equatable {
+        var operation = Operation.add
+        var isOn = true
+
+        static var configuration: Command.Configuration { Command.Configuration(name: "quiet") }
+        static var schema: Command.Schema.Definition<Self> {
+            Command.Schema.Definition<Self> {
+                Command.Option(\.isOn, name: .literal(long: "on"))
+            }
+        }
+
+        mutating func run() async throws(Command.Error) {}
+    }
+
+    @Test
+    func `a truth value shows no default, and a choice of flags without a text shows its own`() {
+        var visitor = Command.Help<Quiet>.Visitor(configuration: Quiet.configuration, layout: .init(width: 80))
+        visitor.visit(flagEnumerable: Command.Flag<Quiet>.Enumerable<Operation>(\.operation))
+        #expect(
+            visitor.render() == """
+                USAGE: quiet [--add|--multiply|--divide]
+
+                OPTIONS:
+                  --add                     Add operands.
+                  --multiply                Multiply operands.
+                  --divide                  Divide operands.
+                  -h, --help                Show help information.
+
+                """
+        )
+        var initial = Command.Help<Quiet>.Visitor(configuration: Quiet.configuration, initial: Quiet(), layout: .init(width: 80))
+        Quiet.schema.accept(&initial)
+        initial.visit(flagEnumerable: Command.Flag<Quiet>.Enumerable<Operation>(\.operation))
+        #expect(
+            initial.render() == """
+                USAGE: quiet [--on <on>] [--add|--multiply|--divide]
+
+                OPTIONS:
+                  --on <on>
+                                            (default: --add)
+                  --add                     Add operands.
+                  --multiply                Multiply operands.
+                  --divide                  Divide operands.
+                  -h, --help                Show help information.
+
+                """
+        )
+    }
 }
