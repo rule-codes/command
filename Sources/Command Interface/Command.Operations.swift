@@ -104,4 +104,17 @@
             )
         }
     }
+
+    extension Interface::Interface.Join: Command.Operations
+    where Left: Command.Operations, Right: Command.Operations, Right.Owner == Left.Owner {
+        public static func subcommands<Root: Interface::Interface.Structured & Sendable>(
+            of root: @escaping @Sendable () throws(Command.Error) -> Root,
+            at path: Interface::Interface.Path<Root, Left.Owner>,
+            descriptions: [Command.Description],
+            failure: @escaping @Sendable (any Swift.Error) -> Int32
+        ) -> [Command.Subcommand.Derived<Command.Invocation>] {
+            Left.subcommands(of: root, at: path, descriptions: descriptions, failure: failure)
+                + Right.subcommands(of: root, at: path, descriptions: descriptions, failure: failure)
+        }
+    }
 #endif

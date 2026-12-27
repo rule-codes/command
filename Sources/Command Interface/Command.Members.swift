@@ -71,4 +71,17 @@
             return [derived] + Tail.subcommands(of: root, below: path, descriptions: descriptions, failure: failure)
         }
     }
+
+    extension Interface::Interface.Join: Command.Members
+    where Left: Command.Members, Right: Command.Members, Right.Parent == Left.Parent {
+        public static func subcommands<Root: Interface::Interface.Structured & Sendable>(
+            of root: @escaping @Sendable () throws(Command.Error) -> Root,
+            below path: Interface::Interface.Path<Root, Left.Parent>,
+            descriptions: [Command.Description],
+            failure: @escaping @Sendable (any Swift.Error) -> Int32
+        ) -> [Command.Subcommand.Derived<Command.Invocation>] {
+            Left.subcommands(of: root, below: path, descriptions: descriptions, failure: failure)
+                + Right.subcommands(of: root, below: path, descriptions: descriptions, failure: failure)
+        }
+    }
 #endif
