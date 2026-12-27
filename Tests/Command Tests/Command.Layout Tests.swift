@@ -3,6 +3,10 @@ import Command
 import Console
 import Testing
 
+#if os(Linux)
+    import Glibc
+#endif
+
 @Suite
 struct `Command.Layout Tests` {
 
@@ -166,4 +170,41 @@ struct `Command.Layout Tests` {
     func `a width too small for two columns puts every text under its left part`() {
         #expect(Self.help(40).contains("  <parcel>\n      What is sent.\n"))
     }
+
+    @Test
+    func `two columns that just fit stand side by side, and one narrower does not`() {
+        func table(_ width: Cardinal) -> Swift.String {
+            var buffer = ""
+            Command.Layout(width: width).table(
+                [(left: "ab", right: "a text of twenty-five col"), (left: "c", right: "")],
+                into: &buffer
+            )
+            return buffer
+        }
+        #expect(table(31) == "  ab  a text of twenty-five col\n  c\n")
+        #expect(table(26) == "  ab  a text of\n      twenty-five col\n  c\n")
+        #expect(table(25) == "  ab\n      a text of\n      twenty-five col\n  c\n")
+    }
+
+    @Test
+    func `the widest layout there is adds up`() {
+        #expect(Self.help(.max) == Self.help(200))
+    }
+
+    #if os(Linux)
+        @Test
+        func `a layout takes the width of the terminal it writes to`() async {
+            await #expect(processExitsWith: .success) {
+                let main = unsafe open("/dev/ptmx", O_RDWR | O_NOCTTY)
+                var isLocked: CInt = 0
+                var number: CInt = 0
+                precondition(unsafe ioctl(main, 0x4004_5431, &isLocked) == 0 && ioctl(main, 0x8004_5430, &number) == 0)
+                let side = unsafe open("/dev/pts/\(number)", O_RDWR | O_NOCTTY)
+                var size = winsize(ws_row: 9, ws_col: 57, ws_xpixel: 0, ws_ypixel: 0)
+                precondition(unsafe ioctl(side, UInt(TIOCSWINSZ), &size) == 0 && dup2(side, 1) == 1)
+                unsafe unsetenv("COLUMNS")
+                precondition(Command.Layout().width == Cardinal(57))
+            }
+        }
+    #endif
 }

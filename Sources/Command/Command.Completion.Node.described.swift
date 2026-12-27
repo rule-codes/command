@@ -13,8 +13,8 @@ extension Command.Completion.Node {
                 guard let value = option.value else { continue }
                 let patterns = option.spellings.map { Self.quoted("\(number):\($0)") }
                 attached += "            \(patterns.joined(separator: "|"))) taking=${cur%%=*}; compset -P '*=' ;;\n"
-                guard value != .none else { continue }
-                values += "        \(patterns.joined(separator: "|"))) \(zsh(value)) ;;\n"
+                guard let action = zsh(value) else { continue }
+                values += "        \(patterns.joined(separator: "|"))) \(action) ;;\n"
             }
             if !described.isEmpty {
                 flags += "            \(number)) \(function)_offer \(described.joined(separator: " ")) ;;\n"
@@ -28,7 +28,8 @@ extension Command.Completion.Node {
         }
         var operands = ""
         for entry in operandPatterns {
-            operands += "        \(entry.pattern)) \(zsh(entry.value)) ;;\n"
+            guard let action = zsh(entry.value) else { continue }
+            operands += "        \(entry.pattern)) \(action) ;;\n"
         }
         return """
             #compdef \(name)
@@ -82,9 +83,9 @@ extension Command.Completion.Node {
         return quoted(escaped + ":" + line(abstract))
     }
 
-    private func zsh(_ value: Command.Completion.Value) -> String {
+    private func zsh(_ value: Command.Completion.Value) -> String? {
         switch value {
-        case .none: ":"
+        case .none: nil
 
         case .values(let values): "compadd -- \(values.map(Self.quoted).joined(separator: " "))"
 

@@ -1,5 +1,4 @@
 public import Argument
-internal import Environment
 private import ISO_9899
 import Process
 import Process_Current
@@ -104,12 +103,7 @@ extension Command {
     }
 
     internal static func words(_ variable: Argument.Environment.Variable.Name) -> [Swift.String] {
-        do throws(Environment.Name.Error) {
-            let text = Environment.task.nonempty(try Environment.Name(variable.underlying)) ?? ""
-            return text.split(whereSeparator: \.isWhitespace).map(Swift.String.init)
-        } catch {
-            return []
-        }
+        (Self.variable(variable.underlying) ?? "").split(whereSeparator: \.isWhitespace).map(Swift.String.init)
     }
 }
 

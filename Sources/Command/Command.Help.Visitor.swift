@@ -105,7 +105,8 @@ extension Command.Help.Visitor {
 
     public func render() -> String {
         var output = ""
-        renderUsage(into: &output)
+        let visibleRows = collector.rows.filter(\.isVisible)
+        usage(of: visibleRows, into: &output)
 
         if !configuration.abstract.isEmpty {
             output += "\n"
@@ -124,21 +125,6 @@ extension Command.Help.Visitor {
         if !configuration.discussion.isEmpty {
             output += "\nDISCUSSION:\n"
             layout.paragraph(configuration.discussion, indent: "  ", into: &output)
-        }
-
-        let visibleRows = collector.rows.filter { row in
-            switch row {
-            case .positional(_, _, _, let visibility),
-                .positionalMany(_, _, _, let visibility),
-                .option(_, _, _, let visibility),
-                .optionMany(_, _, _, let visibility),
-                .flag(_, _, let visibility),
-                .flagCount(_, _, let visibility),
-                .flagInverted(_, _, _, let visibility),
-                .flagEnumerable(_, _, let visibility),
-                .subcommand(_, _, let visibility):
-                return visibility == .visible
-            }
         }
 
         var arguments: [(left: String, right: String)] = []
@@ -205,35 +191,30 @@ extension Command.Help.Visitor {
         return help.abstract + " (default: \(defaults))"
     }
 
-    private func renderUsage(into output: inout String) {
+    private func usage(of rows: [Command.Help<Root>.Row], into output: inout String) {
         var parts: [String] = []
-        for row in collector.rows {
+        for row in rows {
             switch row {
             case .positional, .positionalMany, .subcommand:
                 continue
 
-            case .option(let name, let placeholder, _, let visibility):
-                guard visibility == .visible else { continue }
+            case .option(let name, let placeholder, _, _):
                 parts.append("[\(name.spelling) <\(placeholder)>]")
 
-            case .optionMany(let name, let placeholder, _, let visibility):
-                guard visibility == .visible else { continue }
+            case .optionMany(let name, let placeholder, _, _):
                 parts.append("[\(name.spelling) <\(placeholder)>]...")
 
-            case .flag(let name, _, let visibility):
-                guard visibility == .visible else { continue }
+            case .flag(let name, _, _):
                 parts.append("[\(name.spelling)]")
 
-            case .flagCount(let name, _, let visibility):
-                guard visibility == .visible else { continue }
+            case .flagCount(let name, _, _):
                 parts.append("[\(name.spelling)...]")
 
-            case .flagInverted(let positive, let negative, _, let visibility):
-                guard visibility == .visible else { continue }
+            case .flagInverted(let positive, let negative, _, _):
                 parts.append("[--\(positive)|--\(negative)]")
 
-            case .flagEnumerable(let cases, _, let visibility):
-                guard visibility == .visible, !cases.isEmpty else { continue }
+            case .flagEnumerable(let cases, _, _):
+                guard !cases.isEmpty else { continue }
                 let caseList = cases.map { "--" + $0.name }.joined(separator: "|")
                 parts.append("[\(caseList)]")
             }
@@ -246,14 +227,12 @@ extension Command.Help.Visitor {
         if hasSubcommands {
             parts.append("<subcommand>")
         }
-        for row in collector.rows {
+        for row in rows {
             switch row {
-            case .positional(_, let placeholder, _, let visibility):
-                guard visibility == .visible else { continue }
+            case .positional(_, let placeholder, _, _):
                 parts.append("<\(placeholder)>")
 
-            case .positionalMany(_, let placeholder, _, let visibility):
-                guard visibility == .visible else { continue }
+            case .positionalMany(_, let placeholder, _, _):
                 parts.append("<\(placeholder)>...")
 
             default:

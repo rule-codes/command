@@ -3,22 +3,18 @@ internal import Console
 
 extension Command.Layout {
 
-    package static var column: Swift.Int { 24 }
+    package static var column: Cardinal { 24 }
 
-    private static var narrowest: Swift.Int { 20 }
+    private static var narrowest: Cardinal { 20 }
 
-    private var limit: Swift.Int {
-        Swift.Int(clamping: width)
-    }
-
-    private static func columns(of text: some Swift.StringProtocol) -> Swift.Int {
-        Swift.Int(clamping: text.columns())
+    private static func spaces(_ count: Cardinal) -> Swift.String {
+        Swift.String(repeating: " ", count: Swift.Int(clamping: count))
     }
 
     private func write(
         _ line: Swift.Substring,
         after label: Swift.String,
-        hanging: Swift.Int,
+        hanging: Cardinal,
         into buffer: inout Swift.String
     ) {
         let isBlank = label.allSatisfy { $0 == " " }
@@ -26,14 +22,15 @@ extension Command.Layout {
         var lines = Swift.ArraySlice(
             text.wrapped(
                 columns: width,
-                after: isBlank ? .zero : Cardinal(Swift.UInt(Self.columns(of: label))),
-                indent: Cardinal(Swift.UInt(hanging))
+                after: isBlank ? .zero : label.columns(),
+                indent: hanging
             )
         )
         if !isBlank {
-            var first = label + (lines.popFirst() ?? "")
+            var first = label + lines.prefix(1).joined()
+            lines = lines.dropFirst()
             if !lines.isEmpty {
-                while first.last == " " { first.removeLast() }
+                while first.last == " " { _ = first.popLast() }
             }
             buffer += first
             buffer += "\n"
@@ -50,40 +47,40 @@ extension Command.Layout {
         indent: Swift.String = "",
         into buffer: inout Swift.String
     ) {
-        let labelled = Self.columns(of: label)
+        let labelled = label.columns()
         var prefix = label.isEmpty ? indent : label
-        var hanging = label.isEmpty ? Self.columns(of: indent) : 2
-        if !label.isEmpty, limit - labelled >= Self.narrowest {
+        var hanging = label.isEmpty ? indent.columns() : 2
+        if !label.isEmpty, width.subtract.saturating(labelled) >= Self.narrowest {
             hanging = labelled
         }
         for line in text.split(separator: "\n", omittingEmptySubsequences: false) {
-            let leading = line.prefix { $0 == " " || $0 == "\t" }
-            write(line, after: prefix, hanging: hanging + leading.count, into: &buffer)
+            let leading = Cardinal(Swift.UInt(line.prefix { $0 == " " || $0 == "\t" }.count))
+            write(line, after: prefix, hanging: hanging.add.saturating(leading), into: &buffer)
             prefix = indent
-            hanging = Self.columns(of: indent)
+            hanging = indent.columns()
         }
     }
 
     package func table(
         _ rows: [(left: Swift.String, right: Swift.String)],
-        column requested: Swift.Int? = nil,
+        column requested: Cardinal? = nil,
         into buffer: inout Swift.String
     ) {
         let column =
             requested
-            ?? rows.reduce(0) { Swift.max($0, Swift.min(Self.columns(of: $1.left), Self.column)) }
-        let start = column + 4
+            ?? rows.reduce(.zero) { Swift.max($0, Swift.min($1.left.columns(), Self.column)) }
+        let start = column.add.saturating(4)
         let isStacked =
-            limit - start < Self.narrowest
+            width.subtract.saturating(start) < Self.narrowest
             && rows.contains { row in
                 !row.right.isEmpty
-                    && (Self.columns(of: row.left) > column
-                        || start + Self.columns(of: row.right) > limit)
+                    && (row.left.columns() > column
+                        || start.add.saturating(row.right.columns()) > width)
             }
         let under = isStacked ? 6 : start
-        let indent = Swift.String(repeating: " ", count: under)
+        let indent = Self.spaces(under)
         for row in rows {
-            let size = Self.columns(of: row.left)
+            let size = row.left.columns()
             var lines = Swift.ArraySlice(row.right.split(separator: "\n", omittingEmptySubsequences: false))
             if row.right.isEmpty || isStacked || size > column {
                 if !row.left.isEmpty {
@@ -93,7 +90,7 @@ extension Command.Layout {
             } else if let first = lines.popFirst() {
                 var label = "  "
                 label += row.left
-                label += Swift.String(repeating: " ", count: column - size + 2)
+                label += Self.spaces(column.subtract.saturating(size).add.saturating(2))
                 write(first, after: label, hanging: start, into: &buffer)
             }
             for line in lines {
@@ -108,28 +105,29 @@ extension Command.Layout {
         into buffer: inout Swift.String
     ) {
         let named = "USAGE: " + name
-        let isNamed = Self.columns(of: named) <= limit
+        let isNamed = named.columns() <= width
         var line = isNamed ? named : "USAGE:"
-        var used = Self.columns(of: line)
+        var used = line.columns()
         let pieces = (isNamed ? parts : [name] + parts).flatMap { part -> [Swift.String] in
-            guard Self.columns(of: part) > limit else { return [part] }
+            guard part.columns() > width else { return [part] }
             return part.split(separator: " ").map { Swift.String($0) }
         }
-        let longest = pieces.reduce(0) { Swift.max($0, Self.columns(of: $1)) }
-        let indent = [used + 1, 7].first { $0 + longest <= limit } ?? 2
+        let longest = pieces.reduce(.zero) { Swift.max($0, $1.columns()) }
+        let indent = [used.add.saturating(1), 7].first { $0.add.saturating(longest) <= width } ?? 2
         for part in pieces {
-            let size = Self.columns(of: part)
-            if used + 1 + size > limit {
+            let size = part.columns()
+            let next = used.add.saturating(1)
+            if next.add.saturating(size) > width {
                 buffer += line
                 buffer += "\n"
-                used = Swift.max(0, Swift.min(indent, limit - size))
-                line = Swift.String(repeating: " ", count: used)
+                used = Swift.min(indent, width.subtract.saturating(size))
+                line = Self.spaces(used)
             } else {
                 line += " "
-                used += 1
+                used = next
             }
             line += part
-            used += size
+            used = used.add.saturating(size)
         }
         buffer += line
         buffer += "\n"

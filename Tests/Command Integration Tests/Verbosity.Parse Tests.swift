@@ -58,4 +58,15 @@ struct `Command.Flag.Count Tests` {
         let parsed = try Command.parse(Verbosity.self, from: [], initial: Verbosity(level: 5))
         #expect(parsed.level == 5)
     }
+
+    @Test
+    func `A count at the largest number is refused one more, and one below it takes one`() throws(Command.Error) {
+        #expect(
+            throws: Command.Error.validationFailed(reason: "Flag '-v, --verbose' is given more often than its count can hold.")
+        ) {
+            try Command.parse(Verbosity.self, from: ["-v"], initial: Verbosity(level: .max))
+        }
+        let parsed = try Command.parse(Verbosity.self, from: ["-v"], initial: Verbosity(level: .max - 1))
+        #expect(parsed.level == .max)
+    }
 }

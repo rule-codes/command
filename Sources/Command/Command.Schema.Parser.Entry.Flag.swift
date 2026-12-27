@@ -1,10 +1,9 @@
 extension Command.Schema.Parser.Entry {
 
-    @usableFromInline
-    internal struct Flag: Sendable {
+    package struct Flag: Sendable {
 
-        @usableFromInline let name: Argument.Name
+        package let name: Argument.Name
 
-        @usableFromInline let apply: @Sendable (inout Root) -> Void
+        package let apply: @Sendable (inout Root) -> Void
     }
 }

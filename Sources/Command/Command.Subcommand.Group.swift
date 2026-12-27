@@ -5,7 +5,6 @@ extension Command.Subcommand {
         @inlinable
         public init(@Builder _ build: () -> Self) {
             self = build()
-            self.check()
         }
     }
 }
@@ -17,18 +16,5 @@ extension Command.Subcommand.Group {
 
     internal init(joining parts: [Self]) {
         self.bindings = parts.flatMap(\.bindings)
-    }
-}
-
-extension Command.Subcommand.Group {
-    @inlinable
-    package func check() {
-        let defaults = bindings.filter(\.isDefault)
-        guard defaults.count <= 1 else {
-            preconditionFailure(
-                "Command.Subcommand.Group declares more than one default subcommand: \(defaults.map(\.name).joined(separator: ", ")). "
-                    + "At most one Case may carry .default per Group."
-            )
-        }
     }
 }

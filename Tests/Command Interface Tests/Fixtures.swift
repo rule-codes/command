@@ -102,4 +102,37 @@
     extension Vault.API {
         static let fake = Self(unlock: { _ in .init(text: "a") }, count: { _ in 2 }, doors: .init(open: { _ in .init(text: "b") }))
     }
+
+    enum Joined {
+        @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
+        struct Door: Door.Interface, Sendable {
+            protocol Interface {
+                func open() async -> Int
+            }
+        }
+
+        @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
+        struct API: API.Interface, Sendable {
+            protocol Interface {
+                var left: Joined.Door { get }
+                var right: Joined.Door { get }
+                func count() async -> Int
+                func unlock() async -> Int
+            }
+        }
+    }
+
+    extension Joined.API.Structure {
+        typealias Empty = Interface::Interface.Empty<Joined.API>
+        typealias Offered = Interface::Interface.Offer<
+            Interface::Interface.Join<Interface::Interface.Cons<Joined.API.Count, Empty>, Interface::Interface.Cons<Joined.API.Unlock, Empty>>,
+            Interface::Interface.Join<
+                Interface::Interface.Cons<Joined.API.Structure.left, Empty>, Interface::Interface.Cons<Joined.API.Structure.right, Empty>
+            >
+        >
+    }
+
+    extension Joined.API {
+        static let fake = Self(count: { _ in 3 }, unlock: { _ in 4 }, left: .init(open: { _ in 1 }), right: .init(open: { _ in 2 }))
+    }
 #endif

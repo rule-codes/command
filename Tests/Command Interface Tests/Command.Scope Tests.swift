@@ -89,6 +89,40 @@
             ) { try Self.parse(["retrieve", "--help"], Events()) }
         }
 
+        static func refusal(shared: [Command.Field] = [], own: [Command.Field] = [], member: String = "database") -> Command.Error? {
+            let scope = Command.Scope<Depot.Parcels>(
+                members: [JSON.Shape.Member(key: member, shape: .string, isRequired: false)],
+                fields: shared
+            ) { _, _ async throws(Command.Error) -> String in "" }
+            let subcommands = Command.Invocation.subcommands(
+                within: scope,
+                descriptions: [Command.Description(Depot.Parcels.Retrieve.self, "Retrieves one parcel.", fields: own)]
+            )
+            do throws(Command.Error) {
+                _ = try subcommands.first { $0.name == "retrieve" }?.parse(subArgv: ["--id", "7"])
+                return nil
+            } catch {
+                return error
+            }
+        }
+
+        @Test
+        func `a field nothing has, and a shared option named as an input, are refused by name`() {
+            #expect(Self.refusal(shared: [Command.Field("database")], own: [Command.Field("id")]) == nil)
+            #expect(
+                Self.refusal(own: [Command.Field("ID")])
+                    == .validationFailed(reason: "A field is declared that is not in retrieve: 'ID'.")
+            )
+            #expect(
+                Self.refusal(shared: [Command.Field("base")])
+                    == .validationFailed(reason: "A field is declared that is not in the shared options: 'base'.")
+            )
+            #expect(
+                Self.refusal(member: "id")
+                    == .validationFailed(reason: "An option of every subcommand has the name of an input of retrieve: 'id'.")
+            )
+        }
+
         @Test
         func `derived subcommands stand in a command of its own type`() async throws {
             let ping = try #require(Self.subcommands(Events()).first { $0.name == "ping" }).map(Asked.depot)

@@ -2,91 +2,86 @@ internal import Argument
 
 extension Command.Schema.Parser: Command.Schema.Reader {
 
-    package func option(long name: String) -> Command.Schema.Binding? {
-        if let index = table.options.firstIndex(where: { $0.name.long?.string == name }) { return .option(index) }
-        if let index = table.optionManies.firstIndex(where: { $0.name.long?.string == name }) { return .optionMany(index) }
-        return nil
+    package func option(long name: String) -> Slot? {
+        if let index = table.options.firstIndex(where: { $0.name.long?.string == name }) { return .option(table.options[index], index) }
+        return table.optionManies.first { $0.name.long?.string == name }.map { .optionMany($0) }
     }
 
-    package func option(short character: Character) -> Command.Schema.Binding? {
-        if let index = table.options.firstIndex(where: { $0.name.short?.character == character }) { return .option(index) }
-        if let index = table.optionManies.firstIndex(where: { $0.name.short?.character == character }) { return .optionMany(index) }
-        return nil
+    package func option(short character: Character) -> Slot? {
+        if let index = table.options.firstIndex(where: { $0.name.short?.character == character }) {
+            return .option(table.options[index], index)
+        }
+        return table.optionManies.first { $0.name.short?.character == character }.map { .optionMany($0) }
     }
 
-    package func flag(long name: String) -> Command.Schema.Binding? {
-        if let index = table.flags.firstIndex(where: { $0.name.long?.string == name }) { return .flag(index) }
-        if let index = table.flagCounts.firstIndex(where: { $0.name.long?.string == name }) { return .flagCount(index) }
-        if let index = table.flagInverteds.firstIndex(where: { $0.positive == name }) { return .flagInverted(index, true) }
-        if let index = table.flagInverteds.firstIndex(where: { $0.negative == name }) { return .flagInverted(index, false) }
-        if let index = table.flagEnumerables.firstIndex(where: { $0.casesByLongName[name] != nil }) {
-            return .flagEnumerable(index, name: name)
+    package func flag(long name: String) -> Switch? {
+        if let flag = table.flags.first(where: { $0.name.long?.string == name }) { return .flag(flag) }
+        if let count = table.flagCounts.first(where: { $0.name.long?.string == name }) { return .count(count) }
+        if let inverted = table.flagInverteds.first(where: { $0.positive == name }) { return .inverted(inverted, true) }
+        if let inverted = table.flagInverteds.first(where: { $0.negative == name }) { return .inverted(inverted, false) }
+        return table.flagEnumerables.lazy.compactMap { $0.casesByLongName[name] }.first.map { .enumerable($0) }
+    }
+
+    package func flag(short character: Character) -> Switch? {
+        if let flag = table.flags.first(where: { $0.name.short?.character == character }) { return .flag(flag) }
+        return table.flagCounts.first { $0.name.short?.character == character }.map { .count($0) }
+    }
+
+    package func positional(at place: Int) -> Slot? {
+        if table.positionals.indices.contains(place) { return .positional(table.positionals[place]) }
+        return table.positionalMany.map { .positionalMany($0) }
+    }
+
+    package func positional(missingFrom place: Int) -> Slot? {
+        for (index, entry) in table.positionals.enumerated() where index >= place && entry.minimum > 0 {
+            return .positional(entry)
         }
         return nil
     }
 
-    package func flag(short character: Character) -> Command.Schema.Binding? {
-        if let index = table.flags.firstIndex(where: { $0.name.short?.character == character }) { return .flag(index) }
-        if let index = table.flagCounts.firstIndex(where: { $0.name.short?.character == character }) { return .flagCount(index) }
-        return nil
-    }
-
-    package func positional(at place: Int) -> Command.Schema.Binding? {
-        if place < table.positionals.count { return .positional(place) }
-        return table.positionalMany == nil ? nil : .positionalMany(0)
-    }
-
-    package func positional(missingFrom place: Int) -> Command.Schema.Binding? {
-        table.positionals.indices.dropFirst(place).first { table.positionals[$0].minimum > 0 }.map { .positional($0) }
-    }
-
-    package func name(of binding: Command.Schema.Binding) -> String {
-        switch binding {
-        case .positional(let index): table.positionals[index].name
-        case .positionalMany: table.positionalMany?.name ?? ""
-        case .option(let index): table.options[index].name.spelling
-        case .optionMany(let index): table.optionManies[index].name.spelling
-        case .flag(let index): table.flags[index].name.spelling
-        case .flagCount(let index): table.flagCounts[index].name.spelling
-        case .flagInverted(let index, let value): "--" + (value ? table.flagInverteds[index].positive : table.flagInverteds[index].negative)
-        case .flagEnumerable(_, let name): "--" + name
+    package func name(of slot: Slot) -> String {
+        switch slot {
+        case .positional(let entry): entry.name
+        case .positionalMany(let entry): entry.name
+        case .option(let entry, _): entry.name.spelling
+        case .optionMany(let entry): entry.name.spelling
         }
     }
 
-    package mutating func store(_ text: String, in binding: Command.Schema.Binding) -> Bool {
-        switch binding {
-        case .positional(let index):
-            return table.positionals[index].apply(text, &root)
+    package mutating func store(_ text: String, in slot: Slot) -> Bool {
+        switch slot {
+        case .positional(let entry):
+            return entry.apply(text, &root)
 
-        case .positionalMany:
-            return table.positionalMany?.append(text, &root) ?? false
+        case .positionalMany(let entry):
+            return entry.append(text, &root)
 
-        case .option(let index):
-            guard table.options[index].apply(text, &root) else { return false }
+        case .option(let entry, let index):
+            guard entry.apply(text, &root) else { return false }
             filledOptionIndices.insert(index)
             return true
 
-        case .optionMany(let index):
-            return table.optionManies[index].append(text, &root)
-
-        case .flag, .flagCount, .flagInverted, .flagEnumerable:
-            return false
+        case .optionMany(let entry):
+            return entry.append(text, &root)
         }
     }
 
-    package mutating func set(_ binding: Command.Schema.Binding) {
-        switch binding {
-        case .flag(let index): table.flags[index].apply(&root)
-        case .flagCount(let index): table.flagCounts[index].increment(&root)
-        case .flagInverted(let index, let value): table.flagInverteds[index].apply(value, &root)
-        case .flagEnumerable(let index, let name): table.flagEnumerables[index].casesByLongName[name]?(&root)
-        case .positional, .positionalMany, .option, .optionMany: break
+    package mutating func set(_ flag: Switch) throws(Command.Error) {
+        switch flag {
+        case .flag(let entry): entry.apply(&root)
+        case .inverted(let entry, let value): entry.apply(value, &root)
+        case .enumerable(let apply): apply(&root)
+
+        case .count(let entry):
+            guard entry.increment(&root) else {
+                throw .validationFailed(reason: "Flag '\(entry.name.spelling)' is given more often than its count can hold.")
+            }
         }
     }
 
     package mutating func fill() throws(Command.Error) {
-        for index in table.options.indices where !filledOptionIndices.contains(index) {
-            try read(environment: table.options[index].environment, into: .option(index))
+        for (index, option) in table.options.enumerated() where !filledOptionIndices.contains(index) {
+            try read(environment: option.environment, into: .option(option, index))
         }
     }
 

@@ -102,6 +102,19 @@
         }
 
         @Test
+        func `A field that its member cannot have is refused by name`() {
+            #expect(throws: Command.Error.validationFailed(reason: "Only an option with one value reads an environment variable: 'tags'.")) {
+                try Command.Values.parse([], members: Self.members, fields: [Command.Field("tags", environment: ["TAGS"])])
+            }
+            #expect(throws: Command.Error.validationFailed(reason: "Only an option with one value reads an environment variable: 'source'.")) {
+                try Command.Values.parse([], members: Self.members, fields: [Command.Field("source", environment: ["SOURCE"], isArgument: true)])
+            }
+            #expect(throws: Command.Error.validationFailed(reason: "A flag has no form without a name: 'dryRun'.")) {
+                try Command.Values.parse([], members: Self.members, fields: [Command.Field("dryRun", isArgument: true)])
+            }
+        }
+
+        @Test
         func `the help of the values is laid out as the help of a command`() {
             var buffer = ""
             Command.Values.render(

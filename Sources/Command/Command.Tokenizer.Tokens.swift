@@ -1,5 +1,7 @@
 package import Argument
+internal import Cardinal
 internal import ISO_9945_Utility_Syntax
+internal import Index
 internal import Ordinal
 internal import Tagged
 internal import Text
@@ -19,6 +21,8 @@ extension Command.Tokenizer {
 
         var attached: Argument.Token?
 
+        private(set) var position = Argument.Position(argvIndex: .zero, byteOffset: .zero)
+
         package init(_ argv: [String]) {
             self.argv = argv
         }
@@ -32,9 +36,19 @@ extension Command.Tokenizer.Tokens {
             attached = nil
             return token
         }
+        let start = Text.Position(_unchecked: Ordinal(UInt(byteOffset)))
+        position = Argument.Position(
+            argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
+            byteOffset: .init(fromZero: start.retag(Byte.self))
+        )
         guard argvIndex < argv.count else { return nil }
         let element = argv[argvIndex]
-        let range = Self.range(from: byteOffset, count: element.utf8.count)
+        let range: Text.Range
+        do throws(Text.Range.Error) {
+            range = try Text.Range(start: start, count: Text.Count(_unchecked: Cardinal(UInt(element.utf8.count))))
+        } catch {
+            throw .tokenizer(reason: "\(error)", argvIndex: argvIndex)
+        }
         defer {
             argvIndex += 1
             byteOffset += element.utf8.count
@@ -69,27 +83,13 @@ extension Command.Tokenizer.Tokens {
         } catch {
             throw .tokenizer(reason: "\(error)", argvIndex: argvIndex)
         }
-        precondition(parts.count == 1 || parts.count == 2, "one element is an option and at most its value")
-        if parts.count == 2 {
-            attached = Argument.Token(kind: Command.Tokenizer.map(l2Kind: parts[1].kind), range: range)
-        }
-        return Argument.Token(kind: Command.Tokenizer.map(l2Kind: parts[0].kind), range: range)
+        attached = parts.dropFirst().first.map { Argument.Token(kind: Command.Tokenizer.map(l2Kind: $0.kind), range: range) }
+        return parts.first.map { Argument.Token(kind: Command.Tokenizer.map(l2Kind: $0.kind), range: range) }
     }
 
     mutating func takeAttached() -> String? {
         guard case .value(let text)? = attached?.kind else { return nil }
         attached = nil
         return text
-    }
-
-    private static func range(from start: Int, count: Int) -> Text.Range {
-        do throws(Text.Range.Error) {
-            return try Text.Range(
-                start: Text.Position(_unchecked: Ordinal(UInt(start))),
-                end: Text.Position(_unchecked: Ordinal(UInt(start + count)))
-            )
-        } catch {
-            preconditionFailure("An argv element's end follows its start: \(error)")
-        }
     }
 }

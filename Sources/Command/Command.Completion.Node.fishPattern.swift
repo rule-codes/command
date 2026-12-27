@@ -13,11 +13,10 @@ extension Command.Completion.Node {
             guard !patterns.isEmpty else { continue }
             taking += "                    case \(patterns.joined(separator: " "))\n                        set taking $word\n"
         }
-        for pair in children {
-            let child = list[pair.child]
-            let patterns = ([child.name] + child.aliases).map { Self.fishPattern("\(pair.node):\($0)") }
+        for (node, number, child) in children {
+            let patterns = ([child.name] + child.aliases).map { Self.fishPattern("\(node):\($0)") }
             entering += "            case \(patterns.joined(separator: " "))\n"
-            entering += "                set node \(pair.child)\n                set at 0\n                continue\n"
+            entering += "                set node \(number)\n                set at 0\n                continue\n"
         }
         var completions = "complete -c \(command) -f\n"
         for (number, node) in list.enumerated() {

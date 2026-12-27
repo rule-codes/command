@@ -88,15 +88,26 @@
             fields.first { $0.key == member.key } ?? Command.Field(member.key)
         }
 
-        static func boundary(_ argv: [String], members: [JSON.Shape.Member]) -> Int {
+        static func check(
+            _ fields: [Command.Field],
+            of members: [JSON.Shape.Member],
+            in owner: String
+        ) throws(Command.Error) {
+            let keys = Set(members.map(\.key))
+            if let field = fields.first(where: { !keys.contains($0.key) }) {
+                throw .validationFailed(reason: "A field is declared that is not in \(owner): '\(field.key)'.")
+            }
+        }
+
+        static func subcommand(in argv: [String], after members: [JSON.Shape.Member]) -> ArraySlice<String> {
             let taking = Set(
                 members.filter { Command.Parameter($0.shape) != .flag }.map { "--" + Command.Parameter.name(of: $0.key) }
             )
-            var index = 0
-            while index < argv.count, argv[index].hasPrefix("-"), argv[index] != "--" {
-                index += taking.contains(argv[index]) ? 2 : 1
+            var rest = argv[...]
+            while let first = rest.first, first.hasPrefix("-"), first != "--" {
+                rest = rest.dropFirst(taking.contains(first) ? 2 : 1)
             }
-            return Swift.min(index, argv.count)
+            return rest
         }
 
         static func write(usage member: JSON.Shape.Member, _ field: Command.Field, into buffer: inout String) {

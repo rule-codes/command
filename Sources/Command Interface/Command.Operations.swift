@@ -60,20 +60,18 @@
             let discussion = description?.discussion ?? ""
             let fields = description?.fields ?? []
             let output = description?.output ?? .json
-            precondition(
-                Set(fields.map(\.key)).isSubset(of: members.map(\.key)),
-                "a field of \(Head.name) is declared that its input does not have"
-            )
-            precondition(
-                Set(scope.members.map(\.key)).isDisjoint(with: members.map(\.key)),
-                "an option of every subcommand has the name of an input of \(Head.name)"
-            )
             let taken = scope.members + members
             let declared = scope.fields + fields
             return Command.Subcommand.Derived(
                 name: Head.name,
                 help: Argument.Help(abstract: abstract, discussion: discussion),
                 parsing: { argv throws(Command.Error) in
+                    try Command.Values.check(fields, of: members, in: Head.name)
+                    try Command.Values.check(scope.fields, of: scope.members, in: "the shared options")
+                    let shared = Set(scope.members.map(\.key))
+                    if let member = members.first(where: { shared.contains($0.key) }) {
+                        throw .validationFailed(reason: "An option of every subcommand has the name of an input of \(Head.name): '\(member.key)'.")
+                    }
                     let values = try Command.Values.parse(argv, members: taken, fields: declared)
                     let options = try values.json(scope.members)
                     let arguments = try values.json(members)

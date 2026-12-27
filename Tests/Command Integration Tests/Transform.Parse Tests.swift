@@ -109,5 +109,19 @@ extension `Command Tests` {
             )
             #expect(parsed.endpoints == [])
         }
+
+        @Test
+        func `a list refuses the value its transform refuses`() {
+            #expect(
+                throws: Command.Error.invalidValue(name: "endpoints", value: "x", position: .init(argvIndex: 0, byteOffset: 0))
+            ) {
+                try Command.parse(Transform.Positional.Many.self, from: ["x"], initial: Transform.Positional.Many())
+            }
+            #expect(
+                throws: Command.Error.invalidValue(name: "--endpoint", value: "x", position: .init(argvIndex: 0, byteOffset: 0))
+            ) {
+                try Command.parse(Transform.Option.Many.self, from: ["--endpoint", "x"], initial: Transform.Option.Many())
+            }
+        }
     }
 }

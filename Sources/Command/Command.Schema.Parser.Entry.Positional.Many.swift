@@ -1,14 +1,13 @@
 extension Command.Schema.Parser.Entry.Positional {
 
-    @usableFromInline
-    internal struct Many: Sendable {
+    package struct Many: Sendable {
 
-        @usableFromInline let name: String
+        package let name: String
 
-        @usableFromInline let arity: Argument.Arity
+        package let arity: Argument.Arity
 
-        @usableFromInline let append: @Sendable (String, inout Root) -> Bool
+        package let append: @Sendable (String, inout Root) -> Bool
 
-        @usableFromInline let count: @Sendable (Root) -> Int
+        package let count: @Sendable (Root) -> Cardinal
     }
 }

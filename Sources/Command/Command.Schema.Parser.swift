@@ -12,16 +12,13 @@ extension Command.Schema {
 
         public var root: Root
 
-        @usableFromInline
-        internal var table: Command.Schema.Table<Root> = .init()
+        var table: Command.Schema.Table<Root> = .init()
 
-        @usableFromInline
-        internal var filledOptionIndices: Set<Int> = []
+        var filledOptionIndices: Set<Int> = []
 
         package let argv: [String]
 
-        @usableFromInline
-        internal let rootName: String
+        let rootName: String
 
         package let version: Version.Opaque?
 
@@ -138,8 +135,7 @@ extension Command.Schema.Parser {
         try read()
     }
 
-    @usableFromInline
-    internal func validatePositionalManyArity() throws(Command.Error) {
+    func validatePositionalManyArity() throws(Command.Error) {
         guard let many = table.positionalMany else { return }
         let count = many.count(root)
         try Self.checkArityBounds(
@@ -150,8 +146,7 @@ extension Command.Schema.Parser {
         )
     }
 
-    @usableFromInline
-    internal func validateOptionManyArities() throws(Command.Error) {
+    func validateOptionManyArities() throws(Command.Error) {
         for many in table.optionManies {
             let count = many.count(root)
             try Self.checkArityBounds(
@@ -163,17 +158,15 @@ extension Command.Schema.Parser {
         }
     }
 
-    @usableFromInline
-    internal static func checkArityBounds(
+    static func checkArityBounds(
         arity: Argument.Arity,
-        count: Int,
+        count: Cardinal,
         name: String,
         kind: String
     ) throws(Command.Error) {
-        let observed = Cardinal(UInt(count))
         switch arity {
         case .exactly(let target):
-            guard observed == target else {
+            guard count == target else {
                 throw .validationFailed(
                     reason:
                         "Expected exactly \(target) value(s) for \(kind) '\(name)', got \(count)."
@@ -181,7 +174,7 @@ extension Command.Schema.Parser {
             }
 
         case .atMost(let maximum):
-            guard observed <= maximum else {
+            guard count <= maximum else {
                 throw .validationFailed(
                     reason:
                         "Expected at most \(maximum) value(s) for \(kind) '\(name)', got \(count)."
@@ -189,7 +182,7 @@ extension Command.Schema.Parser {
             }
 
         case .atLeast(let minimum):
-            guard observed >= minimum else {
+            guard count >= minimum else {
                 throw .validationFailed(
                     reason:
                         "Expected at least \(minimum) value(s) for \(kind) '\(name)', got \(count)."
@@ -197,7 +190,7 @@ extension Command.Schema.Parser {
             }
 
         case .range(let range):
-            guard range.contains(observed) else {
+            guard range.contains(count) else {
                 throw .validationFailed(
                     reason: "Expected \(range.lowerBound)…\(range.upperBound) value(s) for \(kind) "
                         + "'\(name)', got \(count)."
@@ -230,8 +223,7 @@ extension Command.Schema.Parser {
         return names
     }
 
-    @usableFromInline
-    internal mutating func dispatchSubcommand(
+    mutating func dispatchSubcommand(
         group: Entry.Subcommand
     ) throws(Command.Error) {
 
@@ -241,14 +233,11 @@ extension Command.Schema.Parser {
                 bindingsByName[name] = binding
             }
         }
-        var argvIndex = 0
         var endOfOptions = false
-        while argvIndex < argv.count {
-            let element = argv[argvIndex]
+        for (argvIndex, element) in argv.enumerated() {
 
             if !endOfOptions, element == "--" {
                 endOfOptions = true
-                argvIndex += 1
                 continue
             }
 
@@ -284,7 +273,7 @@ extension Command.Schema.Parser {
             }
 
             let subcommandName = element
-            let subArgv = Array(argv[(argvIndex + 1)...])
+            let subArgv = Array(argv.dropFirst(argvIndex).dropFirst())
 
             guard
                 let binding = bindingsByName[subcommandName]
@@ -303,58 +292,36 @@ extension Command.Schema.Parser {
                 )
             }
 
-            do throws(Command.Error) {
-                root = try binding.parse(subArgv: subArgv)
-                return
-            } catch {
-                switch error {
-                case .helpRequested:
-                    var rendered = ""
-                    let fullName: String = {
-                        if rootName.isEmpty { return binding.name }
-                        return "\(rootName) \(binding.name)"
-                    }()
-                    binding.render(into: &rendered, titled: fullName)
-                    throw .helpRequestedForSubcommand(
-                        name: binding.name,
-                        rendered: rendered
-                    )
-
-                default:
-                    throw error
-                }
-            }
+            root = try parse(subArgv, with: binding)
+            return
         }
 
-        if let defaultBinding = group.bindings.first(where: \.isDefault) {
-            do throws(Command.Error) {
-                root = try defaultBinding.parse(subArgv: [])
-                return
-            } catch {
-                switch error {
-                case .helpRequested:
-                    var rendered = ""
-                    var fullName = defaultBinding.name
-                    if !rootName.isEmpty { fullName = "\(rootName) \(fullName)" }
-                    defaultBinding.render(into: &rendered, titled: fullName)
-                    throw .helpRequestedForSubcommand(
-                        name: defaultBinding.name,
-                        rendered: rendered
-                    )
-
-                default:
-                    throw error
-                }
-            }
+        if let binding = group.bindings.first(where: \.isDefault) {
+            root = try parse([], with: binding)
+            return
         }
 
         throw .missingSubcommand(available: group.bindings.map(\.name))
+    }
+
+    private func parse(
+        _ subArgv: [String],
+        with binding: some Command.Subcommand.Binding<Root>
+    ) throws(Command.Error) -> Root {
+        do throws(Command.Error) {
+            return try binding.parse(subArgv: subArgv)
+        } catch {
+            guard case .helpRequested = error else { throw error }
+            var rendered = ""
+            binding.render(into: &rendered, titled: rootName.isEmpty ? binding.name : "\(rootName) \(binding.name)")
+            throw .helpRequestedForSubcommand(name: binding.name, rendered: rendered)
+        }
     }
 }
 
 extension Command.Schema.Parser {
 
-    internal func suggestion(
+    func suggestion(
         forSubcommand name: String,
         in group: Entry.Subcommand
     ) -> String? {

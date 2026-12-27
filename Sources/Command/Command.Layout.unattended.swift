@@ -1,6 +1,4 @@
-internal import Argument
 public import Cardinal
-internal import Environment
 
 #if os(Windows)
     internal import Microsoft_Windows_32_Kernel_Terminal
@@ -17,7 +15,7 @@ extension Command.Layout {
     public static var unattended: Cardinal { Cardinal(80) }
 
     public init() {
-        self.init(columns: Self.variable(), terminal: Self.terminal())
+        self.init(columns: Command.variable("COLUMNS"), terminal: Self.terminal())
     }
 
     public init(columns variable: Swift.String?, terminal: Cardinal?) {
@@ -30,14 +28,6 @@ extension Command.Layout {
             return
         }
         self.init(width: Self.unattended)
-    }
-
-    private static func variable() -> Swift.String? {
-        do throws(Environment.Name.Error) {
-            return Environment.task.nonempty(try Environment.Name("COLUMNS"))
-        } catch {
-            return nil
-        }
     }
 
     private static func terminal() -> Cardinal? {

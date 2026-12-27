@@ -47,10 +47,9 @@
             Root.Structure.Offered.Members: Command.Members
         {
             let members = Command.Values.members(of: Options.coder.shape)
-            precondition(
-                members.allSatisfy { !Command.Values.field(for: $0, in: fields).isArgument },
-                "an option of the whole command has a name"
-            )
+            if let member = members.first(where: { Command.Values.field(for: $0, in: fields).isArgument }) {
+                throw .validationFailed(reason: "An option of the whole command has a name: '\(member.key)'.")
+            }
             return try read(
                 argv,
                 name: name,
@@ -79,11 +78,11 @@
             Root.Structure.Offered.Members: Command.Members
         {
             let shell = Command.requested(by: argv)
-            let boundary = Command.Values.boundary(argv, members: members)
+            let rest = Command.Values.subcommand(in: argv, after: members)
             var values: Command.Values?
             if shell == nil {
                 do throws(Command.Error) {
-                    values = try Command.Values.parse(Array(argv[..<boundary]), members: members, fields: fields)
+                    values = try Command.Values.parse(argv.dropLast(rest.count), members: members, fields: fields)
                 } catch {
                     guard case .helpRequested = error else { throw error }
                 }
@@ -110,7 +109,7 @@
             }
             do throws(Command.Error) {
                 guard values != nil else { throw .helpRequested }
-                return try dispatch(Array(argv[boundary...]), name: name, among: group)
+                return try dispatch(Array(rest), name: name, among: group)
             } catch {
                 guard case .helpRequested = error else { throw error }
                 let layout = Command.Layout()

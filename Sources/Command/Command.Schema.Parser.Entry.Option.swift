@@ -1,12 +1,11 @@
 extension Command.Schema.Parser.Entry {
 
-    @usableFromInline
-    internal struct Option: Sendable {
+    package struct Option: Sendable {
 
-        @usableFromInline let name: Argument.Name
+        package let name: Argument.Name
 
-        @usableFromInline let apply: @Sendable (String, inout Root) -> Bool
+        package let apply: @Sendable (String, inout Root) -> Bool
 
-        @usableFromInline let environment: [Argument.Environment.Variable.Name]
+        package let environment: [Argument.Environment.Variable.Name]
     }
 }

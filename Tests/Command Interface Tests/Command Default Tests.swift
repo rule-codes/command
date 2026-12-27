@@ -80,6 +80,18 @@
         }
 
         @Test
+        func `an option of the whole command without a name is refused`() {
+            #expect(throws: Command.Error.validationFailed(reason: "An option of the whole command has a name: 'count'.")) {
+                try Command.Invocation.parse(
+                    ["ping"],
+                    name: "tally",
+                    options: Tally.Options.self,
+                    fields: [Command.Field("count", isArgument: true)]
+                ) { (_: Tally.Options) in Depot.API.fake(log: Depot.Log()) }
+            }
+        }
+
+        @Test
         func `a command without a database or chosen code exits with one`() async {
             await #expect(processExitsWith: .failure) {
                 await Command.main(of: Depot.API.fake(log: Depot.Log()), name: "depot", arguments: ["parcels", "retrieve", "--id", "none"])

@@ -45,19 +45,20 @@
         }
 
         public static func placeholder(of shape: JSON.Shape) -> String {
-            switch shape {
-            case .string: "string"
-            case .choice(let values): values.joined(separator: "|")
-            case .boolean: "boolean"
-            case .integer: "integer"
-            case .number: "number"
-            case .optional(let wrapped): placeholder(of: wrapped)
-            case .any, .array, .dictionary, .object, .named, .reference: "json"
-            }
+            var placeholder = ""
+            write(placeholder: shape, into: &placeholder)
+            return placeholder
         }
 
         static func write(placeholder shape: JSON.Shape, into buffer: inout String) {
             switch shape {
+            case .string: buffer += "string"
+            case .boolean: buffer += "boolean"
+            case .integer: buffer += "integer"
+            case .number: buffer += "number"
+            case .optional(let wrapped): write(placeholder: wrapped, into: &buffer)
+            case .any, .array, .dictionary, .object, .named, .reference: buffer += "json"
+
             case .choice(let values):
                 var separator = ""
                 for value in values {
@@ -65,12 +66,6 @@
                     buffer += value
                     separator = "|"
                 }
-
-            case .optional(let wrapped):
-                write(placeholder: wrapped, into: &buffer)
-
-            case .string, .boolean, .integer, .number, .any, .array, .dictionary, .object, .named, .reference:
-                buffer += placeholder(of: shape)
             }
         }
 

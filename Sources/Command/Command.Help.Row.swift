@@ -47,3 +47,21 @@ extension Command.Help {
         case subcommand(name: String, help: Argument.Help, visibility: Argument.Visibility)
     }
 }
+
+extension Command.Help.Row {
+
+    var isVisible: Bool {
+        switch self {
+        case .positional(_, _, _, let visibility),
+            .positionalMany(_, _, _, let visibility),
+            .option(_, _, _, let visibility),
+            .optionMany(_, _, _, let visibility),
+            .flag(_, _, let visibility),
+            .flagCount(_, _, let visibility),
+            .flagInverted(_, _, _, let visibility),
+            .flagEnumerable(_, _, let visibility),
+            .subcommand(_, _, let visibility):
+            visibility == .visible
+        }
+    }
+}

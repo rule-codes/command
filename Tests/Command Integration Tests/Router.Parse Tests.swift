@@ -45,4 +45,33 @@ struct `Command.Subcommand.Case Tests` {
             }
         }
     }
+
+    fileprivate enum Twice: Command.`Protocol`, Equatable {
+        case list(Router.List)
+
+        static var configuration: Command.Configuration { Command.Configuration(name: "twice") }
+
+        static var schema: Command.Schema.Definition<Self> {
+            Command.Schema.Definition<Self> {
+                Command.Subcommand.Group<Self> {
+                    Command.Subcommand.Case("first", isDefault: true, initial: { Router.List() }, map: { .list($0) })
+                    Command.Subcommand.Case("second", isDefault: true, initial: { Router.List() }, map: { .list($0) })
+                }
+            }
+        }
+
+        mutating func run() async throws(Command.Error) {}
+    }
+
+    @Test
+    func `A group with two defaults is refused and both are named`() {
+        #expect(
+            throws: Command.Error.validationFailed(
+                reason: "Command.Subcommand.Group declares more than one default subcommand: first, second; "
+                    + "at most one is permitted per group."
+            )
+        ) {
+            try Command.parse(Twice.self, from: ["first"], initial: .list(.init()))
+        }
+    }
 }

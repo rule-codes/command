@@ -29,10 +29,6 @@
             entering: @escaping @Sendable (Options, @escaping @Sendable (Root) async throws(Command.Error) -> String) async throws(Command.Error) -> String
         ) {
             let members = Command.Values.members(of: Options.coder.shape)
-            precondition(
-                Set(fields.map(\.key)).isSubset(of: members.map(\.key)),
-                "a field of the options is declared that they do not have"
-            )
             self.init(members: members, fields: fields) { arguments, body async throws(Command.Error) -> String in
                 try await entering(try Command.Values.options(arguments), body)
             }

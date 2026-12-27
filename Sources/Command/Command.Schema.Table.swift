@@ -1,49 +1,35 @@
 extension Command.Schema {
-    @usableFromInline
-    internal struct Table<Root: Sendable>: Command.Schema.Visitor, Sendable {
-        @usableFromInline
-        internal let isGroup: Bool
+    struct Table<Root: Sendable>: Command.Schema.Visitor, Sendable {
+        let isGroup: Bool
 
-        @usableFromInline
-        internal var positionals: [Command.Schema.Parser<Root>.Entry.Positional] = []
+        var positionals: [Command.Schema.Parser<Root>.Entry.Positional] = []
 
-        @usableFromInline
-        internal var positionalMany: Command.Schema.Parser<Root>.Entry.Positional.Many?
+        var positionalMany: Command.Schema.Parser<Root>.Entry.Positional.Many?
 
-        @usableFromInline
-        internal var options: [Command.Schema.Parser<Root>.Entry.Option] = []
+        var options: [Command.Schema.Parser<Root>.Entry.Option] = []
 
-        @usableFromInline
-        internal var optionManies: [Command.Schema.Parser<Root>.Entry.Option.Many] = []
+        var optionManies: [Command.Schema.Parser<Root>.Entry.Option.Many] = []
 
-        @usableFromInline
-        internal var flags: [Command.Schema.Parser<Root>.Entry.Flag] = []
+        var flags: [Command.Schema.Parser<Root>.Entry.Flag] = []
 
-        @usableFromInline
-        internal var flagCounts: [Command.Schema.Parser<Root>.Entry.Flag.Count] = []
+        var flagCounts: [Command.Schema.Parser<Root>.Entry.Flag.Count] = []
 
-        @usableFromInline
-        internal var flagInverteds: [Command.Schema.Parser<Root>.Entry.Flag.Inverted] = []
+        var flagInverteds: [Command.Schema.Parser<Root>.Entry.Flag.Inverted] = []
 
-        @usableFromInline
-        internal var flagEnumerables: [Command.Schema.Parser<Root>.Entry.Flag.Enumerable] = []
+        var flagEnumerables: [Command.Schema.Parser<Root>.Entry.Flag.Enumerable] = []
 
-        @usableFromInline
-        internal var subcommandGroup: Command.Schema.Parser<Root>.Entry.Subcommand?
+        var subcommandGroup: Command.Schema.Parser<Root>.Entry.Subcommand?
 
-        @usableFromInline
-        internal init(isGroup: Bool = false) {
+        init(isGroup: Bool = false) {
             self.isGroup = isGroup
         }
     }
 }
 
 extension Command.Schema.Table {
-    @usableFromInline
-    internal typealias Failure = Command.Error
+    typealias Failure = Command.Error
 
-    @usableFromInline
-    internal mutating func visit<V: Sendable & Equatable>(
+    mutating func visit<V: Sendable & Equatable>(
         positional: Command.Positional<Root, V>
     ) throws(Command.Error) {
         let keyPath = positional.keyPath
@@ -61,8 +47,7 @@ extension Command.Schema.Table {
         )
     }
 
-    @usableFromInline
-    internal mutating func visit<V: Sendable & Equatable>(
+    mutating func visit<V: Sendable & Equatable>(
         positionalMany: Command.Positional<Root, V>.Many
     ) throws(Command.Error) {
         guard self.positionalMany == nil else {
@@ -83,13 +68,12 @@ extension Command.Schema.Table {
                 return true
             },
             count: { root in
-                root[keyPath: keyPath].count
+                Cardinal(UInt(root[keyPath: keyPath].count))
             }
         )
     }
 
-    @usableFromInline
-    internal mutating func visit<V: Sendable & Equatable>(
+    mutating func visit<V: Sendable & Equatable>(
         option: Command.Option<Root, V>
     ) throws(Command.Error) {
         let keyPath = option.keyPath
@@ -107,8 +91,7 @@ extension Command.Schema.Table {
         )
     }
 
-    @usableFromInline
-    internal mutating func visit<V: Sendable & Equatable>(
+    mutating func visit<V: Sendable & Equatable>(
         optionMany: Command.Option<Root, V>.Many
     ) throws(Command.Error) {
         let keyPath = optionMany.keyPath
@@ -123,14 +106,13 @@ extension Command.Schema.Table {
                     return true
                 },
                 count: { root in
-                    root[keyPath: keyPath].count
+                    Cardinal(UInt(root[keyPath: keyPath].count))
                 }
             )
         )
     }
 
-    @usableFromInline
-    internal mutating func visit(flag: Command.Flag<Root>) throws(Command.Error) {
+    mutating func visit(flag: Command.Flag<Root>) throws(Command.Error) {
         let keyPath = flag.keyPath
         flags.append(
             Command.Schema.Parser<Root>.Entry.Flag(
@@ -142,8 +124,7 @@ extension Command.Schema.Table {
         )
     }
 
-    @usableFromInline
-    internal mutating func visit(
+    mutating func visit(
         flagCount: Command.Flag<Root>.Count
     ) throws(Command.Error) {
         let keyPath = flagCount.keyPath
@@ -151,14 +132,16 @@ extension Command.Schema.Table {
             Command.Schema.Parser<Root>.Entry.Flag.Count(
                 name: flagCount.declaration.name,
                 increment: { root in
-                    root[keyPath: keyPath] += 1
+                    let (count, isOverflow) = root[keyPath: keyPath].addingReportingOverflow(1)
+                    guard !isOverflow else { return false }
+                    root[keyPath: keyPath] = count
+                    return true
                 }
             )
         )
     }
 
-    @usableFromInline
-    internal mutating func visit(
+    mutating func visit(
         flagInverted: Command.Flag<Root>.Inverted
     ) throws(Command.Error) {
         let keyPath = flagInverted.keyPath
@@ -173,8 +156,7 @@ extension Command.Schema.Table {
         )
     }
 
-    @usableFromInline
-    internal mutating func visit<E: Argument.Flag.Enumerable>(
+    mutating func visit<E: Argument.Flag.Enumerable>(
         flagEnumerable: Command.Flag<Root>.Enumerable<E>
     ) throws(Command.Error) {
         let keyPath = flagEnumerable.keyPath
@@ -193,8 +175,7 @@ extension Command.Schema.Table {
         )
     }
 
-    @usableFromInline
-    internal mutating func visit(
+    mutating func visit(
         subcommandGroup group: Command.Subcommand.Group<Root>
     ) throws(Command.Error) {
         guard !isGroup else {
@@ -203,11 +184,18 @@ extension Command.Schema.Table {
                     + "declare the subcommand group at the parent command's schema."
             )
         }
+        let defaults = group.bindings.filter(\.isDefault)
+        guard defaults.count <= 1 else {
+            throw .validationFailed(
+                reason: "Command.Subcommand.Group declares more than one default subcommand: "
+                    + defaults.map(\.name).joined(separator: ", ")
+                    + "; at most one is permitted per group."
+            )
+        }
         self.subcommandGroup = Command.Schema.Parser<Root>.Entry.Subcommand(bindings: group.bindings)
     }
 
-    @usableFromInline
-    internal mutating func visit<G: Sendable & Equatable>(
+    mutating func visit<G: Sendable & Equatable>(
         optionGroup: Command.Group<Root, G>
     ) throws(Command.Error) {
         var inner = Command.Schema.Table<G>(isGroup: true)

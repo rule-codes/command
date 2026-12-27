@@ -42,9 +42,9 @@ extension Command.Completion.Node {
         var words = ""
         for (number, node) in tree.enumerated() {
             for option in node.options {
-                guard let value = option.value, value != .none else { continue }
+                guard let value = option.value, let action = bash(value, function) else { continue }
                 let patterns = option.spellings.map { Self.quoted("\(number):\($0)") }
-                values += "        \(patterns.joined(separator: "|"))) \(bash(value, function)) ;;\n"
+                values += "        \(patterns.joined(separator: "|"))) \(action) ;;\n"
             }
             let spellings = node.options.flatMap(\.spellings).map(Self.quoted)
             if !spellings.isEmpty {
@@ -57,7 +57,8 @@ extension Command.Completion.Node {
         }
         var operands = ""
         for entry in operandPatterns {
-            operands += "        \(entry.pattern)) \(bash(entry.value, function)) ;;\n"
+            guard let action = bash(entry.value, function) else { continue }
+            operands += "        \(entry.pattern)) \(action) ;;\n"
         }
         return """
             \(function)_offer() {
@@ -122,9 +123,9 @@ extension Command.Completion.Node {
             """
     }
 
-    private func bash(_ value: Command.Completion.Value, _ function: String) -> String {
+    private func bash(_ value: Command.Completion.Value, _ function: String) -> String? {
         switch value {
-        case .none: ":"
+        case .none: nil
 
         case .values(let values): "\(function)_offer \(values.map(Self.quoted).joined(separator: " "))"
 
@@ -157,12 +158,12 @@ extension Command.Completion.Node {
         return list
     }
 
-    var children: [(node: Int, child: Int)] {
+    var children: [(node: Int, number: Int, child: Command.Completion.Node)] {
         var next = 1
-        var pairs: [(node: Int, child: Int)] = []
+        var pairs: [(node: Int, number: Int, child: Command.Completion.Node)] = []
         for (number, node) in tree.enumerated() {
-            for _ in node.subcommands {
-                pairs.append((number, next))
+            for child in node.subcommands {
+                pairs.append((number, next, child))
                 next += 1
             }
         }
@@ -186,11 +187,9 @@ extension Command.Completion.Node {
             taking += "                    \(patterns.joined(separator: "|"))) taking=$word ;;\n"
         }
         var entering = ""
-        let list = tree
-        for pair in children {
-            let child = list[pair.child]
-            let patterns = ([child.name] + child.aliases).map { Self.quoted("\(pair.node):\($0)") }
-            entering += "            \(patterns.joined(separator: "|"))) node=\(pair.child); at=0; continue ;;\n"
+        for (node, number, child) in children {
+            let patterns = ([child.name] + child.aliases).map { Self.quoted("\(node):\($0)") }
+            entering += "            \(patterns.joined(separator: "|"))) node=\(number); at=0; continue ;;\n"
         }
         return """
                     if [[ -n $taking ]]; then taking=''; continue; fi
@@ -211,7 +210,7 @@ extension Command.Completion.Node {
     var operandPatterns: [(pattern: String, value: Command.Completion.Value)] {
         var patterns: [(pattern: String, value: Command.Completion.Value)] = []
         for (number, node) in tree.enumerated() {
-            for (place, operand) in node.operands.enumerated() where operand.value != .none {
+            for (place, operand) in node.operands.enumerated() {
                 switch operand.arity {
                 case .one:
                     patterns.append(("\(number):\(place)", operand.value))
