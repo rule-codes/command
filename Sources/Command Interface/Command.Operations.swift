@@ -89,6 +89,9 @@
                             case .failed(let error):
                                 throw .exit(code: failure(error), message: "Error: \(error)")
 
+                            case .unwritable(let error):
+                                throw .exit(code: 1, message: "Error: the answer has no JSON: \(error)")
+
                             case .returned(let value):
                                 return value.map(output.string) ?? ""
                             }

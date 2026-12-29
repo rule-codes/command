@@ -67,6 +67,15 @@
             }
 
             @Test
+            func `An answer that has no JSON ends the command with the reason`() async throws {
+                let one = try Command.Invocation.parse(["weigh"], of: Scale.API(weigh: { _ in 1.5 }), name: "scale")
+                #expect(try await one.run() == "1.5")
+                let none = try Command.Invocation.parse(["weigh"], of: Scale.API(weigh: { _ in .nan }), name: "scale")
+                let reason = JSON.Error.typeMismatch(expected: "a finite number", got: "nan")
+                await #expect(throws: Command.Error.exit(code: 1, message: "Error: the answer has no JSON: \(reason)")) { try await none.run() }
+            }
+
+            @Test
             func `An operation without output writes nothing and runs once`() async throws {
                 let log = Depot.Log()
                 let output = try await `Command Interface Tests`.run(["parcels", "cancel", "--id", "p-3"], log: log)
