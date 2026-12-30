@@ -103,6 +103,15 @@
         static let fake = Self(unlock: { _ in .init(text: "a") }, count: { _ in 2 }, doors: .init(open: { _ in .init(text: "b") }))
     }
 
+    enum Scale {
+        @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
+        struct API: API.Interface, Sendable {
+            protocol Interface {
+                func weigh() async -> Double
+            }
+        }
+    }
+
     enum Joined {
         @Interface(inputConformances: ["JSON.Coded", "Swift.Sendable"], inputAttributes: "@Coded")
         struct Door: Door.Interface, Sendable {
