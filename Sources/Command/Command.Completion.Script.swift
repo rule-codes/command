@@ -33,3 +33,7 @@ extension Command.Completion.Script {
         buffer += visitor.node(configuration: configuration, name: configuration.name).script(for: shell)
     }
 }
+
+extension Command.Completion.Script: Swift.Sendable where Subject: Swift.Sendable {}
+extension Command.Completion.Script: Swift.Equatable where Subject: Swift.Equatable {}
+extension Command.Completion.Script: Swift.Hashable where Subject: Swift.Hashable {}

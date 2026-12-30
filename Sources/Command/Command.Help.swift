@@ -49,3 +49,7 @@ extension Command.Help {
         buffer += visitor.render()
     }
 }
+
+extension Command.Help: Swift.Sendable where Subject: Swift.Sendable {}
+extension Command.Help: Swift.Equatable where Subject: Swift.Equatable {}
+extension Command.Help: Swift.Hashable where Subject: Swift.Hashable {}
