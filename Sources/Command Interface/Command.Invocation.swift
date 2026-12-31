@@ -4,7 +4,7 @@
     public import JSON
 
     extension Command {
-        @frozen public struct Invocation: Sendable {
+        @frozen public struct Invocation {
             public let run: @Sendable () async throws(Command.Error) -> String
 
             @inlinable

@@ -4,7 +4,7 @@
 
     extension Command.Subcommand {
         // UNFROZEN: a declaration of a subcommand that gains settings.
-        public struct Derived<Root: Sendable>: Sendable {
+        public struct Derived<Root: Sendable> {
             public let name: String
             public let help: Argument.Help
             public let parsing: @Sendable ([String]) throws(Command.Error) -> Root

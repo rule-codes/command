@@ -4,7 +4,7 @@ public import Version
 extension Command {
 
     // UNFROZEN: a list of kinds of failure that grows.
-    public enum Error: Swift.Error, Sendable, Hashable, Equatable {
+    public enum Error: Swift.Error, Hashable, Equatable {
 
         case argument(Argument.Error)
 

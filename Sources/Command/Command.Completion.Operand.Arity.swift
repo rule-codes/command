@@ -1,6 +1,6 @@
 extension Command.Completion.Operand {
 
-    @frozen public enum Arity: Sendable, Hashable, Equatable {
+    @frozen public enum Arity: Hashable, Equatable {
 
         case one
 

@@ -1,6 +1,6 @@
 extension Command {
 
-    @frozen public struct Exit: Sendable, Hashable, Equatable {
+    @frozen public struct Exit: Hashable, Equatable {
 
         public let code: Int32
 
