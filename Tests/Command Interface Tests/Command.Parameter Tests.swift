@@ -13,7 +13,7 @@
         static let shapes: [(JSON.Shape, String)] = [
             (.string, "string"), (.boolean, "boolean"), (.integer, "integer"), (.number, "number"),
             (.any, "json"), (.array(.string), "json"), (.dictionary(.string), "json"), (.object([]), "json"),
-            (.named("A", .string), "json"), (.reference("A"), "json"),
+            (.union([.choice(["a"]), .object([])]), "json"), (.named("A", .string), "json"), (.reference("A"), "json"),
             (.optional(.integer), "integer"), (.optional(.choice(["a", "b"])), "a|b"),
         ]
 
@@ -28,6 +28,8 @@
             #expect(try Command.Parameter.value("true", as: .boolean) == .bool(true))
             #expect(try Command.Parameter.value("2", as: .optional(.integer)) == .number(2))
             #expect(try Command.Parameter.value("[2]", as: .any) == .array([.number(2)]))
+            #expect(try Command.Parameter.value("a", as: .union([.object([]), .choice(["a"])])) == .string("a"))
+            #expect(try Command.Parameter.value("{}", as: .union([.choice(["a"]), .object([])])) == .object([]))
         }
 
         @Test(arguments: [
@@ -153,7 +155,7 @@
         func `the completion of members offers their choices`() {
             let node = Command.Completion.Node(
                 name: "copy",
-                members: Self.members + [JSON.Shape.Member(key: "mode", shape: .optional(.choice(["x"])), isRequired: false)],
+                members: Self.members + [JSON.Shape.Member(key: "mode", shape: .optional(.union([.object([]), .choice(["x"])])), isRequired: false)],
                 fields: Self.fields
             )
             #expect(node.operands == [.init(), .init(arity: .many)])

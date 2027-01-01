@@ -57,7 +57,7 @@
             case .integer: buffer += "integer"
             case .number: buffer += "number"
             case .optional(let wrapped): write(placeholder: wrapped, into: &buffer)
-            case .any, .array, .dictionary, .object, .named, .reference: buffer += "json"
+            case .any, .array, .dictionary, .object, .union, .named, .reference: buffer += "json"
 
             case .choice(let values):
                 var separator = ""
@@ -93,13 +93,23 @@
             case .optional(let wrapped):
                 return try value(text, as: wrapped)
 
-            case .any, .array, .dictionary, .object, .named, .reference:
+            case .union(let shapes) where shapes.contains { $0.names(text) }:
+                return .string(text)
+
+            case .any, .array, .dictionary, .object, .union, .named, .reference:
                 do throws(JSON.Error) {
                     return try JSON.parse(text)
                 } catch {
                     throw .validationFailed(reason: "not JSON: \(text)")
                 }
             }
+        }
+    }
+
+    extension JSON.Shape {
+        fileprivate func names(_ text: String) -> Bool {
+            guard case .choice(let values) = self else { return false }
+            return values.contains(text)
         }
     }
 
