@@ -4,6 +4,7 @@
     import Interface
     import JSON
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     enum `Command Interface Tests` {}
@@ -32,7 +33,7 @@
             }
         }
 
-        @Suite(.timeLimit(.minutes(1)))
+        @Suite(.hang)
         struct Test {
             @Test
             func `An interface gives one subcommand per operation, its own first and then each child's`() {

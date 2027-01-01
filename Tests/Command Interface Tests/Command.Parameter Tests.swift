@@ -2,6 +2,7 @@
     import Cardinal
     import JSON
     import JSON_Macros
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @testable import Command
@@ -194,7 +195,7 @@
             #expect(Command.Values.members(of: .named("A", .object(Self.members))) == Self.members)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an option of the whole command that does not decode is refused when the command runs`() async throws {
             let invocation = try Command.Invocation.parse(
                 ["--label", "a", "--items", #"{"other":1}"#, "ping"],
@@ -213,7 +214,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `joined tables give the subcommands of both`() async throws {
             #expect(Command.Invocation.subcommands(of: Joined.API.fake).map(\.name) == ["count", "unlock", "left", "right"])
             let invocation = try Command.Invocation.parse(["right", "open"], of: Joined.API.fake, name: "joined")

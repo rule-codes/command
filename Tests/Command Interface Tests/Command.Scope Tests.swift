@@ -5,9 +5,10 @@
     import JSON
     import JSON_Macros
     import Synchronization
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Command.Scope Tests` {
         @Coded(nulls: .omitted)
         struct Options: Sendable {

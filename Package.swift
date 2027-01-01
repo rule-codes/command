@@ -46,6 +46,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/console", branch: "main"),
         .package(url: "https://github.com/rule-codes/terminal", branch: "main", traits: ["Error"]),
         .package(url: "https://github.com/rule-codes/microsoft-windows-32", branch: "main", traits: ["Terminal"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -105,6 +106,7 @@ let package = Package(
                 .product(name: "Console", package: "console"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Argument Test Support", package: "argument"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
         .testTarget(
@@ -130,6 +132,7 @@ let package = Package(
                 .product(name: "JSON Macros", package: "json", condition: .when(traits: ["Interface"])),
                 .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
                 .product(name: "Kernel", package: "kernel", condition: .when(traits: ["Interface"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],

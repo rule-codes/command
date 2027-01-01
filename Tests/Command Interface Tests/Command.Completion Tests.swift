@@ -1,9 +1,10 @@
 #if Interface
     import Command
     import Command_Interface
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Command.Completion Tests` {
         @Test
         func `An interface's script offers each operation, each child's and their options`() async throws {

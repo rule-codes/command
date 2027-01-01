@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import Command
@@ -23,7 +24,7 @@ extension `Command.Error Tests` {
             #expect(missingPos != validation)
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A failed step of a run exits with code 1 and the failure, and a step that succeeds gives its value`() async throws {
             enum Refusal: Swift.Error { case refused }
             await #expect(throws: Command.Error.exit(code: 1, message: "Error: refused")) {
