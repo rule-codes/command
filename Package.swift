@@ -14,6 +14,7 @@ let package = Package(
     products: [
         .library(name: "Command", targets: ["Command"]),
         .library(name: "Command Interface", targets: ["Command Interface"]),
+        .library(name: "Command Test Support", targets: ["Command Test Support"]),
     ],
     traits: [
         .trait(
@@ -94,6 +95,15 @@ let package = Package(
                 .product(name: "Process Current", package: "process", condition: .when(traits: ["Interface"])),
             ]
         ),
+        .target(
+            name: "Command Test Support",
+            dependencies: [
+                .target(name: "Command"),
+                .target(name: "Command Interface", condition: .when(traits: ["Interface"])),
+                .product(name: "Argument Test Support", package: "argument"),
+                .product(name: "Interface", package: "interface", condition: .when(traits: ["Interface"])),
+            ]
+        ),
         .executableTarget(
             name: "command-runner-helper",
             dependencies: [.target(name: "Command")],
@@ -113,6 +123,7 @@ let package = Package(
             name: "Command Integration Tests",
             dependencies: [
                 .target(name: "Command"),
+                .target(name: "Command Test Support"),
                 .product(name: "Argument Test Support", package: "argument"),
                 .target(name: "command-runner-helper"),
                 .product(name: "Process", package: "process"),
@@ -124,6 +135,7 @@ let package = Package(
             name: "Command Interface Tests",
             dependencies: [
                 .target(name: "Command"),
+                .target(name: "Command Test Support"),
                 .target(name: "Command Interface"),
                 .product(name: "Argument", package: "argument", condition: .when(traits: ["Interface"])),
                 .product(name: "Cardinal", package: "cardinal"),
