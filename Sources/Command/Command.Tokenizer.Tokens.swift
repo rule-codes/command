@@ -38,14 +38,14 @@ extension Command.Tokenizer.Tokens {
         }
         let start = end
         position = Argument.Position(
-            argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
+            argvIndex: Index<String>(UInt(argvIndex)),
             byteOffset: .init(fromZero: start.retag(Byte.self))
         )
         guard argvIndex < argv.count else { return nil }
         let element = argv[argvIndex]
         let range: Text.Range
         do throws(Text.Range.Error) {
-            range = try Text.Range(start: start, count: Text.Count(_unchecked: Cardinal(UInt(element.utf8.count))))
+            range = try Text.Range(start: start, count: Text.Count(UInt(element.utf8.count)))
         } catch {
             throw .tokenizer(reason: "\(error)", argvIndex: argvIndex)
         }

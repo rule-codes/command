@@ -255,7 +255,7 @@ extension Command.Schema.Parser {
                 throw .unknownLongOption(
                     name: "--\(name)",
                     position: .init(
-                        argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
+                        argvIndex: Index<String>(UInt(argvIndex)),
                         byteOffset: .zero
                     ),
                     suggestion: suggestion
@@ -266,7 +266,7 @@ extension Command.Schema.Parser {
                 throw .unknownShortOption(
                     name: character,
                     position: .init(
-                        argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
+                        argvIndex: Index<String>(UInt(argvIndex)),
                         byteOffset: .zero
                     )
                 )
@@ -285,7 +285,7 @@ extension Command.Schema.Parser {
                 throw .unknownSubcommand(
                     name: subcommandName,
                     position: .init(
-                        argvIndex: Index<String>(Ordinal(UInt(argvIndex))),
+                        argvIndex: Index<String>(UInt(argvIndex)),
                         byteOffset: .zero
                     ),
                     suggestion: suggestion
